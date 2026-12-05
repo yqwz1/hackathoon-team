@@ -26,7 +26,7 @@
 | T18 | Info leakage via errors (I) | Generic 500 handler; no docs/OpenAPI endpoints; no server header | code review; CI container job checks `/docs` is not served |
 | T19 | Rate-limit bypass via spoofed `X-Forwarded-For` (D) | Forwarded headers trusted only from `FORWARDED_ALLOW_IPS` (default 127.0.0.1) | config review |
 | T20 | Oversized chunked body bypassing the size check (D) | POST/PUT/PATCH without `Content-Length` refused (411) | `test_chunked_post_without_length_refused` |
-| T21 | Scanner memory exhaustion (D) | `RLIMIT_AS` per scanner process (`MANAA_SCANNER_MEMORY_MB`, default 4096) | backend suite runs under the limit |
+| T21 | Scanner memory exhaustion (D) | Container memory limit (`docker run --memory`, platform plan); optional `RLIMIT_AS` via `MANAA_SCANNER_MEMORY_MB` is off by default because it broke Semgrep rescans in CI | CI failure observed and fixed (Dec 2026) |
 | T22 | Vulnerable dependencies of MANA'A itself (all) | `npm audit` (0 after React Router 7.18.7 upgrade); `pip-audit` reviewed — see residual risks | audit output in `11_TEST_REPORT.md` |
 
 ## Residual risks (documented honestly)

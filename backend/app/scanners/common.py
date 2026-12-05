@@ -27,8 +27,11 @@ def _limits(cpu_seconds: int):
             resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 5))
             resource.setrlimit(resource.RLIMIT_FSIZE, (200 * 1024 * 1024, 200 * 1024 * 1024))
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-            mem = int(os.environ.get("MANAA_SCANNER_MEMORY_MB", "4096")) * 1024 * 1024
-            resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
+            # Optional: address-space limits break runtimes that reserve large virtual memory (Semgrep's OCaml core,
+            # Gitleaks' Go runtime), so memory is bounded at the container level by default (docker --memory).
+            mem_mb = int(os.environ.get("MANAA_SCANNER_MEMORY_MB", "0") or 0)
+            if mem_mb > 0:
+                resource.setrlimit(resource.RLIMIT_AS, (mem_mb * 1048576, mem_mb * 1048576))
         except (ValueError, OSError):
             pass
         os.setsid()

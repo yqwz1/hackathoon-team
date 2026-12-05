@@ -100,7 +100,7 @@ jobs:
       - run: docker build -t manaa:ci .
       - name: Run production container
         run: |
-          docker run -d --name manaa -p 8000:8000 manaa:ci
+          docker run -d --name manaa --memory=2g -p 8000:8000 manaa:ci
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 2; done
           curl -fsS http://127.0.0.1:8000/api/health | tee health.json
           grep -q '"gitleaks":true' health.json

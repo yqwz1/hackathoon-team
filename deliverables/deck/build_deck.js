@@ -5,10 +5,11 @@ const fs = require("fs");
 const path = require("path");
 const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js");
 
-const R = JSON.parse(fs.readFileSync(path.join(__dirname, "../../eval/results/results.json"), "utf8"));
+const RES = (d) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../eval/results", d, "results.json"), "utf8"));
+const R0 = RES("original-2026.12.0"), HB = RES("heldout-original-rules"), HR = RES("heldout-revised-rules");
 const IMG = (n) => path.join(__dirname, "img", n);
 const SIZES = {
-  "01-landing-desktop-en.png": [1184, 820], "04-dashboard-desktop-en.png": [1184, 1120], "06-finding-detail-desktop-en.png": [1184, 900],
+  "01-landing-desktop-en.png": [1184, 820], "04-dashboard-desktop-en.png": [1184, 820], "06-finding-detail-desktop-en.png": [1184, 900],
   "07-architecture-map-desktop-en.png": [1184, 640], "08-assistant-desktop-en.png": [1184, 820], "10-remediation-verified-desktop-en.png": [1184, 680],
   "09-remediation-proposal-desktop-en.png": [1184, 680], "14-dashboard-desktop-ar.png": [1185, 1120], "11-passport-desktop-en.png": [1184, 1100],
   "19-dashboard-mobile-en.png": [780, 1700], "logo.png": [512, 512],
@@ -128,7 +129,7 @@ const HEX = THEME.colors;
   // 6 — Solution
   pres.addSection({ title: "Solution" });
   s = content("Find it, understand it, fix it — with evidence", "Solution");
-  const sol = [["Real security scanning", "Semgrep CE + 14 tested MANA'A rules, Gitleaks / detect-secrets, OSV for exact dependency versions.", EM],
+  const sol = [["Real security scanning", "Semgrep CE with 14 tested MANA'A rules, an SQL access-control check, Gitleaks secrets and OSV dependency advisories.", EM],
                ["Explainable intelligence", "CWE/OWASP knowledge base in English and Arabic, plus a Claude assistant that can only cite findings that exist.", TEAL],
                ["Safe fix and verify", "Review a diff, approve, apply to an isolated copy, rescan, run a defensive test, export a patch.", LOW]];
   sol.forEach(([h, b, col], i) => {
@@ -142,46 +143,44 @@ const HEX = THEME.colors;
 
   // 7 — Value proposition
   s = content("Honest verification is the value", "Solution");
-  const lad = [["Suggested", MUTED], ["Applied to working copy", LOW], ["No longer detected", TEAL], ["Verified by a specific test", EM]];
+  const lad = [["Fix suggested", MUTED], ["Fix applied to a copy", LOW], ["No longer detected", TEAL], ["Functional test passed", EM]];
   lad.forEach(([t, col], i) => {
     const y = 5.4 - i * 1.0, x = 0.6 + i * 0.55;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 4.6, h: 0.75, rectRadius: 0.08, fill: { color: SURF }, line: { color: col, width: 2 }, objectName: `ladder-${i}` });
     txt(s, t, { x: x + 0.3, y, w: 4.1, h: 0.75, fontSize: 18, bold: i === 3, color: col === MUTED ? INK : col, valign: "middle" });
   });
-  txt(s, "…and “Verification failed” when a test says so.", { x: 0.6, y: 6.35, w: 6.5, h: 0.4, fontSize: 14, color: CRIT });
+  txt(s, "…or “Still detected” / “Functional test failed” when that is what happened.", { x: 0.6, y: 6.35, w: 6.5, h: 0.4, fontSize: 14, color: CRIT });
   txt(s, [
     { text: "For AI-assisted builders who need to launch safely, MANA'A turns scanner evidence into plain-language priorities and fixes they can verify.", options: { breakLine: true } },
     { text: " ", options: { breakLine: true } },
-    { text: "Every claim is tied to an engine, a rule, a file and a line — and to the strength of evidence behind it.", options: { color: MUTED } },
+    { text: "Two engines agreeing is “corroborated”, never “verified”. Only a reviewed functional test can mark a weakness independently verified — and only on the internal demo, because uploaded code is never run.", options: { color: MUTED } },
   ], { x: 7.9, y: 1.9, w: 4.8, h: 4.0, fontSize: 19 });
 
   // 8 — Differentiation
-  s = content("How MANA'A differs", "Solution");
+  s = content("Where MANA'A fits", "Solution");
   const H = (t) => ({ text: t, options: { bold: true, color: INK, fill: { color: SURF } } });
   const rows = [
-    [H(""), H("GitHub Copilot Autofix"), H("Snyk Code"), H("Semgrep Assistant"), H("MANA'A")],
-    ["Primary audience", "Developers on GitHub with CodeQL", "Professional dev teams", "AppSec teams on the platform", "AI-assisted builders, first-time users"],
-    ["Arabic UI + RTL", "—", "—", "—", "Yes, full product"],
-    ["Verification level shown", "Fix suggestion", "Fix suggestion", "Triage + fix suggestion", "No longer detected vs. verified by test"],
-    ["Supabase RLS rules", "Not a focus", "Not a focus", "Custom rules possible", "Built-in, tested"],
-    ["Breadth of languages", "Broad", "Broad", "Broad (30+)", "Narrow by design (JS/TS + SQL)"],
-  ].map((r, ri) => ri === 0 ? r : r.map((c, ci) => ({ text: c, options: { color: ci === 4 ? EM : (ci === 0 ? INK : MUTED), bold: ci === 0 || ci === 4 } })));
-  s.addTable(rows, { x: 0.6, y: 1.6, w: 12.1, colW: [2.4, 2.4, 2.2, 2.5, 2.6], fontSize: 14, fontFace: "Arial", color: INK,
-                     border: { type: "solid", pt: 0.75, color: "1E2E45" }, fill: { color: NAVY }, valign: "middle", rowH: 0.75, margin: 0.08 });
-  txt(s, "Competitor facts from public product docs (Dec 2026); see docs/02_COMPETITOR_ANALYSIS.md. Competitors are stronger in breadth, data-flow depth and integrations.", { x: 0.6, y: 6.35, w: 12, h: 0.5, fontSize: 11, color: MUTED });
+    [H("Product"), H("Verified public offering (Dec 2026)"), H("MANA'A's different focus")],
+    ["GitHub Copilot Autofix", "LLM fix suggestions for CodeQL alerts; free on public repositories, private repos need GitHub Code Security", "No repository or CodeQL setup: try a guided demo instantly"],
+    ["Snyk Code", "Developer SAST with DeepCode AI fixes; free plan and paid tiers", "Plain-language, bilingual explanations for non-specialists"],
+    ["Semgrep Assistant", "AI triage and remediation for Semgrep findings, on the Semgrep AppSec Platform", "Uses Semgrep CE as one engine; adds honest fix-verification levels"],
+  ].map((r, ri) => ri === 0 ? r : r.map((c, ci) => ({ text: c, options: { color: ci === 2 ? EM : (ci === 0 ? INK : MUTED), bold: ci === 0 } })));
+  s.addTable(rows, { x: 0.6, y: 1.6, w: 12.1, colW: [2.6, 5.2, 4.3], fontSize: 14, fontFace: "Arial", color: INK,
+                     border: { type: "solid", pt: 0.75, color: "1E2E45" }, fill: { color: NAVY }, valign: "middle", rowH: 0.95, margin: 0.1 });
+  txt(s, "Sources: GitHub Docs, snyk.io, semgrep.dev (see docs/02_COMPETITOR_ANALYSIS.md). We make no claims about competitors' language support. They are far broader and deeper than this MVP.", { x: 0.6, y: 5.9, w: 12, h: 0.6, fontSize: 12, color: MUTED });
 
   // 9 — MVP features
   pres.addSection({ title: "Product" });
   s = content("Three MVP features, all working", "Product");
   txt(s, [
     { text: "Real scanning", options: { bold: true, color: EM, breakLine: true } },
-    { text: "File, line, CWE, OWASP, evidence level, redacted evidence; scanner status and coverage always visible", options: { breakLine: true } },
+    { text: "File, line, CWE, OWASP, evidence level, redacted secrets; scanner status and what was not assessed", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Explainable intelligence", options: { bold: true, color: TEAL, breakLine: true } },
     { text: "Plain and technical modes, EN/AR; assistant with consent-gated snippets and rule-based fallback", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Fix and verify", options: { bold: true, color: LOW, breakLine: true } },
-    { text: "Diff → approve → isolated copy → rescan → defensive test → patch and Security Passport" },
+    { text: "Diff → approve → isolated copy → rescan → functional test (demo) → follow-ups, patch, Security Passport" },
   ], { x: 0.6, y: 1.7, w: 5.0, h: 4.9, fontSize: 16 });
   img(s, "04-dashboard-desktop-en.png", 6.0, 1.6, 6.7, 5.2, { alt: "Security overview dashboard screenshot" });
 
@@ -197,13 +196,13 @@ const HEX = THEME.colors;
   });
   txt(s, [
     { text: "Verified by automation: ", options: { bold: true } },
-    { text: "the Playwright journey drives this exact path in English and Arabic, desktop and mobile, and checks for console errors and layout overflow — 36 of 36 checks passed." },
+    { text: "a Playwright journey drives this path in English and Arabic, desktop and mobile — 41 of 41 checks passed locally, and the same journey runs in CI against the production Docker container." },
   ], { x: 0.6, y: 4.1, w: 12.1, h: 0.9, fontSize: 17 });
-  txt(s, "Nothing changes without explicit approval. Proposals are bound to the file's SHA-256, so stale fixes are refused.", { x: 0.6, y: 5.2, w: 12.1, h: 0.6, fontSize: 16, color: MUTED });
+  txt(s, "The overview opens with one plain sentence: how many issues, how many critical, how many can be fixed and re-checked — and a single next step.", { x: 0.6, y: 5.2, w: 12.1, h: 0.6, fontSize: 16, color: MUTED });
 
   // 11 — Screenshots
   s = content("The application", "Product");
-  const shots = [["07-architecture-map-desktop-en.png", "Evidence-based architecture map"], ["10-remediation-verified-desktop-en.png", "Fix verified by a defensive test"],
+  const shots = [["07-architecture-map-desktop-en.png", "Evidence-based architecture map"], ["10-remediation-verified-desktop-en.png", "Functional test passed, follow-up still listed"],
                  ["14-dashboard-desktop-ar.png", "Full Arabic RTL interface"], ["11-passport-desktop-en.png", "Printable Security Passport"]];
   shots.forEach(([f, cap], i) => {
     const x = 0.6 + (i % 2) * 6.15, y = 1.5 + Math.floor(i / 2) * 2.75;
@@ -212,15 +211,22 @@ const HEX = THEME.colors;
   });
 
   // 12 — AI assistant
-  s = content("MANA'A Intelligence: AI with guardrails", "Product");
-  img(s, "08-assistant-desktop-en.png", 0.6, 1.6, 6.6, 5.0, { alt: "Assistant screenshot" });
+  s = content("Why AI, and how it is kept honest", "Product");
+  img(s, "08-assistant-desktop-en.png", 0.6, 1.6, 5.9, 4.6, { alt: "Assistant screenshot" });
+  txt(s, "Beyond what a scanner gives", { x: 6.9, y: 1.6, w: 5.8, h: 0.45, fontSize: 18, bold: true, color: EM });
   txt(s, [
-    { text: "Claude via the official SDK (model configurable)", options: { bullet: true, breakLine: true } },
-    { text: "Repository content treated as untrusted data", options: { bullet: true, breakLine: true } },
-    { text: "Metadata only by default; snippets need per-request consent; secrets never sent", options: { bullet: true, breakLine: true } },
-    { text: "Schema-validated output; any nonexistent finding ID → response rejected", options: { bullet: true, breakLine: true } },
-    { text: "No API key? Rule-based answers, clearly labelled “not generative AI”", options: { bullet: true } },
-  ], { x: 7.6, y: 1.8, w: 5.1, h: 4.6, fontSize: 16, paraSpaceAfter: 12 });
+    { text: "Answers follow-up questions about this scan, in Arabic or English", options: { bullet: true, breakLine: true } },
+    { text: "Prioritises in context and adapts depth: plain or technical", options: { bullet: true, breakLine: true } },
+    { text: "Drafts fixes where no reviewed template exists", options: { bullet: true } },
+  ], { x: 6.9, y: 2.1, w: 5.8, h: 1.6, fontSize: 15, paraSpaceAfter: 6 });
+  txt(s, "Guardrails", { x: 6.9, y: 3.85, w: 5.8, h: 0.45, fontSize: 18, bold: true, color: TEAL });
+  txt(s, [
+    { text: "Code treated as untrusted data; schema-validated output", options: { bullet: true, breakLine: true } },
+    { text: "Cites a finding that does not exist → answer rejected", options: { bullet: true, breakLine: true } },
+    { text: "Snippets only with consent; secrets never sent", options: { bullet: true, breakLine: true } },
+    { text: "No key → rule-based answers labelled “not generative AI”", options: { bullet: true } },
+  ], { x: 6.9, y: 4.35, w: 5.8, h: 1.9, fontSize: 15, paraSpaceAfter: 6 });
+  txt(s, "Status: Claude paths tested with stubs; live tests are ready in CI and run once the owner adds an API key.", { x: 0.6, y: 6.35, w: 12, h: 0.4, fontSize: 12, color: MED });
 
   // 13 — Visual identity
   s = content("Visual identity", "Product");
@@ -237,43 +243,46 @@ const HEX = THEME.colors;
 
   // 14 — Architecture & tools
   pres.addSection({ title: "Evidence" });
-  s = content("Architecture and tools", "Evidence");
-  const box = (t, sub, x, y, w, col) => {
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 0.95, rectRadius: 0.08, fill: { color: SURF }, line: { color: col, width: 1.5 }, objectName: `arch-${t}` });
-    txt(s, [{ text: t, options: { bold: true, breakLine: true } }, { text: sub, options: { fontSize: 12, color: MUTED } }], { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: 0.8, fontSize: 15 });
-  };
-  box("React UI", "TS · Vite · Tailwind · React Flow · EN/AR", 0.6, 1.7, 3.6, TEAL);
-  box("FastAPI service", "sessions · limits · CSP · Pydantic", 4.85, 1.7, 3.6, EM);
-  box("Anthropic Claude", "optional · validated · consent", 9.1, 1.7, 3.6, LOW);
-  box("Semgrep CE", "14 MANA'A rules, pinned", 0.6, 3.4, 2.8, EM);
-  box("Gitleaks / detect-secrets", "redacted output", 3.6, 3.4, 3.0, EM);
-  box("OSV.dev", "exact lockfile versions", 6.8, 3.4, 2.6, EM);
-  box("Remediation", "isolated copy · rescan · tests", 9.6, 3.4, 3.1, EM);
-  [[4.2, 2.17, 0.65], [8.45, 2.17, 0.65]].forEach(([x, y, w], i) => s.addShape(pres.shapes.LINE, { x, y, w, h: 0, line: { color: TEAL, width: 1.5, endArrowType: "triangle" }, objectName: `a-h-${i}` }));
-  s.addShape(pres.shapes.LINE, { x: 6.65, y: 2.65, w: 0, h: 0.75, line: { color: TEAL, width: 1.5, endArrowType: "triangle" }, objectName: "a-v" });
-  txt(s, "Docker image (single service) · GitHub Actions: rule tests, pytest, benchmark, front-end build, Playwright E2E, Docker smoke test", { x: 0.6, y: 4.85, w: 12.1, h: 0.5, fontSize: 15, color: MUTED });
-  txt(s, "Never executes uploaded code · argument-list subprocesses · ZIP traversal/bomb/symlink defences · uploads off by default", { x: 0.6, y: 5.45, w: 12.1, h: 0.5, fontSize: 15 });
+  s = content("The hybrid engine — no custom neural network", "Evidence");
+  const layers = [
+    ["Static analysis", "Semgrep CE + 14 tested rules; SQL access-control check", EM],
+    ["Secret detection", "Gitleaks (verified live in CI); values always redacted", EM],
+    ["Dependency intelligence", "OSV.dev advisories for exact lockfile versions (verified live in CI)", EM],
+    ["Security knowledge base", "Curated CWE / OWASP explanations in Arabic and English", TEAL],
+    ["Pretrained LLM (Claude)", "Explains, prioritises, drafts fixes — never adds findings", LOW],
+    ["Evidence-based remediation", "Isolated copy, rescan, functional tests, honest status", MED],
+  ];
+  layers.forEach(([h, b, col], i) => {
+    const x = 0.6 + (i % 3) * 4.1, y = 1.6 + Math.floor(i / 3) * 1.95;
+    panel(s, x, y, 3.8, 1.7, `layer-${i}`);
+    s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: y + 0.3, w: 0.35, h: 0.35, fill: { color: col }, objectName: `layer-dot-${i}` });
+    txt(s, h, { x: x + 0.8, y: y + 0.25, w: 2.85, h: 0.5, fontSize: 17, bold: true });
+    txt(s, b, { x: x + 0.3, y: y + 0.85, w: 3.3, h: 0.8, fontSize: 13, color: MUTED });
+  });
+  txt(s, "Detection is deterministic and auditable; the pretrained model only works on top of that evidence. No model is trained: there is no labelled data to justify it, and it would reduce auditability.", { x: 0.6, y: 5.65, w: 12.1, h: 0.7, fontSize: 15 });
+  txt(s, "React · FastAPI · Docker (built and run in CI) · GitHub Actions", { x: 0.6, y: 6.4, w: 12.1, h: 0.35, fontSize: 12, color: MUTED });
 
   // 15 — Results & limitations
   s = content("Measured results and limitations", "Evidence");
-  const c = R.code_rules, sec = R.secrets;
+  const pc = (r) => [r.code_rules.precision * 100, r.code_rules.recall * 100, r.code_rules.f1 * 100];
   s.addChart(pres.charts.BAR, [
-    { name: "Code rules", labels: ["Precision", "Recall", "F1"], values: [c.precision * 100, c.recall * 100, c.f1 * 100] },
-    { name: "Secrets", labels: ["Precision", "Recall", "F1"], values: [sec.precision * 100, sec.recall * 100, sec.f1 * 100] },
-  ], { x: 0.6, y: 1.5, w: 6.2, h: 4.3, barDir: "col", chartColors: [HEX.accent1, HEX.accent6], showValue: true, dataLabelPosition: "outEnd",
+    { name: `Original rules ${HB.environment.ruleset}`, labels: ["Precision", "Recall", "F1"], values: pc(HB) },
+    { name: `Revised rules ${HR.environment.ruleset}`, labels: ["Precision", "Recall", "F1"], values: pc(HR) },
+  ], { x: 0.6, y: 1.5, w: 6.2, h: 4.4, barDir: "col", chartColors: [HEX.lt2, HEX.accent1], showValue: true, dataLabelPosition: "outEnd",
        dataLabelFormatCode: "0.0", dataLabelColor: HEX.lt1, dataLabelFontSize: 12, dataLabelFontFace: "+mn-lt",
        valAxisMaxVal: 110, valAxisMinVal: 0, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
        catAxisLabelColor: HEX.lt2, catAxisLabelFontSize: 13, catAxisLabelFontFace: "+mn-lt", catAxisLineShow: false,
        showLegend: true, legendPos: "b", legendColor: HEX.lt1, legendFontSize: 12, legendFontFace: "+mn-lt",
-       showTitle: true, title: "Evaluation benchmark (%)", titleColor: HEX.lt1, titleFontSize: 14, titleFontFace: "+mn-lt" });
+       showTitle: true, title: `Held-out set: ${HR.dataset.expected_code_positives} labelled cases, ${HR.dataset.fixture_files} files (%)`, titleColor: HEX.lt1, titleFontSize: 14, titleFontFace: "+mn-lt" });
+  const c = HR.code_rules;
   txt(s, [
-    { text: `${c.tp}/${c.tp + c.fn} labelled code positives found, ${c.fp} false positives; ${R.remediation.not_detected_after_fix}/${R.remediation.attempted} template fixes no longer detected after rescan`, options: { bullet: true, breakLine: true } },
-    { text: `Demo scan: median ${(R.latency_ms.demo_full_pipeline_median / 1000).toFixed(1)} s (Semgrep + secrets)`, options: { bullet: true, breakLine: true } },
-    { text: `${R.dataset.fixture_files} synthetic files, written by the rule authors — not a real-world accuracy claim`, options: { bullet: true, breakLine: true, color: MED } },
-    { text: `Misses: helper-built SQL, spawn with shell:true, insertAdjacentHTML, string setTimeout, tables without RLS`, options: { bullet: true, breakLine: true } },
-    { text: "OSV unreachable in our build sandbox → reported “not assessed”; live AI not exercised (no key)", options: { bullet: true } },
+    { text: `Held-out set, committed before the rule changes: ${c.tp}/${c.tp + c.fn} found, ${c.fp} false positive`, options: { bullet: true, breakLine: true } },
+    { text: `Original benchmark preserved: ${R0.code_rules.tp}/${R0.code_rules.tp + R0.code_rules.fn} found, 0 false positives (reproduced exactly)`, options: { bullet: true, breakLine: true } },
+    { text: `Template fixes: ${HR.remediation.not_detected_after_fix}/${HR.remediation.attempted} cleared on rescan; demo scan ≈ ${(HR.latency_ms.demo_full_pipeline_median / 1000).toFixed(1)} s`, options: { bullet: true, breakLine: true } },
+    { text: "Still missed: aliasing, wrapper functions, document.write", options: { bullet: true, breakLine: true } },
+    { text: "Small synthetic sets by the rule author — not real-world accuracy", options: { bullet: true, color: MED } },
   ], { x: 7.2, y: 1.6, w: 5.5, h: 5.0, fontSize: 15, paraSpaceAfter: 8 });
-  s.addNotes(`Source: eval/results/results.json generated ${R.generated_at} by python3 eval/run_eval.py.`);
+  s.addNotes(`Sources: eval/results/SUMMARY.md; heldout-revised-rules generated ${HR.generated_at}.`);
 
   // 16 — Team & close
   pres.addSection({ title: "Close" });

@@ -302,7 +302,8 @@ class ScanStore:
             if sem_st.status not in ("completed", "partial"):
                 f.remediation_status = RemediationStatus.fix_applied
                 result = {"finding_id": f.id, "status": f.remediation_status.value,
-                          "detail": f"Rescan could not complete ({sem_st.status}); the fix is applied but unverified."}
+                          "detail": f"Rescan could not complete ({sem_st.status}); the fix is applied but unverified.",
+                          "scanner_detail": sem_st.detail}
                 scan.events.append({"at": now_iso(), **result})
                 return result
             scan.working_findings = dedupe(sem + run_sql_rls(scan.working)[0] + sec)
