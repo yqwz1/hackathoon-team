@@ -8,7 +8,7 @@ Matching protocol (strict): same rule on the same labelled line = TP; any other 
 | Original set — rerun (reproducibility) | 2026.12.0 | 59 | 38 | 31 | 0 | 7 | 100.0% | 81.6% | 89.9% | 2.1 s |
 | Original set — revised rules (**development set, not independent**) | 2026.12.1 | 59 | 38 | 35 | 2 | 3 | 94.6% | 92.1% | 93.3% | 2.1 s |
 | Held-out set — original rules (baseline) | 2026.12.0 | 46 | 33 | 23 | 1 | 10 | 95.8% | 69.7% | 80.7% | 2.1 s |
-| **Held-out set — revised rules (independent result)** | **2026.12.1** | 46 | 33 | **30** | **1** | **3** | **96.8%** | **90.9%** | **93.7%** | 2.1 s |
+| **Held-out set — revised rules (independent result)** | **2026.12.1** | 46 | 33 | **30** | **1** | **3** | **96.8%** | **90.9%** | **93.8%** | 2.1 s |
 
 Secret detection (original set only, detect-secrets 1.5.0): 4 TP, 0 FP, 1 FN (recall 80%). Gitleaks results come from CI (see `docs/11_TEST_REPORT.md`).
 Remediation templates: 12/12 (original set) and 8/8 (held-out) applied fixes were no longer detected by the original rule after rescan; 0 introduced a new finding. This is static evidence only.

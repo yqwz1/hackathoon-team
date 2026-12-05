@@ -14,7 +14,7 @@ Environment: Semgrep 1.188.0, secret engine n/a , ruleset 2026.12.1, Python 3.13
 
 | TP | FP | FN | Precision | Recall | F1 |
 |---|---|---|---|---|---|
-| 30 | 1 | 3 | 96.8% | 90.9% | 93.7% |
+| 30 | 1 | 3 | 96.8% | 90.9% | 93.8% |
 
 | Rule | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|

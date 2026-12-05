@@ -280,8 +280,9 @@ const HEX = THEME.colors;
     { text: `Original benchmark preserved: ${R0.code_rules.tp}/${R0.code_rules.tp + R0.code_rules.fn} found, 0 false positives (reproduced exactly)`, options: { bullet: true, breakLine: true } },
     { text: `Template fixes: ${HR.remediation.not_detected_after_fix}/${HR.remediation.attempted} cleared on rescan; demo scan ≈ ${(HR.latency_ms.demo_full_pipeline_median / 1000).toFixed(1)} s`, options: { bullet: true, breakLine: true } },
     { text: "Still missed: aliasing, wrapper functions, document.write", options: { bullet: true, breakLine: true } },
+    { text: "Live in CI: Gitleaks 8.21.2, OSV API, and the Docker image passing the full journey", options: { bullet: true, breakLine: true } },
     { text: "Small synthetic sets by the rule author — not real-world accuracy", options: { bullet: true, color: MED } },
-  ], { x: 7.2, y: 1.6, w: 5.5, h: 5.0, fontSize: 15, paraSpaceAfter: 8 });
+  ], { x: 7.2, y: 1.5, w: 5.5, h: 5.2, fontSize: 14, paraSpaceAfter: 6 });
   s.addNotes(`Sources: eval/results/SUMMARY.md; heldout-revised-rules generated ${HR.generated_at}.`);
 
   // 16 — Team & close

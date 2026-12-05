@@ -37,5 +37,13 @@ Any service that runs a Docker image with ≥1 GB RAM works (Semgrep needs memor
 ## Deletion
 Users can delete a scan from its overview (`DELETE /api/scans/{id}`). All data is also purged after `RETENTION_MINUTES` and on restart. Uploaded ZIPs are deleted immediately after extraction.
 
+## One-step deployment on Render (prepared, not performed)
+`render.yaml` is a Render Blueprint for this repository (Docker runtime, health check `/api/health`, uploads off, API key entered in the Render dashboard — never committed).
+1. In Render: **New → Blueprint**, select `yqwz1/hackathoon-team`, branch `feature/manaa-mvp`.
+2. Optionally set `ANTHROPIC_API_KEY` in the service's Environment tab.
+3. After the first deploy, open `https://<service>.onrender.com/api/health`, then run `python e2e/test_e2e.py https://<service>.onrender.com`.
+The Blueprint uses the free plan; Semgrep may need more memory than a free instance provides. If scans fail with out-of-memory errors, choose a ≥1 GB plan — that is a cost decision for the owner. Railway (auto-detects the `Dockerfile`) works the same way.
+
 ## Status in this submission
-The image definition and CI are complete, but the image was **not built** and the app was **not deployed** from the build environment (no Docker daemon or hosting credentials available). The smallest remaining step is to connect the repository to a container host and set the variables above; CI's `docker` job builds and smoke-tests the image on every push.
+- **Docker image:** built and run in GitHub Actions (`docker` job) — health check, Gitleaks present, canary API key not exposed by any endpoint, no Swagger/OpenAPI served, and the full Playwright journey (41/41) passes against the production container with a 2 GB memory limit.
+- **Public deployment:** not performed. No hosting account or credentials were available to this session, and no paid service was purchased. There is **no verified public URL**.

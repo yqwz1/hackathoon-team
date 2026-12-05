@@ -192,7 +192,8 @@ def main():
 
 
 def pct(x):
-    return "n/a" if x is None else f"{x * 100:.1f}%"
+    from decimal import ROUND_HALF_UP, Decimal
+    return "n/a" if x is None else f"{Decimal(repr(round(x * 100, 6))).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)}%"
 
 
 def render(r):

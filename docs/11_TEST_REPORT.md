@@ -1,32 +1,39 @@
 # Test report
 
-Executed on 2026-12-05 in the build environment (Linux, Python 3.13.18, Node 22.23.5, Semgrep 1.188.0, detect-secrets 1.5.0, Chromium 158 via Playwright). Every result below is from an actual run; nothing is marked passed without being executed.
+All results below come from actual executions on 5 Dec 2026, either in the build environment (Linux, Python 3.13.18, Node 22, Semgrep 1.188.0, detect-secrets 1.5.0, Chromium via Playwright) or in GitHub Actions (`yqwz1/hackathoon-team`, branch `feature/manaa-mvp`). Nothing is marked passed without being executed; skipped tests are reported as skipped.
 
-| Suite | Command | Result |
-|---|---|---|
-| Semgrep rule-development tests | `semgrep --test --metrics=off --config backend/rules backend/rules/tests` | **11/11 rule test files passed** |
-| Backend unit + integration + security tests | `cd backend && python -m pytest -q` | **64 passed** |
-| Front-end type check + production build | `cd frontend && npm run build` (`tsc -b && vite build`) | **passed**, no type errors |
-| End-to-end journey (Playwright, Chromium) | `python e2e/test_e2e.py http://127.0.0.1:8000` | **36/36 checks passed**, 0 console errors |
-| Evaluation benchmark | `python eval/run_eval.py` | see `12_BENCHMARK_RESULTS.md` |
+## Summary
+| Suite | Where | Command | Result |
+|---|---|---|---|
+| Semgrep rule-development tests (ruleset 2026.12.1) | local + CI | `semgrep --test --metrics=off --config backend/rules backend/rules/tests` | **all passed** |
+| Backend unit / integration / security tests | local + CI | `cd backend && python -m pytest -q` | **68 passed**, 9 skipped (live tests, need `LIVE_TESTS=1`) |
+| Live integrations (real Gitleaks, real OSV) | CI `live-integrations` | `LIVE_TESTS=1 python -m pytest tests/live` | **4 passed**, 5 skipped (Claude: no `ANTHROPIC_API_KEY` secret) |
+| Front-end type check + build | local + CI | `npm run build` | **passed** |
+| Playwright journey (dev server) | local + CI `e2e` | `python e2e/test_e2e.py` | **41/41** |
+| Playwright journey against the **production Docker container** | CI `docker` | same, against `docker run --memory=2g manaa:ci` | **41/41** |
+| Container credential exposure (canary key) | CI `docker` | canary `ANTHROPIC_API_KEY` not returned by `/`, `/docs`, `/api/config`, `/api/health`; no Swagger/OpenAPI served | **passed** |
+| Upload flow in a real browser (uploads explicitly enabled) | local | Playwright, port 8001 | **passed**, 0 console errors |
+| Dependency audit | local | `npm audit --omit=dev`; `pip-audit -r requirements.txt` | npm **0 vulnerabilities** (after React Router 7.18.7); pip: 6 advisories in Semgrep-pinned `mcp`/`wcmatch` — accepted residual risk (`10_THREAT_MODEL.md`) |
+| Benchmarks | local + CI | `python eval/run_eval.py …` | see `12_BENCHMARK_RESULTS.md` |
 
-## What the backend tests cover (64)
-| Area | File | Tests |
-|---|---|---|
-| Archive handling security (traversal ×5, symlink, bombs, lying headers, entry count, duplicates, invalid/oversized/empty) | `test_archive.py` | 15 |
-| Secret redaction (UI/API/report never contain demo secrets) | `test_redaction.py` | 4 |
-| Scanner integration (rule tests, demo detections, corrected fixture, secrets, unavailable/timeout engines, credential-free env, lockfiles v1/v3/yarn, OSV mock + unreachable, Gitleaks stub + fallback) | `test_scanners.py` | 17 |
-| API integration, session isolation, invalid input, uploads (disabled default; enabled flow), rate limit, report, SPA | `test_api.py` | 11 |
-| AI: no key, Arabic fallback, valid answer, nonexistent-finding rejection, schema violation, provider failure, consent + secret exclusion, AI-fix consent/key | `test_ai.py` | 9 |
-| Remediation and verification (full demo flow, originals untouched, stale/unapproved, partial-fix honesty, validated AI proposal, AI proposal rejections) | `test_remediation.py` | 6 |
-| Architecture map evidence | `test_architecture.py` | 2 |
+## Live integration results (CI, raw data in `eval/results/live-integrations-ci.json`)
+**Gitleaks 8.21.2** (installed from the official release, checksum verified):
+- Demo (vulnerable): with both engines combined, `.env:2`, `.env:3` and `src/server/config.js:4` were found; `config.js:4` was flagged by both engines → *corroborated*. All evidence redacted (e.g. `SESSION_SECRET=b8e************`); no demo secret value appeared in any evidence string (asserted).
+- Demo (corrected): 0 findings. Placeholder-only negative file: 0 findings.
+- Secret fixtures (5 labelled lines): Gitleaks alone found 3/5 (0 FP); detect-secrets alone 4/5; **combined 5/5, 0 FP**. These fixtures motivated running both engines, so this is development evidence, not an independent benchmark.
+- Failure handling: a crashing Gitleaks binary (exit 3) → `detect-secrets` fallback used and the reason shown.
 
-## E2E checks (36)
-Landing CTAs and live rule list; uploads-disabled message; real demo scan through progress; dashboard engine status incl. honest OSV row; findings table + search; finding detail (CWE-89, technical mode); architecture map selection; assistant rule-based labelling; remediation proposal → apply → "verified by test"; passport disclaimer + PDF export; methodology and privacy; Arabic switch sets `dir=rtl`; Arabic dashboard, findings, remediation, landing; no horizontal overflow on 6 pages × 2 languages (desktop) and 8 pages (mobile 390 px); mobile menu; skip link is first focusable element; zero console errors. Screenshots: `deliverables/screenshots/` (21 images, desktop 1440 px and mobile 390 px, EN and AR).
+**OSV API** (`api.osv.dev`, real network):
+- Demo (vulnerable) lockfile: completed in ~1–1.5 s, coverage *complete*; 10 advisories, including lodash 4.17.15 → GHSA-35jh-r3h4-6jhm, GHSA-p6mc-m468-83gw, GHSA-r5fr-rjxr-66jc, GHSA-xxjr-mmjv-4gpg, GHSA-29mw-wpgm-hmr9; jsonwebtoken 8.5.1 → GHSA-8cf7-32gw-wr33, GHSA-hjrf-2m68-5959, GHSA-qwph-4952-7xr6; express 4.17.1 → GHSA-qw6h-vgh9-j6wx, GHSA-rv95-896h-c2vc.
+- Demo (corrected): the live service showed our "fixed" lodash 4.17.21 still had GHSA-r5fr-rjxr-66jc and GHSA-xxjr-mmjv-4gpg; after moving to 4.18.0 it still reported GHSA-f23m-r3pf-42rh. The fixture now uses 4.18.1; the latest CI run's result is recorded in `eval/results/live-integrations-ci.json`.
+- Unavailable service: a real request that cannot complete (0.001 s timeout) → status *unavailable*, coverage *unavailable*, 0 findings, message "Dependency risk was NOT assessed".
 
-## Not executed (and why)
-- **Docker image build/run** — no Docker daemon in the build environment. Defined in `Dockerfile`; CI job `docker` builds and smoke-tests it.
-- **Live OSV queries** — `api.osv.dev` is not reachable from the build sandbox. Parsing is tested with a mock; the app reports the engine as "unavailable / not assessed" when unreachable (visible in screenshots).
-- **Live Gitleaks** — the binary could not be downloaded in the build sandbox. Report parsing, redaction and failure fallback are tested with a stub binary; the Docker image installs Gitleaks 8.21.2 with checksum verification.
-- **Live Anthropic API** — no API key available. All AI paths are tested with provider stubs; live behaviour must be checked once a key is configured.
-- **GitHub Actions run** — workflow written, not yet run (push pending).
+**Anthropic Claude**: 5 live tests (model availability, grounded EN answer, grounded AR answer, prompt-injection resistance, secret exclusion with request capture) are implemented and **skipped** because no API key is configured. They will run automatically once the repository secret is added. AI behaviour is otherwise verified only with provider stubs (schema validation, nonexistent-ID rejection, consent gating, secret exclusion, fallback).
+
+## Defects found and fixed during this audit
+- CI E2E mobile overflow on the dashboard (transient chart width) → grid children `min-w-0`, chart clipped, long tokens wrap.
+- `RLIMIT_AS` hardening broke Semgrep rescans on CI → made opt-in; container memory limit used instead.
+- Eval runner applied the innerHTML template to `insertAdjacentHTML` findings → runner now mirrors the app's template applicability.
+- Untranslated backend messages in the Arabic UI → Arabic renderings for all fixed backend messages.
+- CI credential check flawed (SPA serves 200 for `/docs`) → replaced by canary-key and Swagger/OpenAPI checks.
+- Corrected demo fixture used vulnerable lodash versions → updated per live OSV results.
