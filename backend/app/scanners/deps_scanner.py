@@ -184,7 +184,7 @@ def run_osv(project_dir: Path, cfg: Settings, coverage: Coverage,
                     title=(vuln.get("summary") or f"Known vulnerability in {name}")[:200],
                     severity=_severity_from_osv(vuln), confidence="high", file=lock, line=0,
                     evidence=f"{name}@{ver}", message=(vuln.get("details") or "")[:600], cwe=cwe,
-                    owasp="A06:2021 - Vulnerable and Outdated Components", status=EvidenceStatus.tool_reported,
+                    owasp="A06:2021 - Vulnerable and Outdated Components", status=EvidenceStatus.scanner_reported,
                     package=name, version=ver, advisory_ids=[vid] + aliases[:4],
                     fixed_versions=_fixed_versions(vuln, name), references=refs[:5], fix_kind="manual",
                 ))

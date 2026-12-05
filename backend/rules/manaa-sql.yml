@@ -32,6 +32,7 @@ rules:
       manaa_category: supabase-misconfiguration
       manaa_severity: medium
       confidence: medium
+      manaa_review: true
       cwe: "CWE-284"
       owasp: "A01:2021 - Broken Access Control"
     pattern-regex: (?i)create\s+policy[^;]*?(using|with\s+check)\s*\(\s*true\s*\)

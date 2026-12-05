@@ -17,10 +17,11 @@ from .config import Settings
 from .knowledge import entry
 from .models import SEVERITY_ORDER, Coverage, EvidenceStatus, Finding, RemediationStatus, ScannerStatus
 from .pipeline import dedupe, finding_fingerprint, run_pipeline
-from .remediation import (FIX_NOTES, Proposal, RemediationError, build_template_fix, project_patch, safe_path,
+from .remediation import (FIX_NOTES, TEMPLATE_FOLLOW_UP, Proposal, RemediationError, build_template_fix, project_patch, safe_path,
                           sha256, unified_diff, validate_ai_replacement)
 from .scanners.secrets_scanner import run_secrets
 from .scanners.semgrep_scanner import run_semgrep
+from .scanners.sql_rls import run_sql_rls
 from .verification import available_test, run_defensive_test
 from .workspace import copy_tree_clean, fingerprint, new_id, remove_tree, write_scanner_controls
 
@@ -172,9 +173,18 @@ class ScanStore:
             scan.architecture = build_map(scan.original, scan.findings)
             for f in scan.findings:
                 if f.fix_available:
-                    f.remediation_status = RemediationStatus.suggested
-                elif f.engine == "semgrep" or f.is_secret:
-                    f.remediation_status = RemediationStatus.manual_review
+                    f.remediation_status = RemediationStatus.fix_suggested
+                else:
+                    f.remediation_status = RemediationStatus.manual_verification_required
+            # Controlled demo only: a reviewed defensive test that FAILS on the original, internal fixture
+            # independently demonstrates the weakness. Uploaded code is never executed.
+            if scan.source == "demo":
+                progress("verifying")
+                for f in scan.findings:
+                    t = run_defensive_test(self.cfg, scan.original, f.rule_id, f.file, scan.source)
+                    if t is not None and t["passed"] is False:
+                        f.status = EvidenceStatus.independently_verified
+                        scan.verifications.setdefault(f.id, {})["baseline_test"] = t
             copy_tree_clean(scan.original, scan.working)
             write_scanner_controls(scan.working)
             scan.working_findings = [f.model_copy(deep=True) for f in scan.findings if f.engine != "osv"]
@@ -277,19 +287,25 @@ class ScanStore:
             before = [w for w in scan.working_findings]
             path.write_bytes(prop.new_content)
             scan.proposals.pop(proposal_id, None)
-            f.remediation_status = RemediationStatus.applied
+            f.remediation_status = RemediationStatus.fix_applied
+            if prop.template and prop.template in TEMPLATE_FOLLOW_UP:
+                f.follow_up = TEMPLATE_FOLLOW_UP[prop.template]["en"]
+                f_follow_ar = TEMPLATE_FOLLOW_UP[prop.template]["ar"]
+            else:
+                f.follow_up = "Review the AI-proposed change by hand; it was validated for scope and safety, not correctness."
+                f_follow_ar = "راجع التعديل المقترح من الذكاء الاصطناعي يدويًا؛ فقد تم التحقق من نطاقه وأمانه وليس من صحته."
             changed = _changed_new_lines(old, prop.new_content)
             # Rescan the working copy with the code and secret engines (dependency results are unchanged).
             t0 = time.monotonic()
             sem, sem_st = run_semgrep(scan.working, self.cfg)
             sec, sec_st = run_secrets(scan.working, self.cfg)
             if sem_st.status not in ("completed", "partial"):
-                f.remediation_status = RemediationStatus.verification_failed
+                f.remediation_status = RemediationStatus.fix_applied
                 result = {"finding_id": f.id, "status": f.remediation_status.value,
                           "detail": f"Rescan could not complete ({sem_st.status}); the fix is applied but unverified."}
                 scan.events.append({"at": now_iso(), **result})
                 return result
-            scan.working_findings = dedupe(sem + sec)
+            scan.working_findings = dedupe(sem + run_sql_rls(scan.working)[0] + sec)
             dur = int((time.monotonic() - t0) * 1000)
             still = [w for w in scan.working_findings if w.rule_id == f.rule_id and w.file == f.file
                      and (w.line in changed or finding_fingerprint(w) == finding_fingerprint(f))]
@@ -297,45 +313,44 @@ class ScanStore:
             new_issues = [w for w in scan.working_findings if w.file == f.file and finding_fingerprint(w) not in before_fps]
             test = None
             if still:
-                f.remediation_status = RemediationStatus.verification_failed
+                f.remediation_status = RemediationStatus.still_detected
                 detail = "The original rule still reports this issue after the change."
             else:
                 f.remediation_status = RemediationStatus.not_detected_after_fix
-                f.status = EvidenceStatus.fixed_rechecked
                 detail = "The original rule no longer reports this issue in the working copy."
                 test = run_defensive_test(self.cfg, scan.working, f.rule_id, f.file, scan.source)
                 if test is not None:
                     if test["passed"] is True:
-                        f.remediation_status = RemediationStatus.verified_by_test
-                        detail += " A specific defensive test passed."
+                        f.remediation_status = RemediationStatus.functional_test_passed
+                        detail += " A specific defensive functional test passed."
                     elif test["passed"] is False:
-                        f.remediation_status = RemediationStatus.verification_failed
-                        detail += " However, the defensive test failed."
+                        f.remediation_status = RemediationStatus.functional_test_failed
+                        detail += " However, the defensive functional test failed."
             # Re-evaluate sibling findings in the same file whose verification depended on this change.
             for f2 in scan.findings:
                 if f2 is f or f2.file != f.file or f2.remediation_status not in (
-                        RemediationStatus.verification_failed, RemediationStatus.not_detected_after_fix):
+                        RemediationStatus.functional_test_failed, RemediationStatus.not_detected_after_fix):
                     continue
                 if any(w.rule_id == f2.rule_id and finding_fingerprint(w) == finding_fingerprint(f2) for w in scan.working_findings):
                     continue
                 t2 = run_defensive_test(self.cfg, scan.working, f2.rule_id, f2.file, scan.source)
                 if t2 is not None and t2["passed"] is True:
-                    f2.remediation_status = RemediationStatus.verified_by_test
-                    f2.status = EvidenceStatus.fixed_rechecked
+                    f2.remediation_status = RemediationStatus.functional_test_passed
                     if f2.id in scan.verifications:
                         scan.verifications[f2.id]["defensive_test"] = t2
                     scan.events.append({"at": now_iso(), "finding_id": f2.id, "status": f2.remediation_status.value,
                                         "detail": f"Defensive test re-run after fixing {f.id} passed."})
             if new_issues:
                 detail += f" Note: {len(new_issues)} new finding(s) appeared in this file after the change — review required."
-            scan.verifications[f.id] = {"rescan_ms": dur, "still_detected": bool(still), "defensive_test": test,
+            baseline = scan.verifications.get(f.id, {}).get("baseline_test")
+            scan.verifications[f.id] = {"baseline_test": baseline, "rescan_ms": dur, "still_detected": bool(still), "defensive_test": test,
                                         "new_findings_in_file": [{"rule_id": w.rule_id, "line": w.line} for w in new_issues],
                                         "kind": prop.kind, "at": now_iso()}
             sev_counts = _sev_counts(scan.working_findings)
             scan.rescans.append({"at": now_iso(), "trigger": f.id, "duration_ms": dur, "findings": len(scan.working_findings),
                                  "by_severity": sev_counts, "engines": [sem_st.model_dump(), sec_st.model_dump()]})
             result = {"finding_id": f.id, "status": f.remediation_status.value, "evidence_status": f.status.value,
-                      "detail": detail, "verification": scan.verifications[f.id]}
+                      "detail": detail, "follow_up": {"en": f.follow_up, "ar": f_follow_ar}, "verification": scan.verifications[f.id]}
             scan.events.append({"at": now_iso(), "finding_id": f.id, "status": f.remediation_status.value, "detail": detail})
             return result
 

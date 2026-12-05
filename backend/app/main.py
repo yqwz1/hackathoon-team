@@ -218,10 +218,12 @@ def scan_detail(scan=Depends(get_scan)):
             "findings": [_finding_out(scan, f) for f in scan.findings],
             "by_severity": by_sev, "scanners": [x.model_dump() for x in scan.scanners],
             "coverage": scan.coverage.model_dump(), "ruleset_version": cfg.ruleset_version,
-            "remediation": {"applied": sum(1 for f in scan.findings if f.remediation_status.value not in ("none", "suggested", "manual_review")),
-                            "verified_by_test": sum(1 for f in scan.findings if f.remediation_status.value == "verified_by_test"),
+            "remediation": {"applied": sum(1 for f in scan.findings if f.remediation_status.value in (
+                                "fix_applied", "still_detected", "not_detected_after_fix", "functional_test_passed", "functional_test_failed")),
+                            "functional_test_passed": sum(1 for f in scan.findings if f.remediation_status.value == "functional_test_passed"),
                             "not_detected_after_fix": sum(1 for f in scan.findings if f.remediation_status.value == "not_detected_after_fix"),
-                            "failed": sum(1 for f in scan.findings if f.remediation_status.value == "verification_failed"),
+                            "failed": sum(1 for f in scan.findings if f.remediation_status.value in ("functional_test_failed", "still_detected")),
+                            "independently_verified": sum(1 for f in scan.findings if f.status.value == "independently_verified"),
                             "fixable": sum(1 for f in scan.findings if f.fix_available)},
         })
     return out

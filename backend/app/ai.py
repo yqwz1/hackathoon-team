@@ -185,11 +185,18 @@ def ask_ai_fix(provider: AIProvider, f: Finding, snippet: str, lang: str) -> AIF
 
 # ------------------------------------------------------------------ rule-based fallback
 STATUS_TEXT = {
-    "en": {"tool_reported": "reported by a scanner rule", "potential_weakness": "a potential weakness that needs review",
-           "confirmed": "corroborated by two independent engines", "not_assessed": "not assessed",
-           "fixed_rechecked": "fixed and rechecked"},
-    "ar": {"tool_reported": "أبلغت عنه قاعدة فحص", "potential_weakness": "ضعف محتمل يحتاج إلى مراجعة",
-           "confirmed": "مؤكد من محركين مستقلين", "not_assessed": "لم يُقيَّم", "fixed_rechecked": "أُصلح وأعيد فحصه"},
+    "en": {"scanner_reported": "reported by a high-confidence scanner rule (not independently verified)",
+           "corroborated": "flagged by two independent engines at the same location (corroborated, still not verified)",
+           "potential_weakness": "a potential weakness that needs human review",
+           "manual_review_required": "context-dependent: a person must decide whether this is a problem",
+           "independently_verified": "independently verified by a reviewed functional test on the demo code",
+           "not_assessed": "not assessed"},
+    "ar": {"scanner_reported": "أبلغت عنه قاعدة فحص عالية الثقة (غير مُتحقق منه بشكل مستقل)",
+           "corroborated": "رصده محركان مستقلان في الموقع نفسه (مُعزَّز، لكنه غير مُتحقق منه)",
+           "potential_weakness": "ضعف محتمل يحتاج إلى مراجعة بشرية",
+           "manual_review_required": "يعتمد على السياق: يجب أن يقرر شخص ما إذا كانت مشكلة",
+           "independently_verified": "تم التحقق منه بشكل مستقل باختبار وظيفي مُراجَع على شيفرة العرض",
+           "not_assessed": "لم يُقيَّم"},
 }
 SEV_AR = {"critical": "حرج", "high": "مرتفع", "medium": "متوسط", "low": "منخفض", "info": "معلومة"}
 
@@ -198,7 +205,7 @@ def explain_finding(f: Finding, lang: str, audience: str = "simple") -> dict:
     kb = entry(f.category)
     key = "technical" if audience == "technical" else "simple"
     return {
-        "finding_id": f.id, "title": title_for(f.rule_id, f.title, lang) if f.engine == "semgrep" else f.title,
+        "finding_id": f.id, "title": title_for(f.rule_id, f.title, lang) if f.engine in ("semgrep", "manaa-sql") else f.title,
         "summary": kb[key][lang], "impact": kb["impact"][lang], "fix": kb["fix"][lang], "limitations": kb["limits"][lang],
         "cwe": f.cwe or kb["cwe"], "cwe_name": kb["cwe_name"], "cwe_url": cwe_link(f.cwe or kb["cwe"]),
         "owasp": f.owasp or kb["owasp"], "evidence_status": STATUS_TEXT[lang][f.status.value],
@@ -229,8 +236,8 @@ def rule_based_answer(question: str, findings: list[Finding], lang: str, audienc
         text = "\n\n".join(parts)
         refs = ids[:5]
     else:
-        open_f = [f for f in findings if f.remediation_status.value not in ("verified_by_test", "not_detected_after_fix")]
-        ordered = sorted(open_f, key=lambda f: (SEVERITY_ORDER[f.severity.value], 0 if f.status.value in ("confirmed", "tool_reported") else 1))
+        open_f = [f for f in findings if f.remediation_status.value not in ("functional_test_passed", "not_detected_after_fix")]
+        ordered = sorted(open_f, key=lambda f: (SEVERITY_ORDER[f.severity.value], 0 if f.status.value in ("independently_verified", "corroborated", "scanner_reported") else 1))
         top = ordered[:5]
         if not findings:
             text = {"en": "No findings were reported by the scanners that ran. This does not prove the project is secure — check the coverage and limitations panel for what was not assessed.",
@@ -240,7 +247,7 @@ def rule_based_answer(question: str, findings: list[Finding], lang: str, audienc
                     "ar": f"توجد {len(open_f)} نتيجة مفتوحة. الترتيب المقترح، الأعلى خطورة والأقوى دليلًا أولًا:"}[L]
             lines = []
             for i, f in enumerate(top, 1):
-                t = title_for(f.rule_id, f.title, L) if f.engine == "semgrep" else f.title
+                t = title_for(f.rule_id, f.title, L) if f.engine in ("semgrep", "manaa-sql") else f.title
                 sev = SEV_AR[f.severity.value] if L == "ar" else f.severity.value
                 lines.append(f"{i}. **{f.id}** — {t} ({sev}) — `{f.file}`")
             tail = {"en": "Ask about a specific ID (for example “Explain F-001”) for impact and remediation details.",

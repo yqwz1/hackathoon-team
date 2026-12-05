@@ -17,6 +17,7 @@ RULE_TITLES: dict[str, dict[str, str]] = {
     "manaa.open-redirect.request-input": {"en": "Redirect target taken from request data", "ar": "وجهة إعادة توجيه مأخوذة من بيانات الطلب"},
     "manaa.supabase.service-role-in-client": {"en": "Supabase service-role key exposed to the browser", "ar": "مفتاح service-role الخاص بـ Supabase مكشوف للمتصفح"},
     "manaa.supabase.rls-disabled": {"en": "Row Level Security disabled", "ar": "تعطيل أمان مستوى الصفوف (RLS)"},
+    "manaa.supabase.rls-not-enabled": {"en": "Table created without Row Level Security", "ar": "جدول أُنشئ دون تفعيل أمان مستوى الصفوف"},
     "manaa.supabase.policy-using-true": {"en": "RLS policy allows every row", "ar": "سياسة RLS تسمح بجميع الصفوف"},
     "manaa.auth.jwt-decode-without-verify": {"en": "JWT decoded without signature verification", "ar": "فك ترميز JWT دون التحقق من التوقيع"},
 }

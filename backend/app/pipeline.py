@@ -14,6 +14,7 @@ from .models import SEVERITY_ORDER, Coverage, EvidenceStatus, Finding, ScannerSt
 from .scanners.deps_scanner import run_osv
 from .scanners.secrets_scanner import run_secrets
 from .scanners.semgrep_scanner import run_semgrep
+from .scanners.sql_rls import run_sql_rls
 from .workspace import inventory, write_scanner_controls
 
 ProgressFn = Callable[[str], None]
@@ -26,7 +27,7 @@ def finding_fingerprint(f: Finding) -> str:
 
 def dedupe(findings: list[Finding]) -> list[Finding]:
     """Drop exact duplicates. When a secret engine and a Semgrep secret rule hit the same line, keep the
-    Semgrep finding (it has a fix template), mark it confirmed and record the corroborating engine."""
+    Semgrep finding (it has a fix template), mark it corroborated (agreement is not verification) and record the corroborating engine."""
     out: list[Finding] = []
     seen: set[tuple] = set()
     for f in findings:
@@ -47,8 +48,8 @@ def dedupe(findings: list[Finding]) -> list[Finding]:
                     prev.title = f"{prev.title} + {f.title}"
                 if SEVERITY_ORDER[f.severity.value] < SEVERITY_ORDER[prev.severity.value]:
                     prev.severity = f.severity
-                if f.status == EvidenceStatus.tool_reported:
-                    prev.status = EvidenceStatus.tool_reported
+                if f.status == EvidenceStatus.scanner_reported:
+                    prev.status = EvidenceStatus.scanner_reported
                 continue
             merged[k] = f
         tmp.append(f)
@@ -63,7 +64,7 @@ def dedupe(findings: list[Finding]) -> list[Finding]:
         sec = [f for f in group if f.engine in ("gitleaks", "detect-secrets")]
         if sem and sec:
             for s in sem:
-                s.status = EvidenceStatus.confirmed
+                s.status = EvidenceStatus.corroborated
                 s.corroborated_by = sorted({x.engine for x in sec})
                 s.is_secret = True
             drop.update(id(x) for x in sec)
@@ -74,7 +75,7 @@ def assign_ids(findings: list[Finding]) -> list[Finding]:
     findings.sort(key=lambda f: (SEVERITY_ORDER[f.severity.value], f.file, f.line, f.rule_id))
     for i, f in enumerate(findings, 1):
         f.id = f"F-{i:03d}"
-        if f.engine == "semgrep":
+        if f.engine in ("semgrep", "manaa-sql"):
             f.title = title_for(f.rule_id, f.title)
     return findings
 
@@ -93,13 +94,15 @@ def run_pipeline(project_dir: Path, cfg: Settings, progress: ProgressFn | None =
         fut_sec = pool.submit(run_secrets, project_dir, cfg)
         fut_dep = pool.submit(run_osv, project_dir, cfg, coverage, osv_post, osv_get)
         sem, sem_st = fut_sem.result()
+        rls, rls_st = run_sql_rls(project_dir)
+        sem = sem + rls
         progress("secrets")
         sec, sec_st = fut_sec.result()
         progress("dependencies")
         dep, dep_st = fut_dep.result()
     progress("normalizing")
     findings = assign_ids(dedupe(sem + sec + dep))
-    statuses: list[ScannerStatus] = [sem_st, sec_st, dep_st]
+    statuses: list[ScannerStatus] = [sem_st, rls_st, sec_st, dep_st]
     if coverage.unsupported_files:
         coverage.notes.append(f"{coverage.unsupported_files} file(s) are in formats MANA'A does not analyse (not assessed).")
     if sem_st.status not in ("completed", "partial"):

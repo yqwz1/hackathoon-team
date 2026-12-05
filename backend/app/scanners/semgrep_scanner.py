@@ -59,6 +59,15 @@ def run_semgrep(project_dir: Path, cfg: Settings, timeout_s: int | None = None) 
         confidence = meta.get("confidence", "medium")
         sev = meta.get("manaa_severity", "medium")
         template = meta.get("manaa_fix_template")
+        if template:
+            from ..remediation import template_applies
+            so, eo = r.get("start", {}).get("offset"), r.get("end", {}).get("offset")
+            try:
+                seg = (project_dir / rel).read_bytes()[so:eo] if so is not None and eo is not None else b""
+            except OSError:
+                seg = b""
+            if not template_applies(template, seg):
+                template = None
         is_secret = meta.get("manaa_category") == "hardcoded-secret"
         if is_secret:
             evidence = redact_line(evidence)
@@ -67,7 +76,8 @@ def run_semgrep(project_dir: Path, cfg: Settings, timeout_s: int | None = None) 
             title=rule_id, severity=Severity(sev), confidence=confidence, file=rel, line=line,
             end_line=r.get("end", {}).get("line", line), evidence=evidence,
             message=" ".join(extra.get("message", "").split()), cwe=meta.get("cwe"), owasp=meta.get("owasp"),
-            status=EvidenceStatus.tool_reported if confidence == "high" else EvidenceStatus.potential_weakness,
+            status=(EvidenceStatus.scanner_reported if confidence == "high" else EvidenceStatus.manual_review_required
+                    if confidence == "low" or meta.get("manaa_review") else EvidenceStatus.potential_weakness),
             fix_available=bool(template), fix_kind="template" if template else "manual",
             start_offset=r.get("start", {}).get("offset"), end_offset=r.get("end", {}).get("offset"),
             fix_text=extra.get("fix"), is_secret=is_secret,

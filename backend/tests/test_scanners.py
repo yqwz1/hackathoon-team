@@ -206,3 +206,14 @@ def test_gitleaks_failure_falls_back(tmp_path):
     fs, st = ss.run_secrets(d, c)
     assert st.engine == "detect-secrets" and "fallback" in st.detail and fs
     ss._VERSION_CACHE.clear()
+
+
+def test_two_engines_agreeing_is_corroborated_not_verified():
+    from app.models import Finding, Severity
+    from app.pipeline import dedupe
+    sem = Finding(id="", engine="semgrep", rule_id="manaa.secrets.hardcoded-jwt-secret", category="hardcoded-secret", title="t",
+                  severity=Severity.high, file="a.js", line=3, evidence="x")
+    sec = Finding(id="", engine="gitleaks", rule_id="gitleaks.generic-api-key", category="exposed-secret", title="t",
+                  severity=Severity.high, file="a.js", line=3, evidence="x", is_secret=True)
+    out = dedupe([sem, sec])
+    assert len(out) == 1 and out[0].status.value == "corroborated" and out[0].corroborated_by == ["gitleaks"]

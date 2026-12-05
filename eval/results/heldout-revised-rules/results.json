@@ -1,26 +1,28 @@
 {
-  "generated_at": "2026-12-05T17:48:20+00:00",
+  "generated_at": "2026-12-05T18:55:10+00:00",
   "environment": {
     "python": "3.13.18",
     "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
     "semgrep": "1.188.0",
-    "secret_engine": "detect-secrets 1.5.0",
-    "ruleset": "2026.12.0"
+    "secret_engine": "n/a ",
+    "ruleset": "2026.12.1"
   },
+  "label": "held-out set, revised rules (independent result)",
+  "fixtures": "eval/heldout/fixtures",
   "dataset": {
-    "fixture_files": 59,
-    "expected_code_positives": 38,
-    "negative_files": 18,
-    "expected_secret_lines": 5,
-    "rules_evaluated": 14
+    "fixture_files": 46,
+    "expected_code_positives": 33,
+    "negative_files": 0,
+    "expected_secret_lines": 0,
+    "rules_evaluated": 15
   },
   "code_rules": {
-    "tp": 31,
-    "fp": 0,
-    "fn": 7,
-    "precision": 1.0,
-    "recall": 0.8157894736842105,
-    "f1": 0.898550724637681,
+    "tp": 30,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.967741935483871,
+    "recall": 0.9090909090909091,
+    "f1": 0.9374999999999999,
     "per_rule": {
       "manaa.auth.jwt-decode-without-verify": {
         "tp": 1,
@@ -31,12 +33,12 @@
         "f1": 1.0
       },
       "manaa.code-injection.eval-dynamic": {
-        "tp": 2,
+        "tp": 3,
         "fp": 0,
-        "fn": 1,
+        "fn": 0,
         "precision": 1.0,
-        "recall": 0.6666666666666666,
-        "f1": 0.8
+        "recall": 1.0,
+        "f1": 1.0
       },
       "manaa.command-injection.child-process-exec": {
         "tp": 3,
@@ -47,7 +49,7 @@
         "f1": 0.8571428571428571
       },
       "manaa.cors.wildcard-origin": {
-        "tp": 3,
+        "tp": 2,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -55,7 +57,7 @@
         "f1": 1.0
       },
       "manaa.crypto.weak-hash-algorithm": {
-        "tp": 3,
+        "tp": 2,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -71,15 +73,15 @@
         "f1": 0.8
       },
       "manaa.path-traversal.fs-request-input": {
-        "tp": 3,
-        "fp": 0,
+        "tp": 2,
+        "fp": 1,
         "fn": 0,
-        "precision": 1.0,
+        "precision": 0.6666666666666666,
         "recall": 1.0,
-        "f1": 1.0
+        "f1": 0.8
       },
       "manaa.secrets.hardcoded-jwt-secret": {
-        "tp": 3,
+        "tp": 2,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -87,12 +89,12 @@
         "f1": 1.0
       },
       "manaa.sql-injection.string-built-query": {
-        "tp": 3,
+        "tp": 5,
         "fp": 0,
-        "fn": 2,
+        "fn": 0,
         "precision": 1.0,
-        "recall": 0.6,
-        "f1": 0.7499999999999999
+        "recall": 1.0,
+        "f1": 1.0
       },
       "manaa.supabase.policy-using-true": {
         "tp": 1,
@@ -105,10 +107,18 @@
       "manaa.supabase.rls-disabled": {
         "tp": 1,
         "fp": 0,
-        "fn": 1,
+        "fn": 0,
         "precision": 1.0,
-        "recall": 0.5,
-        "f1": 0.6666666666666666
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "manaa.supabase.rls-not-enabled": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
       },
       "manaa.supabase.service-role-in-client": {
         "tp": 2,
@@ -127,7 +137,7 @@
         "f1": 0.8
       },
       "manaa.xss.react-dangerously-set-inner-html": {
-        "tp": 2,
+        "tp": 1,
         "fp": 0,
         "fn": 0,
         "precision": 1.0,
@@ -135,163 +145,116 @@
         "f1": 1.0
       }
     },
-    "false_positives": [],
+    "false_positives": [
+      [
+        "server/safe_files.js",
+        7,
+        "manaa.path-traversal.fs-request-input"
+      ]
+    ],
     "false_negatives": [
       [
-        "cmdi/pos_spawn_shell.js",
-        3,
+        "hard/alias_exec.js",
+        2,
         "manaa.command-injection.child-process-exec"
       ],
       [
-        "eval/pos_settimeout_string.js",
+        "hard/wrapped_redirect.js",
         2,
-        "manaa.code-injection.eval-dynamic"
-      ],
-      [
-        "redirect/pos_next_router.js",
-        3,
         "manaa.open-redirect.request-input"
       ],
       [
-        "sqli/pos_concat_var.ts",
-        4,
-        "manaa.sql-injection.string-built-query"
-      ],
-      [
-        "sqli/pos_helper_builder.js",
-        4,
-        "manaa.sql-injection.string-built-query"
-      ],
-      [
-        "supabase/pos_missing_rls.sql",
-        1,
-        "manaa.supabase.rls-disabled"
-      ],
-      [
-        "xss/pos_insert_adjacent.js",
+        "web/widgets/legacy.js",
         2,
         "manaa.xss.dom-inner-html-assignment"
       ]
     ]
   },
   "secrets": {
-    "tp": 4,
+    "tp": 0,
     "fp": 0,
-    "fn": 1,
-    "precision": 1.0,
-    "recall": 0.8,
-    "f1": 0.888888888888889,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
     "false_positives": [],
-    "false_negatives": [
-      [
-        "secrets/pos_env_file.env",
-        2
-      ]
-    ],
+    "false_negatives": [],
     "secret_values_in_evidence": []
   },
   "latency_ms": {
     "semgrep_fixture_suite_runs": [
-      3671,
-      2381,
-      2120,
-      2086,
-      2200
+      3595,
+      2087,
+      1963,
+      2073,
+      2096
     ],
-    "semgrep_median": 2200,
-    "secret_scan": 410,
+    "semgrep_median": 2087,
+    "secret_scan": 0,
     "demo_full_pipeline_runs": [
-      2416,
-      2154,
-      2024
+      1971,
+      1994,
+      2008
     ],
-    "demo_full_pipeline_median": 2154
+    "demo_full_pipeline_median": 1994
   },
   "remediation": {
-    "attempted": 12,
-    "not_detected_after_fix": 12,
+    "attempted": 8,
+    "not_detected_after_fix": 8,
     "still_detected": 0,
     "introduced_new_findings": 0,
     "details": [
       {
-        "file": "cors/pos_header.ts",
+        "file": "api/pages/api/open.js",
         "rule": "manaa.cors.wildcard-origin",
         "outcome": "not_detected_after_fix",
         "new_findings_introduced": [],
         "parse_ok": true
       },
       {
-        "file": "cors/pos_middleware.js",
-        "rule": "manaa.cors.wildcard-origin",
-        "outcome": "not_detected_after_fix",
-        "new_findings_introduced": [],
-        "parse_ok": true
-      },
-      {
-        "file": "cors/pos_options_obj.js",
-        "rule": "manaa.cors.wildcard-origin",
-        "outcome": "not_detected_after_fix",
-        "new_findings_introduced": [],
-        "parse_ok": true
-      },
-      {
-        "file": "hash/pos_bare_createhash.ts",
-        "rule": "manaa.crypto.weak-hash-algorithm",
-        "outcome": "not_detected_after_fix",
-        "new_findings_introduced": [],
-        "parse_ok": true
-      },
-      {
-        "file": "hash/pos_md5.js",
-        "rule": "manaa.crypto.weak-hash-algorithm",
-        "outcome": "not_detected_after_fix",
-        "new_findings_introduced": [],
-        "parse_ok": true
-      },
-      {
-        "file": "hash/pos_sha1_import.ts",
-        "rule": "manaa.crypto.weak-hash-algorithm",
-        "outcome": "not_detected_after_fix",
-        "new_findings_introduced": [],
-        "parse_ok": true
-      },
-      {
-        "file": "jwt/pos_const_secret.js",
-        "rule": "manaa.secrets.hardcoded-jwt-secret",
-        "outcome": "not_detected_after_fix",
-        "new_findings_introduced": [],
-        "parse_ok": true
-      },
-      {
-        "file": "jwt/pos_sign_literal.js",
-        "rule": "manaa.secrets.hardcoded-jwt-secret",
-        "outcome": "not_detected_after_fix",
-        "new_findings_introduced": [],
-        "parse_ok": true
-      },
-      {
-        "file": "jwt/pos_verify_literal.ts",
-        "rule": "manaa.secrets.hardcoded-jwt-secret",
-        "outcome": "not_detected_after_fix",
-        "new_findings_introduced": [],
-        "parse_ok": true
-      },
-      {
-        "file": "supabase/pos_rls.sql",
+        "file": "db/migrations/0002_tickets.sql",
         "rule": "manaa.supabase.rls-disabled",
         "outcome": "not_detected_after_fix",
         "new_findings_introduced": [],
         "parse_ok": true
       },
       {
-        "file": "xss/pos_dom_inner.js",
-        "rule": "manaa.xss.dom-inner-html-assignment",
+        "file": "server/app_cors.ts",
+        "rule": "manaa.cors.wildcard-origin",
         "outcome": "not_detected_after_fix",
         "new_findings_introduced": [],
         "parse_ok": true
       },
       {
-        "file": "xss/pos_dom_query.ts",
+        "file": "server/auth/middleware.js",
+        "rule": "manaa.secrets.hardcoded-jwt-secret",
+        "outcome": "not_detected_after_fix",
+        "new_findings_introduced": [],
+        "parse_ok": true
+      },
+      {
+        "file": "server/auth/session.ts",
+        "rule": "manaa.secrets.hardcoded-jwt-secret",
+        "outcome": "not_detected_after_fix",
+        "new_findings_introduced": [],
+        "parse_ok": true
+      },
+      {
+        "file": "server/cache_key.ts",
+        "rule": "manaa.crypto.weak-hash-algorithm",
+        "outcome": "not_detected_after_fix",
+        "new_findings_introduced": [],
+        "parse_ok": true
+      },
+      {
+        "file": "server/legacy_pw.js",
+        "rule": "manaa.crypto.weak-hash-algorithm",
+        "outcome": "not_detected_after_fix",
+        "new_findings_introduced": [],
+        "parse_ok": true
+      },
+      {
+        "file": "web/widgets/chat.js",
         "rule": "manaa.xss.dom-inner-html-assignment",
         "outcome": "not_detected_after_fix",
         "new_findings_introduced": [],

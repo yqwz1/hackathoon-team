@@ -6,9 +6,13 @@ fix template to an isolated copy, rescans, and writes machine-readable + human-r
 
 Ground truth: a line ending in `// EXPECT <rule-id>` or `-- EXPECT <rule-id>` is a true positive for that rule
 on that line; any other finding is a false positive. Secret ground truth lives in expected_secrets.json.
-Usage: python3 eval/run_eval.py
+Usage:
+  python3 eval/run_eval.py                                    # current rules, original fixtures -> eval/results/
+  python3 eval/run_eval.py --rules eval/rulesets/2026.12.0 --fixtures eval/heldout/fixtures --out eval/results/heldout-original-rules
 """
 from __future__ import annotations
+
+import argparse
 
 import json
 import platform
@@ -29,10 +33,13 @@ from app.pipeline import dedupe  # noqa: E402
 from app.remediation import build_template_fix  # noqa: E402
 from app.scanners.secrets_scanner import run_secrets  # noqa: E402
 from app.scanners.semgrep_scanner import run_semgrep, semgrep_version  # noqa: E402
+from app.scanners.sql_rls import run_sql_rls  # noqa: E402
 from app.workspace import write_scanner_controls  # noqa: E402
 
 FIX = ROOT / "eval" / "fixtures"
 OUT = ROOT / "eval" / "results"
+LABEL = "original set"
+SQL_RLS = True
 EXPECT = re.compile(r"(?://|--)\s*EXPECT\s+(manaa\.[\w.\-]+)")
 TEMPLATES = {"manaa.crypto.weak-hash-algorithm": "weak-hash-to-sha256", "manaa.secrets.hardcoded-jwt-secret": "jwt-secret-from-env",
              "manaa.cors.wildcard-origin": "cors-allowlist-from-env", "manaa.xss.dom-inner-html-assignment": "innerhtml-to-textcontent",
@@ -46,8 +53,30 @@ def prf(tp, fp, fn):
     return p, r, f
 
 
+def code_scan(work, cfg):
+    fs, st = run_semgrep(work, cfg)
+    if SQL_RLS:
+        fs = fs + run_sql_rls(work)[0]
+    return fs, st
+
+
 def main():
+    global FIX, OUT, LABEL, SQL_RLS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rules", default=None)
+    ap.add_argument("--fixtures", default=None)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--label", default=None)
+    a = ap.parse_args()
     cfg = Settings()
+    if a.rules:
+        cfg.rules_dir = (ROOT / a.rules).resolve()
+    if a.fixtures:
+        FIX = (ROOT / a.fixtures).resolve()
+    if a.out:
+        OUT = (ROOT / a.out).resolve()
+    LABEL = a.label or str(FIX.relative_to(ROOT))
+    SQL_RLS = cfg.ruleset_version >= "2026.12.1"
     work = Path(tempfile.mkdtemp(prefix="manaa-eval-")) / "p"
     shutil.copytree(FIX, work)
     write_scanner_controls(work)
@@ -65,7 +94,7 @@ def main():
     findings = None
     for _ in range(5):
         t0 = time.monotonic()
-        fs, st = run_semgrep(work, cfg)
+        fs, st = code_scan(work, cfg)
         times.append((time.monotonic() - t0) * 1000)
         assert st.status == "completed", st
         findings = findings or fs
@@ -89,10 +118,11 @@ def main():
     negative_files = sorted({f.relative_to(work).as_posix() for f in work.rglob("neg_*")})
 
     # ---- secrets
-    exp_sec = json.loads((ROOT / "eval" / "expected_secrets.json").read_text())
+    sec_file = FIX.parent / "expected_secrets.json"
+    exp_sec = json.loads(sec_file.read_text()) if sec_file.exists() and (work / "secrets").exists() else {}
     exp_sec_set = {(k, ln) for k, v in exp_sec.items() if not k.startswith("_") for ln in v}
     t0 = time.monotonic()
-    sfs, sst = run_secrets(work / "secrets", cfg)
+    sfs, sst = run_secrets(work / "secrets", cfg) if exp_sec else ([], type("S", (), {"engine": "n/a", "version": ""})())
     sec_ms = (time.monotonic() - t0) * 1000
     sfs = dedupe(sfs)
     act_sec = {(f"secrets/{f.file}", f.line) for f in sfs}
@@ -105,10 +135,12 @@ def main():
     for f in sorted(findings, key=lambda x: (x.file, -(x.start_offset or 0))):
         if f.rule_id not in TEMPLATES or (f.file, f.line, f.rule_id) not in expected:
             continue
-        cur_fs, _ = run_semgrep(work, cfg)
+        cur_fs, _ = code_scan(work, cfg)
         cur = next((c for c in cur_fs if c.file == f.file and c.rule_id == f.rule_id and c.line == f.line), None)
         if cur is None:
             rem.append({"file": f.file, "rule": f.rule_id, "outcome": "already_resolved"})
+            continue
+        if not cur.fix_available:  # mirror the app: no reviewed template applies to this sink (e.g. insertAdjacentHTML)
             continue
         try:
             new = build_template_fix(work, cur, TEMPLATES[f.rule_id])
@@ -117,7 +149,7 @@ def main():
             continue
         before_other = {(c.rule_id, c.line) for c in cur_fs if c.file == f.file and c is not cur}
         (work / f.file).write_bytes(new)
-        after, st = run_semgrep(work, cfg)
+        after, st = code_scan(work, cfg)
         still = any(a.file == f.file and a.rule_id == f.rule_id and a.line == f.line for a in after)
         introduced = [(a.rule_id, a.line) for a in after if a.file == f.file and (a.rule_id, a.line) not in before_other and a.rule_id != f.rule_id]
         rem.append({"file": f.file, "rule": f.rule_id, "outcome": "still_detected" if still else "not_detected_after_fix",
@@ -139,6 +171,7 @@ def main():
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "environment": {"python": platform.python_version(), "platform": platform.platform(), "semgrep": semgrep_version(cfg),
                         "secret_engine": f"{sst.engine} {sst.version}", "ruleset": cfg.ruleset_version},
+        "label": LABEL, "fixtures": str(FIX.relative_to(ROOT)),
         "dataset": {"fixture_files": files_scanned, "expected_code_positives": len(expected), "negative_files": len(negative_files),
                     "expected_secret_lines": len(exp_sec_set), "rules_evaluated": len({r for _, _, r in expected})},
         "code_rules": {"tp": len(tp), "fp": len(fp), "fn": len(fn), "precision": P, "recall": R, "f1": F1, "per_rule": rules_out,
@@ -165,14 +198,13 @@ def pct(x):
 def render(r):
     c, s, L, m, d = r["code_rules"], r["secrets"], r["latency_ms"], r["remediation"], r["dataset"]
     lines = [
-        "# MANA'A evaluation results", "",
-        f"Generated {r['generated_at']} by `python3 eval/run_eval.py`. Raw data: `eval/results/results.json`.", "",
+        f"# MANA'A evaluation — {r['label']} (ruleset {r['environment']['ruleset']})", "",
+        f"Generated {r['generated_at']} by `python3 eval/run_eval.py` on `{r['fixtures']}`.", "",
         f"Environment: Semgrep {r['environment']['semgrep']}, secret engine {r['environment']['secret_engine']}, ruleset {r['environment']['ruleset']}, Python {r['environment']['python']}.", "",
         "## Dataset", "",
         f"- {d['fixture_files']} synthetic fixture files authored for evaluation, separate from the rule-development tests.",
         f"- {d['expected_code_positives']} labelled code positives across {d['rules_evaluated']} rules; {d['negative_files']} negative (safe-code) files.",
-        f"- {d['expected_secret_lines']} labelled secret lines.",
-        "- Several positives intentionally use variants the rules were not written for (helper-built SQL, `spawn` with `shell: true`, `insertAdjacentHTML`, string `setTimeout`, constants, tables created without RLS), to measure misses honestly.", "",
+        f"- {d['expected_secret_lines']} labelled secret lines.", "",
         "## Code rules (Semgrep + MANA'A ruleset)", "",
         f"| TP | FP | FN | Precision | Recall | F1 |", "|---|---|---|---|---|---|",
         f"| {c['tp']} | {c['fp']} | {c['fn']} | {pct(c['precision'])} | {pct(c['recall'])} | {pct(c['f1'])} |", "",

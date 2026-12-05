@@ -19,27 +19,29 @@ SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 
 
 class EvidenceStatus(str, Enum):
-    """How strongly the evidence supports the finding. Never implies exploitation was proven."""
-    tool_reported = "tool_reported"            # a scanner rule matched with high confidence
-    potential_weakness = "potential_weakness"  # pattern match that needs human review
-    confirmed = "confirmed"                    # corroborated by an independent second engine
-    not_assessed = "not_assessed"              # e.g. dependency without resolvable version
-    fixed_rechecked = "fixed_rechecked"        # a remediation was applied and a rescan no longer reports it
+    """How strongly the evidence supports that the weakness exists. None of these means an exploit was demonstrated."""
+    scanner_reported = "scanner_reported"              # one engine, high-confidence rule
+    corroborated = "corroborated"                      # two independent engines flag the same location (still unverified)
+    potential_weakness = "potential_weakness"          # medium-confidence pattern; needs human review
+    manual_review_required = "manual_review_required"  # low-confidence or context-dependent; a person must decide
+    independently_verified = "independently_verified"  # a reviewed functional test demonstrated the weakness (controlled demo only)
+    not_assessed = "not_assessed"                      # could not be checked (e.g. dependency without exact version)
 
 
 class RemediationStatus(str, Enum):
-    none = "none"
-    suggested = "suggested"
-    applied = "applied"                        # applied to the isolated working copy
-    not_detected_after_fix = "not_detected_after_fix"  # original rule no longer reports it
-    verified_by_test = "verified_by_test"      # a specific defensive test passed
-    verification_failed = "verification_failed"
-    manual_review = "manual_review"
+    none = "none"                                        # open, no reviewed fix template
+    fix_suggested = "fix_suggested"                      # a reviewed template fix is available
+    fix_applied = "fix_applied"                          # applied to the isolated working copy, not yet rechecked
+    still_detected = "still_detected"                    # rescan: original rule still reports it
+    not_detected_after_fix = "not_detected_after_fix"    # rescan: original rule no longer reports it (static evidence only)
+    functional_test_passed = "functional_test_passed"    # a specific defensive functional test passed (controlled demo only)
+    functional_test_failed = "functional_test_failed"    # the defensive functional test failed
+    manual_verification_required = "manual_verification_required"  # no template/test: a person must fix and verify
 
 
 class Finding(BaseModel):
     id: str
-    engine: Literal["semgrep", "gitleaks", "detect-secrets", "osv"]
+    engine: Literal["semgrep", "manaa-sql", "gitleaks", "detect-secrets", "osv"]
     rule_id: str
     category: str
     title: str
@@ -52,12 +54,13 @@ class Finding(BaseModel):
     message: str = ""
     cwe: Optional[str] = None
     owasp: Optional[str] = None
-    status: EvidenceStatus = EvidenceStatus.tool_reported
+    status: EvidenceStatus = EvidenceStatus.scanner_reported
     corroborated_by: list[str] = Field(default_factory=list)
     fix_available: bool = False
     fix_kind: Optional[str] = None     # "template" | "manual"
     remediation_status: RemediationStatus = RemediationStatus.none
     is_secret: bool = False
+    follow_up: Optional[str] = None    # manual steps still required after an applied template fix
     component_id: Optional[str] = None
     # dependency specifics
     package: Optional[str] = None

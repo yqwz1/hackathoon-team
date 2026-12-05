@@ -110,3 +110,71 @@ function corsObject() {
   // ok: manaa.cors.wildcard-origin
   const pub = { origin: "*" };
 }
+
+function multiConcat(a, b) {
+  const text = "UPDATE accounts SET plan = '" + a + "' WHERE owner = '" + b + "'";
+  // ruleid: manaa.sql-injection.string-built-query
+  return db.query(text);
+}
+
+function inlineMulti(a, b) {
+  // ruleid: manaa.sql-injection.string-built-query
+  return db.query("SELECT * FROM t WHERE a = '" + a + "' AND b = " + b);
+}
+
+function builder(table, id) {
+  // ruleid: manaa.sql-injection.string-built-query
+  return `DELETE FROM ${table} WHERE id = ${id}`;
+}
+
+function builderConcat(col) {
+  // ruleid: manaa.sql-injection.string-built-query
+  return "SELECT " + col + " FROM profiles";
+}
+
+function notSql(name) {
+  // ok: manaa.sql-injection.string-built-query
+  return `Hello ${name}, welcome back`;
+}
+
+function staticSql() {
+  // ok: manaa.sql-injection.string-built-query
+  return "SELECT id FROM t";
+}
+
+function spawnShell(dir) {
+  // ruleid: manaa.command-injection.child-process-exec
+  cp.spawn("du -sh " + dir, { shell: true });
+  // ruleid: manaa.command-injection.child-process-exec
+  cp.spawn(`ls ${dir}`, [], { cwd: "/", shell: true });
+  // ok: manaa.command-injection.child-process-exec
+  cp.spawn("du", ["-sh", dir]);
+  // ok: manaa.command-injection.child-process-exec
+  cp.spawn("ls -la", { shell: true });
+}
+
+function adjacent(el, v) {
+  // ruleid: manaa.xss.dom-inner-html-assignment
+  el.insertAdjacentHTML("beforeend", v);
+  // ok: manaa.xss.dom-inner-html-assignment
+  el.insertAdjacentHTML("beforeend", "<hr>");
+  // ok: manaa.xss.dom-inner-html-assignment
+  el.insertAdjacentText("beforeend", v);
+}
+
+function timers(x, fn) {
+  // ruleid: manaa.code-injection.eval-dynamic
+  setTimeout("tick(" + x + ")", 10);
+  // ruleid: manaa.code-injection.eval-dynamic
+  setInterval(`poll('${x}')`, 10);
+  // ok: manaa.code-injection.eval-dynamic
+  setTimeout(fn, 10);
+  // ok: manaa.code-injection.eval-dynamic
+  setTimeout(() => fn(x), 10);
+}
+
+function redirectVar(req, res) {
+  const back = req.body.returnUrl;
+  // ruleid: manaa.open-redirect.request-input
+  res.redirect(back);
+}

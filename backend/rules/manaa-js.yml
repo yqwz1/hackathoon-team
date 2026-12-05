@@ -16,34 +16,37 @@ rules:
       confidence: medium
       cwe: "CWE-89"
       owasp: "A03:2021 - Injection"
-    patterns:
-      - pattern-either:
-          - pattern: $DB.$METHOD(`...${$X}...`, ...)
-          - pattern: $DB.$METHOD("..." + $X + "...", ...)
-          - pattern: $DB.$METHOD("..." + $X, ...)
-          - patterns:
-              - pattern-either:
-                  - pattern-inside: |
-                      $Q = `...${$X}...`;
-                      ...
-                  - pattern-inside: |
-                      $Q = "..." + $X + "...";
-                      ...
-                  - pattern-inside: |
-                      $Q = "..." + $X;
-                      ...
-              - pattern: $DB.$METHOD($Q, ...)
-      - metavariable-regex:
-          metavariable: $METHOD
-          regex: ^(query|execute|raw|\$queryRawUnsafe|\$executeRawUnsafe|unsafe)$
-      - metavariable-pattern:
-          metavariable: $X
-          patterns:
-            - pattern-not: |
-                "..."
-            - pattern-not: |
-                $N.length
-
+    pattern-either:
+      # 1) the SQL string is built inline or in a local variable, and reaches a raw query API
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.$METHOD(`...${$X}...`, ...)
+              - pattern: $DB.$METHOD(<... "$S" + $X ...>, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |
+                          $Q = `...${$X}...`;
+                          ...
+                      - pattern-inside: |
+                          $Q = <... "$S" + $X ...>;
+                          ...
+                  - pattern: $DB.$METHOD($Q, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(query|execute|raw|\$queryRawUnsafe|\$executeRawUnsafe|unsafe)$
+          - metavariable-pattern:
+              metavariable: $X
+              patterns:
+                - pattern-not: |
+                    "..."
+                - pattern-not: |
+                    $N.length
+      # 2) a helper function returns SQL text built from values (2026.12.1; reported at the return)
+      - patterns:
+          - pattern-either:
+              - pattern: return `...${$Y}...`;
+              - pattern: return <... "$S" + $X ...>;
+          - pattern-regex: (?i)return\s*[`"']\s*(select|insert|update|delete)\s
   # ---------------------------------------------------------------- Command injection
   - id: manaa.command-injection.child-process-exec
     languages: [javascript, typescript]
@@ -63,6 +66,14 @@ rules:
           - pattern: $CP.execSync($CMD, ...)
           - pattern: exec($CMD, ...)
           - pattern: execSync($CMD, ...)
+          - pattern: |
+              $CP.spawn($CMD, {..., shell: true, ...})
+          - pattern: |
+              $CP.spawn($CMD, $ARGS, {..., shell: true, ...})
+          - pattern: |
+              spawn($CMD, {..., shell: true, ...})
+          - pattern: |
+              spawn($CMD, $ARGS, {..., shell: true, ...})
       - pattern-either:
           - pattern-inside: |
               $CP = require("child_process");
@@ -91,10 +102,18 @@ rules:
           - pattern-inside: |
               import { ..., exec, ... } from "node:child_process";
               ...
+          - pattern-inside: |
+              const { ..., spawn, ... } = require("child_process");
+              ...
+          - pattern-inside: |
+              import { ..., spawn, ... } from "child_process";
+              ...
       - pattern-not: $CP.exec("...", ...)
       - pattern-not: $CP.execSync("...", ...)
       - pattern-not: exec("...", ...)
       - pattern-not: execSync("...", ...)
+      - pattern-not: $CP.spawn("...", ...)
+      - pattern-not: spawn("...", ...)
 
   # ---------------------------------------------------------------- XSS (React)
   - id: manaa.xss.react-dangerously-set-inner-html
@@ -124,8 +143,8 @@ rules:
     languages: [javascript, typescript]
     severity: WARNING
     message: >-
-      A non-constant value is assigned to innerHTML/outerHTML, which parses it as HTML.
-      Use textContent for plain text.
+      A non-constant value is written into the page as HTML (innerHTML, outerHTML or insertAdjacentHTML),
+      which parses it as markup. Use textContent for plain text.
     metadata:
       manaa_category: xss
       manaa_severity: high
@@ -134,10 +153,15 @@ rules:
       owasp: "A03:2021 - Injection"
       manaa_fix_template: innerhtml-to-textcontent
     patterns:
-      - pattern: $EL.innerHTML = $X
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.outerHTML = $X
+          - pattern: $EL.insertAdjacentHTML($POS, $X)
       - pattern-not: $EL.innerHTML = "..."
+      - pattern-not: $EL.outerHTML = "..."
       - pattern-not: $EL.innerHTML = DOMPurify.sanitize(...)
-    fix: $EL.textContent = $X
+      - pattern-not: $EL.insertAdjacentHTML($POS, "...")
+      - pattern-not: $EL.insertAdjacentHTML($POS, DOMPurify.sanitize(...))
 
   # ---------------------------------------------------------------- Code injection
   - id: manaa.code-injection.eval-dynamic
@@ -157,6 +181,10 @@ rules:
           - pattern: eval($X)
           - pattern: new Function(..., $X)
           - pattern: Function(..., $X)
+          - pattern: setTimeout($A + $B, ...)
+          - pattern: setTimeout(`...${$Y}...`, ...)
+          - pattern: setInterval($A + $B, ...)
+          - pattern: setInterval(`...${$Y}...`, ...)
       - pattern-not: eval("...")
       - pattern-not: new Function(..., "...")
       - pattern-not: Function(..., "...")
@@ -289,6 +317,13 @@ rules:
       - pattern-either:
           - pattern: $RES.redirect(<... $REQ.$SRC.$P ...>)
           - pattern: $RES.redirect($CODE, <... $REQ.$SRC.$P ...>)
+          - patterns:
+              - pattern-inside: |
+                  $V = $REQ.$SRC.$P;
+                  ...
+              - pattern-either:
+                  - pattern: $RES.redirect($V)
+                  - pattern: $RES.redirect($CODE, $V)
       - metavariable-regex:
           metavariable: $SRC
           regex: ^(params|query|body)$

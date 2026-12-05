@@ -72,7 +72,7 @@ def _run_gitleaks(project_dir: Path, cfg: Settings, timeout_s: int):
             line=line, end_line=int(it.get("EndLine", line) or line), evidence=evidence,
             message="A value matching a known credential format was found in the source tree.",
             cwe="CWE-798", owasp="A07:2021 - Identification and Authentication Failures",
-            status=EvidenceStatus.tool_reported, is_secret=True, fix_kind="manual",
+            status=EvidenceStatus.scanner_reported, is_secret=True, fix_kind="manual",
         ))
     st.findings = len(findings)
     return findings, st
@@ -115,7 +115,7 @@ def _run_detect_secrets(project_dir: Path, cfg: Settings, timeout_s: int):
                 confidence="high" if high else "medium", file=rel, line=line, end_line=line, evidence=evidence,
                 message="A value that looks like a credential was found in the source tree.",
                 cwe="CWE-798", owasp="A07:2021 - Identification and Authentication Failures",
-                status=EvidenceStatus.tool_reported if high else EvidenceStatus.potential_weakness,
+                status=EvidenceStatus.scanner_reported if high else EvidenceStatus.potential_weakness,
                 is_secret=True, fix_kind="manual",
             ))
     st.findings = len(findings)

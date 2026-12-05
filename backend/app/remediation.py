@@ -43,6 +43,26 @@ FIX_NOTES = {
 }
 
 
+# What a template fix does NOT complete. Shown after applying, in the UI and the Security Passport.
+TEMPLATE_FOLLOW_UP = {
+    "weak-hash-to-sha256": {
+        "en": "If this hash protects passwords, SHA-256 is still not a password hash: migrate to bcrypt, scrypt or Argon2 and plan re-hashing of stored values.",
+        "ar": "إذا كانت هذه التجزئة تحمي كلمات مرور فإن SHA-256 ليس خوارزمية لكلمات المرور: انتقل إلى bcrypt أو scrypt أو Argon2 وخطط لإعادة تجزئة القيم المخزنة."},
+    "jwt-secret-from-env": {
+        "en": "Set JWT_SECRET in the server environment and rotate the key that was exposed in source; existing tokens signed with it remain forgeable until rotation.",
+        "ar": "اضبط JWT_SECRET في بيئة الخادم ودوّر المفتاح الذي كُشف في الشيفرة؛ تبقى الرموز الموقعة به قابلة للتزوير حتى التدوير."},
+    "cors-allowlist-from-env": {
+        "en": "Set ALLOWED_ORIGINS to your real front-end origins; if it is empty, all cross-origin requests are refused and the front-end may stop working.",
+        "ar": "اضبط ALLOWED_ORIGINS على مصادر الواجهة الحقيقية؛ إذا كان فارغًا تُرفض كل الطلبات عبر المصادر وقد تتوقف الواجهة عن العمل."},
+    "innerhtml-to-textcontent": {
+        "en": "Check the page still displays correctly: any intended HTML formatting is now shown as plain text.",
+        "ar": "تحقق من أن الصفحة ما زالت تُعرض بشكل صحيح: أي تنسيق HTML مقصود يظهر الآن كنص عادي."},
+    "rls-enable": {
+        "en": "Add least-privilege policies for this table (for example auth.uid() = customer_id) and apply the migration; with RLS on and no policies, the app cannot read the table through the public API.",
+        "ar": "أضف سياسات بأقل الصلاحيات لهذا الجدول (مثل auth.uid() = customer_id) وطبّق الترحيل؛ مع تفعيل RLS ودون سياسات لا يستطيع التطبيق قراءة الجدول عبر الواجهة العامة."},
+}
+
+
 @dataclass
 class Proposal:
     id: str
@@ -76,9 +96,28 @@ def _rls_enable(line_text: str) -> str:
     return re.sub(r"(?i)disable(\s+row\s+level\s+security)", r"enable\1", line_text, count=1)
 
 
+_INNER = re.compile(rb"^(?P<lhs>[\s\S]*?)\.innerHTML(?P<op>\s*=)")
+
+
+def template_applies(template: str, matched: bytes) -> bool:
+    """Some rules cover several sinks; a template is offered only for the sink it was reviewed for."""
+    if template == "innerhtml-to-textcontent":
+        return bool(_INNER.match(matched))
+    return True
+
+
 def build_template_fix(working_root: Path, current: Finding, template: str) -> bytes:
     path = safe_path(working_root, current.file)
     data = path.read_bytes()
+    if template == "innerhtml-to-textcontent":
+        s, e = current.start_offset, current.end_offset
+        if s is None or e is None or not (0 <= s <= e <= len(data)):
+            raise RemediationError("Finding location is out of range.")
+        seg = data[s:e]
+        m = _INNER.match(seg)
+        if not m:
+            raise RemediationError("This finding is not an innerHTML assignment; no reviewed template applies.")
+        return data[:s] + m.group("lhs") + b".textContent" + m.group("op") + seg[m.end():] + data[e:]
     if template == "rls-enable":
         lines = data.decode("utf-8", errors="strict").splitlines(keepends=True)
         idx = current.line - 1
