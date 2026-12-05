@@ -1,0 +1,79 @@
+"""Runtime configuration. Every value comes from environment variables with secure defaults."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = BACKEND_DIR.parent
+
+
+def _bool(name: str, default: bool) -> bool:
+    v = os.environ.get(name)
+    if v is None or v == "":
+        return default
+    return v.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _int(name: str, default: int) -> int:
+    v = os.environ.get(name)
+    try:
+        return int(v) if v not in (None, "") else default
+    except ValueError:
+        return default
+
+
+@dataclass
+class Settings:
+    # AI
+    anthropic_api_key: str = field(default_factory=lambda: os.environ.get("ANTHROPIC_API_KEY", ""))
+    anthropic_model: str = field(default_factory=lambda: os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5"))
+    ai_enabled: bool = field(default_factory=lambda: _bool("AI_ENABLED", True))
+    ai_timeout_s: int = field(default_factory=lambda: _int("AI_TIMEOUT_SECONDS", 45))
+
+    # Uploads (disabled by default: public deployments serve the controlled demo only)
+    public_uploads_enabled: bool = field(default_factory=lambda: _bool("PUBLIC_UPLOADS_ENABLED", False))
+    max_upload_bytes: int = field(default_factory=lambda: _int("MAX_UPLOAD_BYTES", 10 * 1024 * 1024))
+    max_uncompressed_bytes: int = field(default_factory=lambda: _int("MAX_UNCOMPRESSED_BYTES", 50 * 1024 * 1024))
+    max_file_count: int = field(default_factory=lambda: _int("MAX_FILE_COUNT", 2000))
+    max_single_file_bytes: int = field(default_factory=lambda: _int("MAX_SINGLE_FILE_BYTES", 2 * 1024 * 1024))
+    max_compression_ratio: int = field(default_factory=lambda: _int("MAX_COMPRESSION_RATIO", 100))
+
+    # Scanning
+    scan_timeout_s: int = field(default_factory=lambda: _int("SCAN_TIMEOUT_SECONDS", 120))
+    osv_enabled: bool = field(default_factory=lambda: _bool("OSV_ENABLED", True))
+    osv_timeout_s: int = field(default_factory=lambda: _int("OSV_TIMEOUT_SECONDS", 15))
+
+    # Retention / limits
+    retention_minutes: int = field(default_factory=lambda: _int("RETENTION_MINUTES", 60))
+    rate_limit_per_minute: int = field(default_factory=lambda: _int("RATE_LIMIT_PER_MINUTE", 60))
+    scan_rate_limit_per_minute: int = field(default_factory=lambda: _int("SCAN_RATE_LIMIT_PER_MINUTE", 6))
+    max_scans_per_session: int = field(default_factory=lambda: _int("MAX_SCANS_PER_SESSION", 20))
+
+    data_dir: Path = field(default_factory=lambda: Path(os.environ.get("MANAA_DATA_DIR", "/tmp/manaa-data")))
+    rules_dir: Path = field(default_factory=lambda: Path(os.environ.get("MANAA_RULES_DIR", str(BACKEND_DIR / "rules"))))
+    demo_dir: Path = field(default_factory=lambda: Path(os.environ.get("MANAA_DEMO_DIR", str(REPO_DIR / "demo"))))
+    frontend_dist: Path = field(default_factory=lambda: Path(os.environ.get("MANAA_FRONTEND_DIST", str(REPO_DIR / "frontend" / "dist"))))
+    gitleaks_bin: str = field(default_factory=lambda: os.environ.get("GITLEAKS_BIN", "gitleaks"))
+    semgrep_bin: str = field(default_factory=lambda: os.environ.get("SEMGREP_BIN", "semgrep"))
+
+    @property
+    def ai_available(self) -> bool:
+        return self.ai_enabled and bool(self.anthropic_api_key.strip())
+
+    @property
+    def ruleset_version(self) -> str:
+        try:
+            return (self.rules_dir / "VERSION").read_text().strip()
+        except OSError:
+            return "unknown"
+
+
+settings = Settings()
+
+
+def reload_settings() -> Settings:
+    global settings
+    settings = Settings()
+    return settings

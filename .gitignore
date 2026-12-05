@@ -1,0 +1,19 @@
+# dependencies / builds
+node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# secrets & local config (the demo fixture .env is synthetic and intentionally tracked)
+.env
+!demo/shopfront-vulnerable/.env
+*.local
+# runtime data — uploaded projects are never committed
+/data/
+manaa-data/
+# heavy generated artifacts
+deliverables/video/*.webm
+deliverables/video/frames/
+test-results/
+playwright-report/

@@ -1,0 +1,341 @@
+# MANA'A curated Semgrep ruleset for JavaScript / TypeScript / React / Node.js / Next.js
+# Ruleset version is tracked in backend/rules/VERSION. Every rule here has rule-development
+# tests in backend/rules/tests/ (run: semgrep --test --config backend/rules backend/rules/tests)
+# and separate evaluation fixtures in eval/fixtures/.
+rules:
+  # ---------------------------------------------------------------- SQL injection
+  - id: manaa.sql-injection.string-built-query
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A database query is built by concatenating or interpolating values into SQL text.
+      If any part comes from user input, an attacker could change the query's meaning.
+    metadata:
+      manaa_category: sql-injection
+      manaa_severity: critical
+      confidence: medium
+      cwe: "CWE-89"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$METHOD(`...${$X}...`, ...)
+          - pattern: $DB.$METHOD("..." + $X + "...", ...)
+          - pattern: $DB.$METHOD("..." + $X, ...)
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      $Q = `...${$X}...`;
+                      ...
+                  - pattern-inside: |
+                      $Q = "..." + $X + "...";
+                      ...
+                  - pattern-inside: |
+                      $Q = "..." + $X;
+                      ...
+              - pattern: $DB.$METHOD($Q, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(query|execute|raw|\$queryRawUnsafe|\$executeRawUnsafe|unsafe)$
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern-not: |
+                "..."
+            - pattern-not: |
+                $N.length
+
+  # ---------------------------------------------------------------- Command injection
+  - id: manaa.command-injection.child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A shell command is executed with a value that is not a fixed string. Shell metacharacters
+      in that value could run additional commands.
+    metadata:
+      manaa_category: command-injection
+      manaa_severity: critical
+      confidence: medium
+      cwe: "CWE-78"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: $CP.exec($CMD, ...)
+          - pattern: $CP.execSync($CMD, ...)
+          - pattern: exec($CMD, ...)
+          - pattern: execSync($CMD, ...)
+      - pattern-either:
+          - pattern-inside: |
+              $CP = require("child_process");
+              ...
+          - pattern-inside: |
+              import $CP from "child_process";
+              ...
+          - pattern-inside: |
+              import * as $CP from "child_process";
+              ...
+          - pattern-inside: |
+              import { ..., exec, ... } from "child_process";
+              ...
+          - pattern-inside: |
+              import { ..., execSync, ... } from "child_process";
+              ...
+          - pattern-inside: |
+              const { ..., exec, ... } = require("child_process");
+              ...
+          - pattern-inside: |
+              const { ..., execSync, ... } = require("child_process");
+              ...
+          - pattern-inside: |
+              $CP = require("node:child_process");
+              ...
+          - pattern-inside: |
+              import { ..., exec, ... } from "node:child_process";
+              ...
+      - pattern-not: $CP.exec("...", ...)
+      - pattern-not: $CP.execSync("...", ...)
+      - pattern-not: exec("...", ...)
+      - pattern-not: execSync("...", ...)
+
+  # ---------------------------------------------------------------- XSS (React)
+  - id: manaa.xss.react-dangerously-set-inner-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      dangerouslySetInnerHTML renders a non-constant value as raw HTML. If the value can contain
+      user-controlled content, it may enable cross-site scripting.
+    metadata:
+      manaa_category: xss
+      manaa_severity: high
+      confidence: medium
+      cwe: "CWE-79"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern: |
+          <$EL dangerouslySetInnerHTML={{__html: $X}} />
+      - pattern-not: |
+          <$EL dangerouslySetInnerHTML={{__html: "..."}} />
+      - pattern-not: |
+          <$EL dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(...)}} />
+      - pattern-not: |
+          <$EL dangerouslySetInnerHTML={{__html: sanitize(...)}} />
+
+  # ---------------------------------------------------------------- XSS (DOM)
+  - id: manaa.xss.dom-inner-html-assignment
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A non-constant value is assigned to innerHTML/outerHTML, which parses it as HTML.
+      Use textContent for plain text.
+    metadata:
+      manaa_category: xss
+      manaa_severity: high
+      confidence: medium
+      cwe: "CWE-79"
+      owasp: "A03:2021 - Injection"
+      manaa_fix_template: innerhtml-to-textcontent
+    patterns:
+      - pattern: $EL.innerHTML = $X
+      - pattern-not: $EL.innerHTML = "..."
+      - pattern-not: $EL.innerHTML = DOMPurify.sanitize(...)
+    fix: $EL.textContent = $X
+
+  # ---------------------------------------------------------------- Code injection
+  - id: manaa.code-injection.eval-dynamic
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      eval() or new Function() is called with a non-constant value. If that value can be
+      influenced by a user, arbitrary JavaScript could execute.
+    metadata:
+      manaa_category: code-injection
+      manaa_severity: critical
+      confidence: medium
+      cwe: "CWE-95"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: new Function(..., $X)
+          - pattern: Function(..., $X)
+      - pattern-not: eval("...")
+      - pattern-not: new Function(..., "...")
+      - pattern-not: Function(..., "...")
+
+  # ---------------------------------------------------------------- Hardcoded JWT secret
+  - id: manaa.secrets.hardcoded-jwt-secret
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A JSON Web Token is signed or verified with a secret written directly in source code.
+      Anyone with access to the code can forge tokens. Load the secret from server-side
+      environment configuration instead.
+    metadata:
+      manaa_category: hardcoded-secret
+      manaa_severity: high
+      confidence: high
+      cwe: "CWE-798"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+      manaa_fix_template: jwt-secret-from-env
+    patterns:
+      - pattern-either:
+          - pattern-inside: $JWT.sign($P, $SECRET, ...)
+          - pattern-inside: $JWT.verify($P, $SECRET, ...)
+      - pattern: $SECRET
+      - metavariable-pattern:
+          metavariable: $SECRET
+          pattern: |
+            "..."
+      - focus-metavariable: $SECRET
+    fix: process.env.JWT_SECRET
+
+  # ---------------------------------------------------------------- Weak hash
+  - id: manaa.crypto.weak-hash-algorithm
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      MD5 or SHA-1 is used. Both are broken for collision resistance and unsuitable for
+      security purposes. For passwords use a slow password hash (bcrypt, scrypt, Argon2).
+    metadata:
+      manaa_category: weak-crypto
+      manaa_severity: medium
+      confidence: high
+      cwe: "CWE-328"
+      owasp: "A02:2021 - Cryptographic Failures"
+      manaa_fix_template: weak-hash-to-sha256
+    patterns:
+      - pattern: $CRYPTO.createHash($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^["'](?i:md5|sha1|md4)["']$
+      - focus-metavariable: $ALG
+    fix: '"sha256"'
+
+  # ---------------------------------------------------------------- CORS
+  - id: manaa.cors.wildcard-origin
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      CORS is configured to allow any origin ("*"). For APIs that use cookies or return
+      private data, restrict allowed origins to a known list.
+    metadata:
+      manaa_category: cors-misconfiguration
+      manaa_severity: medium
+      confidence: medium
+      cwe: "CWE-942"
+      owasp: "A05:2021 - Security Misconfiguration"
+      manaa_fix_template: cors-allowlist-from-env
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              cors({..., origin: $O, ...})
+          - pattern-inside: |
+              {..., origin: $O, ..., credentials: true, ...}
+          - pattern-inside: |
+              $RES.setHeader("Access-Control-Allow-Origin", $O)
+          - pattern-inside: |
+              $RES.header("Access-Control-Allow-Origin", $O)
+          - pattern-inside: |
+              $RES.set("Access-Control-Allow-Origin", $O)
+      - pattern: $O
+      - metavariable-regex:
+          metavariable: $O
+          regex: ^["']\*["']$
+      - focus-metavariable: $O
+    fix: '(process.env.ALLOWED_ORIGINS || "").split(",")'
+
+  # ---------------------------------------------------------------- Path traversal
+  - id: manaa.path-traversal.fs-request-input
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A file-system path is built from request data. Without validation, sequences like
+      "../" could read or write files outside the intended directory.
+    metadata:
+      manaa_category: path-traversal
+      manaa_severity: high
+      confidence: medium
+      cwe: "CWE-22"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern-either:
+          - pattern: $FS.$FN(<... $REQ.$SRC.$P ...>, ...)
+          - pattern: $FS.$FN(<... $REQ.$SRC[$P] ...>, ...)
+          - patterns:
+              - pattern-inside: |
+                  $V = <... $REQ.$SRC.$P ...>;
+                  ...
+              - pattern: $FS.$FN(<... $V ...>, ...)
+      - metavariable-regex:
+          metavariable: $FN
+          regex: ^(readFile|readFileSync|createReadStream|writeFile|writeFileSync|unlink|unlinkSync|sendFile|readdir|readdirSync)$
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(params|query|body)$
+
+  # ---------------------------------------------------------------- Open redirect
+  - id: manaa.open-redirect.request-input
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      The application redirects to a location taken from request data. Attackers could craft
+      links that appear to belong to your site but send users elsewhere.
+    metadata:
+      manaa_category: open-redirect
+      manaa_severity: medium
+      confidence: medium
+      cwe: "CWE-601"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern-either:
+          - pattern: $RES.redirect(<... $REQ.$SRC.$P ...>)
+          - pattern: $RES.redirect($CODE, <... $REQ.$SRC.$P ...>)
+      - metavariable-regex:
+          metavariable: $SRC
+          regex: ^(params|query|body)$
+
+  # ---------------------------------------------------------------- Supabase service role in client code
+  - id: manaa.supabase.service-role-in-client
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A Supabase service-role key is referenced through a public (browser-exposed) environment
+      variable. The service-role key bypasses Row Level Security and must stay server-side.
+    metadata:
+      manaa_category: supabase-misconfiguration
+      manaa_severity: critical
+      confidence: high
+      cwe: "CWE-284"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern-either:
+          - pattern: process.env.$VAR
+          - pattern: import.meta.env.$VAR
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: ^(NEXT_PUBLIC_|VITE_|REACT_APP_)\w*SERVICE_ROLE\w*$
+
+  # ---------------------------------------------------------------- Unsafe JWT decode used for auth
+  - id: manaa.auth.jwt-decode-without-verify
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      jwt.decode() reads a token's contents without checking its signature. Using decoded data for
+      authorization lets anyone craft their own token. Use jwt.verify() with a server-side secret.
+    metadata:
+      manaa_category: broken-authentication
+      manaa_severity: high
+      confidence: low
+      cwe: "CWE-347"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+    patterns:
+      - pattern: $JWT.decode(...)
+      - pattern-either:
+          - pattern-inside: |
+              $JWT = require("jsonwebtoken");
+              ...
+          - pattern-inside: |
+              import $JWT from "jsonwebtoken";
+              ...
+          - pattern-inside: |
+              import * as $JWT from "jsonwebtoken";
+              ...
