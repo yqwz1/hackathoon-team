@@ -1,79 +1,35 @@
-# Benchmark results
+# Benchmark results (original and held-out)
 
-> Copied from `eval/results/REPORT.md` (regenerate with `python3 eval/run_eval.py`). Methodology: `eval/run_eval.py` docstring and `09_AI_METHODOLOGY.md`.
+Matching protocol (strict): same rule on the same labelled line = TP; any other finding = FP; unmatched label = FN.
 
-Generated 2026-12-05T17:48:20+00:00 by `python3 eval/run_eval.py`. Raw data: `eval/results/results.json`.
+| Run | Ruleset | Files | Labelled positives | TP | FP | FN | Precision | Recall | F1 | Semgrep median |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Original set — frozen result | 2026.12.0 | 59 | 38 | 31 | 0 | 7 | 100.0% | 81.6% | 89.9% | 2.2 s |
+| Original set — rerun (reproducibility) | 2026.12.0 | 59 | 38 | 31 | 0 | 7 | 100.0% | 81.6% | 89.9% | 2.1 s |
+| Original set — revised rules (**development set, not independent**) | 2026.12.1 | 59 | 38 | 35 | 2 | 3 | 94.6% | 92.1% | 93.3% | 2.1 s |
+| Held-out set — original rules (baseline) | 2026.12.0 | 46 | 33 | 23 | 1 | 10 | 95.8% | 69.7% | 80.7% | 2.1 s |
+| **Held-out set — revised rules (independent result)** | **2026.12.1** | 46 | 33 | **30** | **1** | **3** | **96.8%** | **90.9%** | **93.7%** | 2.1 s |
 
-Environment: Semgrep 1.188.0, secret engine detect-secrets 1.5.0, ruleset 2026.12.0, Python 3.13.18.
+Secret detection (original set only, detect-secrets 1.5.0): 4 TP, 0 FP, 1 FN (recall 80%). Gitleaks results come from CI (see `docs/11_TEST_REPORT.md`).
+Remediation templates: 12/12 (original set) and 8/8 (held-out) applied fixes were no longer detected by the original rule after rescan; 0 introduced a new finding. This is static evidence only.
+Full demo pipeline (Semgrep + SQL check + secrets, OSV off): median ≈ 2.0 s.
 
-## Dataset
+## How the revision was done
+1. The 7 original misses were analysed (`eval/results/original-2026.12.0/`).
+2. The held-out set was written and **committed before any rule change** (`git log -- eval/heldout`).
+3. Rule changes were limited to the classes of the original misses: multi-part SQL concatenation, SQL returned by helper functions, `spawn(..., {shell: true})`, `insertAdjacentHTML`/`outerHTML`, string-built `setTimeout`/`setInterval`, redirect via a local variable, and a new deterministic check for tables created without RLS (`manaa.supabase.rls-not-enabled`).
+4. Deliberately not added (no original miss motivated them): aliasing via `require(...).exec`, wrapper functions, `document.write`, cross-file data flow.
 
-- 59 synthetic fixture files authored for evaluation, separate from the rule-development tests.
-- 38 labelled code positives across 14 rules; 18 negative (safe-code) files.
-- 5 labelled secret lines.
-- Several positives intentionally use variants the rules were not written for (helper-built SQL, `spawn` with `shell: true`, `insertAdjacentHTML`, string `setTimeout`, constants, tables created without RLS), to measure misses honestly.
+## Remaining errors on the held-out set (revised rules)
+- FN `hard/alias_exec.js` — `const run = require("child_process").exec` alias (intra-file rules do not track aliases).
+- FN `hard/wrapped_redirect.js` — request value passed through a wrapper function (no inter-procedural analysis).
+- FN `web/widgets/legacy.js` — `document.write` is not a covered sink.
+- FP `server/safe_files.js:7` — path-traversal rule does not recognise `path.basename` + `startsWith` validation.
 
-## Code rules (Semgrep + MANA'A ruleset)
-
-| TP | FP | FN | Precision | Recall | F1 |
-|---|---|---|---|---|---|
-| 31 | 0 | 7 | 100.0% | 81.6% | 89.9% |
-
-| Rule | TP | FP | FN | Precision | Recall |
-|---|---|---|---|---|---|
-| `manaa.auth.jwt-decode-without-verify` | 1 | 0 | 0 | 100.0% | 100.0% |
-| `manaa.code-injection.eval-dynamic` | 2 | 0 | 1 | 100.0% | 66.7% |
-| `manaa.command-injection.child-process-exec` | 3 | 0 | 1 | 100.0% | 75.0% |
-| `manaa.cors.wildcard-origin` | 3 | 0 | 0 | 100.0% | 100.0% |
-| `manaa.crypto.weak-hash-algorithm` | 3 | 0 | 0 | 100.0% | 100.0% |
-| `manaa.open-redirect.request-input` | 2 | 0 | 1 | 100.0% | 66.7% |
-| `manaa.path-traversal.fs-request-input` | 3 | 0 | 0 | 100.0% | 100.0% |
-| `manaa.secrets.hardcoded-jwt-secret` | 3 | 0 | 0 | 100.0% | 100.0% |
-| `manaa.sql-injection.string-built-query` | 3 | 0 | 2 | 100.0% | 60.0% |
-| `manaa.supabase.policy-using-true` | 1 | 0 | 0 | 100.0% | 100.0% |
-| `manaa.supabase.rls-disabled` | 1 | 0 | 1 | 100.0% | 50.0% |
-| `manaa.supabase.service-role-in-client` | 2 | 0 | 0 | 100.0% | 100.0% |
-| `manaa.xss.dom-inner-html-assignment` | 2 | 0 | 1 | 100.0% | 66.7% |
-| `manaa.xss.react-dangerously-set-inner-html` | 2 | 0 | 0 | 100.0% | 100.0% |
-
-False negatives (missed):
-
-- `cmdi/pos_spawn_shell.js:3` — manaa.command-injection.child-process-exec
-- `eval/pos_settimeout_string.js:2` — manaa.code-injection.eval-dynamic
-- `redirect/pos_next_router.js:3` — manaa.open-redirect.request-input
-- `sqli/pos_concat_var.ts:4` — manaa.sql-injection.string-built-query
-- `sqli/pos_helper_builder.js:4` — manaa.sql-injection.string-built-query
-- `supabase/pos_missing_rls.sql:1` — manaa.supabase.rls-disabled
-- `xss/pos_insert_adjacent.js:2` — manaa.xss.dom-inner-html-assignment
-
-False positives:
-
-- none
-
-## Secret detection
-
-| TP | FP | FN | Precision | Recall | F1 |
-|---|---|---|---|---|---|
-| 4 | 0 | 1 | 100.0% | 80.0% | 88.9% |
-
-Missed: secrets/pos_env_file.env:2. False positives: none.
-Full secret values found in redacted evidence: 0.
-
-## Latency
-
-- Semgrep over the full fixture suite: median 2200 ms (runs: [3671, 2381, 2120, 2086, 2200]).
-- Secret scan of fixtures: 410 ms.
-- Full demo pipeline (Semgrep + secrets, OSV disabled): median 2154 ms (runs: [2416, 2154, 2024]).
-
-## Remediation templates
-
-- Template fixes attempted on true positives: 12.
-- No longer detected by the original rule after rescan: 12; still detected: 0.
-- Fixes that introduced a different finding in the same file: 0.
-- "No longer detected" is a static result. Behavioural verification by defensive tests exists only for the controlled demo (see backend/tests/test_remediation.py).
+## Original-set residuals with revised rules (label-protocol effects)
+- `sqli/pos_helper_builder.js`: now reported at the builder (line 2) instead of the labelled call (line 4) → counted as 1 FP + 1 FN.
+- `supabase/pos_missing_rls.sql`: now reported by the new rule ID `rls-not-enabled`, label says `rls-disabled` → 1 FP + 1 FN.
+- `eval/pos_settimeout_string.js`: `setTimeout(code, 100)` with a variable is intentionally not flagged (too many false positives with function references).
 
 ## Limitations
-
-- Small, synthetic dataset written by the same team that wrote the rules: these numbers show the rules behave as designed on known patterns and quantify known blind spots. They are **not** an estimate of real-world precision or recall.
-- Line-level matching: a finding on a different line from the label counts as both a FP and a FN.
-- Dependency (OSV) detection is not part of this benchmark because it depends on a live external database.
+Both sets are small, synthetic and written by the rule author; the held-out set was written after seeing the original misses. The 90% recall target is met on the held-out set (30/33) but by a narrow margin and on a small sample: **this is not an estimate of real-world accuracy.**

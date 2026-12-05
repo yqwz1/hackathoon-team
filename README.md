@@ -41,7 +41,7 @@ Copy `.env.example`. Everything works without `ANTHROPIC_API_KEY`; the assistant
 
 ```bash
 semgrep --test --metrics=off --config backend/rules backend/rules/tests   # rule-development tests
-cd backend && python -m pytest -q                                          # 64 backend tests
+cd backend && python -m pytest -q                                          # 68 backend tests (+9 live, CI)
 python eval/run_eval.py                                                    # benchmark -> eval/results/
 python e2e/test_e2e.py http://127.0.0.1:8000                               # Playwright journey (server running)
 ```

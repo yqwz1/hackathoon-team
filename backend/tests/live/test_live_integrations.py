@@ -50,18 +50,21 @@ def test_gitleaks_real_binary(tmp_path):
                        ("eval_secrets", ROOT / "eval/fixtures/secrets")]:
         d = project(tmp_path, src, label)
         fs, st = run_secrets(d, cfg)
-        assert st.engine == "gitleaks" and st.status == "completed", st
+        assert st.engine.startswith("gitleaks") and st.status == "completed", st
         for f in fs:
             for s in DEMO_SECRETS:
                 assert s not in f.evidence, f"secret leaked in evidence: {f.file}:{f.line}"
         out[label] = {"engine": f"{st.engine} {st.version}", "duration_ms": st.duration_ms,
-                      "findings": [{"file": f.file, "line": f.line, "rule": f.rule_id, "evidence": f.evidence} for f in fs]}
+                      "findings": [{"file": f.file, "line": f.line, "rule": f.rule_id, "engine": f.engine, "evidence": f.evidence} for f in fs]}
+        from app.pipeline import dedupe
+        merged = dedupe(fs)
+        out[label]["merged_lines"] = sorted({(f.file, f.line, f.status.value) for f in merged})
     # negative fixture: placeholders only
     neg = tmp_path / "neg"
     neg.mkdir()
     shutil.copy(ROOT / "eval/fixtures/secrets/neg_placeholders.js", neg / "config.js")
     fs, st = run_secrets(neg, cfg)
-    out["negative_placeholders"] = {"findings": len(fs)}
+    out["negative_placeholders"] = {"findings": len(fs), "engine": st.engine}
     assert fs == []
     record("gitleaks", out)
 

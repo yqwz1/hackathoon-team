@@ -27,6 +27,16 @@ def run_secrets(project_dir: Path, cfg: Settings, timeout_s: int | None = None) 
     if shutil.which(cfg.gitleaks_bin):
         findings, st = _run_gitleaks(project_dir, cfg, timeout_s)
         if st.status == "completed":
+            # Defence in depth: live CI showed Gitleaks and detect-secrets miss different lines, so run both and
+            # union the results. Same-line agreement becomes "corroborated" in the pipeline (never "verified").
+            ds, dst = _run_detect_secrets(project_dir, cfg, timeout_s)
+            if dst.status == "completed":
+                st.engine = "gitleaks+detect-secrets"
+                st.version = f"{st.version} / {dst.version}"
+                st.duration_ms += dst.duration_ms
+                findings = findings + ds
+                st.findings = len(findings)
+                st.detail = ""
             return findings, st
         # Gitleaks is installed but failed: fall back rather than silently reporting nothing.
         fb, fst = _run_detect_secrets(project_dir, cfg, timeout_s)
@@ -86,7 +96,7 @@ def _run_detect_secrets(project_dir: Path, cfg: Settings, timeout_s: int):
     res = run_tool(args, project_dir, timeout_s, home)
     st = ScannerStatus(name="Secret detection", engine="detect-secrets", version=_VERSION_CACHE["ds"],
                        status="completed", duration_ms=res.duration_ms,
-                       detail="Gitleaks binary not installed on this host; using detect-secrets fallback engine.")
+                       detail="Gitleaks binary not installed on this host; using detect-secrets fallback engine." if not shutil.which(cfg.gitleaks_bin) else "")
     if res.missing:
         st.status, st.detail = "unavailable", "No secret scanner (Gitleaks or detect-secrets) is installed."
         return [], st

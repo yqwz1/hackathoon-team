@@ -1,0 +1,191 @@
+{
+  "gitleaks": {
+    "demo_vulnerable": {
+      "engine": "gitleaks 8.21.2",
+      "duration_ms": 32,
+      "findings": [
+        {
+          "file": ".env",
+          "line": 3,
+          "rule": "gitleaks.generic-api-key",
+          "evidence": "SESSION_SECRET=b8e************"
+        },
+        {
+          "file": "src/server/config.js",
+          "line": 4,
+          "rule": "gitleaks.generic-api-key",
+          "evidence": "const ADMIN_API_KEY = \"7f3************\";"
+        }
+      ]
+    },
+    "demo_fixed": {
+      "engine": "gitleaks 8.21.2",
+      "duration_ms": 33,
+      "findings": []
+    },
+    "eval_secrets": {
+      "engine": "gitleaks 8.21.2",
+      "duration_ms": 30,
+      "findings": [
+        {
+          "file": "pos_env_file.env",
+          "line": 2,
+          "rule": "gitleaks.generic-api-key",
+          "evidence": "STRIPE_KEY=rk_************"
+        },
+        {
+          "file": "pos_config_token.js",
+          "line": 2,
+          "rule": "gitleaks.generic-api-key",
+          "evidence": "const API_TOKEN = \"c9f************\";"
+        },
+        {
+          "file": "pos_config_token.js",
+          "line": 3,
+          "rule": "gitleaks.generic-api-key",
+          "evidence": "const client_secret = \"Zq8************\";"
+        }
+      ]
+    },
+    "negative_placeholders": {
+      "findings": 0
+    }
+  },
+  "gitleaks_failure_handling": {
+    "engine_used": "detect-secrets",
+    "status": "completed",
+    "detail": "Gitleaks failed (Gitleaks did not produce a report (exit 3).); detect-secrets fallback used."
+  },
+  "osv": {
+    "shopfront-vulnerable": {
+      "status": "completed",
+      "duration_ms": 980,
+      "coverage": "complete",
+      "advisories": [
+        [
+          "express",
+          "4.17.1",
+          "GHSA-qw6h-vgh9-j6wx",
+          [
+            "4.20.0",
+            "5.0.0"
+          ],
+          "low"
+        ],
+        [
+          "express",
+          "4.17.1",
+          "GHSA-rv95-896h-c2vc",
+          [
+            "4.19.2",
+            "5.0.0-beta.3"
+          ],
+          "medium"
+        ],
+        [
+          "jsonwebtoken",
+          "8.5.1",
+          "GHSA-8cf7-32gw-wr33",
+          [
+            "9.0.0"
+          ],
+          "high"
+        ],
+        [
+          "jsonwebtoken",
+          "8.5.1",
+          "GHSA-hjrf-2m68-5959",
+          [
+            "9.0.0"
+          ],
+          "medium"
+        ],
+        [
+          "jsonwebtoken",
+          "8.5.1",
+          "GHSA-qwph-4952-7xr6",
+          [
+            "9.0.0"
+          ],
+          "medium"
+        ],
+        [
+          "lodash",
+          "4.17.15",
+          "GHSA-29mw-wpgm-hmr9",
+          [
+            "4.17.21"
+          ],
+          "medium"
+        ],
+        [
+          "lodash",
+          "4.17.15",
+          "GHSA-35jh-r3h4-6jhm",
+          [
+            "4.17.21"
+          ],
+          "high"
+        ],
+        [
+          "lodash",
+          "4.17.15",
+          "GHSA-p6mc-m468-83gw",
+          [
+            "4.17.19"
+          ],
+          "high"
+        ],
+        [
+          "lodash",
+          "4.17.15",
+          "GHSA-r5fr-rjxr-66jc",
+          [
+            "4.18.0"
+          ],
+          "high"
+        ],
+        [
+          "lodash",
+          "4.17.15",
+          "GHSA-xxjr-mmjv-4gpg",
+          [
+            "4.17.23"
+          ],
+          "medium"
+        ]
+      ]
+    },
+    "shopfront-fixed": {
+      "status": "completed",
+      "duration_ms": 755,
+      "coverage": "complete",
+      "advisories": [
+        [
+          "lodash",
+          "4.17.21",
+          "GHSA-r5fr-rjxr-66jc",
+          [
+            "4.18.0"
+          ],
+          "high"
+        ],
+        [
+          "lodash",
+          "4.17.21",
+          "GHSA-xxjr-mmjv-4gpg",
+          [
+            "4.17.23"
+          ],
+          "medium"
+        ]
+      ]
+    }
+  },
+  "osv_unavailable": {
+    "status": "unavailable",
+    "detail": "The OSV vulnerability database could not be reached (ConnectError). Dependency risk was NOT assessed.",
+    "coverage": "unavailable",
+    "findings": 0
+  }
+}

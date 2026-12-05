@@ -44,11 +44,14 @@ def dedupe(findings: list[Finding]) -> list[Finding]:
             k = (f.file, f.line)
             if k in merged:
                 prev = merged[k]
+                if f.engine != prev.engine:
+                    prev.corroborated_by = sorted(set(prev.corroborated_by) | {f.engine})
+                    prev.status = EvidenceStatus.corroborated
                 if f.title not in prev.title:
                     prev.title = f"{prev.title} + {f.title}"
                 if SEVERITY_ORDER[f.severity.value] < SEVERITY_ORDER[prev.severity.value]:
                     prev.severity = f.severity
-                if f.status == EvidenceStatus.scanner_reported:
+                if f.status == EvidenceStatus.scanner_reported and prev.status != EvidenceStatus.corroborated:
                     prev.status = EvidenceStatus.scanner_reported
                 continue
             merged[k] = f

@@ -8,7 +8,7 @@ Primary: "Sara", a student/indie founder building with AI tools, comfortable shi
 
 ## 3. Goal and success metric
 Goal: a first-time user goes from project to understood, fixed and re-verified findings without instructions.
-Success metrics (MVP): (a) demo journey completed end-to-end without help — verified by the automated Playwright journey (36/36 checks); (b) on the evaluation set, code-rule precision ≥ 90% and recall ≥ 75% (measured: 100% / 81.6%); (c) every applied template fix is rescanned, with its verification level shown (measured: 12/12 no longer detected; 6/6 demo fixes verified by defensive tests); (d) zero secret values exposed in UI, API, patches or AI context (enforced by tests).
+Success metrics (MVP): (a) demo journey completed end-to-end without help — verified by the automated Playwright journey (41/41 checks, also run in CI against the production container); (b) on a held-out evaluation set, code-rule precision ≥ 90% and recall ≥ 90% (measured on 33 held-out cases: 96.8% / 90.9%; original 38-case benchmark: 100% / 81.6%); (c) every applied template fix is rescanned and its verification level shown (8/8 held-out and 12/12 original fixes no longer detected; 6/6 demo fixes pass a functional test, each with its stated manual follow-up); (d) zero secret values exposed in UI, API, patches or AI context (enforced by tests, including live Gitleaks in CI).
 
 ## 4. Three main MVP features
 1. **Real security scanning** — Semgrep CE + MANA'A rules, Gitleaks/detect-secrets, OSV; coverage and scanner status always shown.

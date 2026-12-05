@@ -20,7 +20,7 @@ TMP.mkdir(exist_ok=True)
 W, H, FPS = 1280, 720, 30
 FONTS = ROOT / "frontend" / "node_modules" / "@fontsource"
 LOGO = (ROOT / "frontend" / "public" / "favicon.svg").read_text()
-R = json.loads((ROOT / "eval" / "results" / "results.json").read_text())
+R = json.loads((ROOT / "eval" / "results" / "heldout-revised-rules" / "results.json").read_text())
 
 CSS = f"""
 @font-face {{ font-family: Plex; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2').as_uri()}'); font-weight: 600; unicode-range: U+0600-06FF, U+FB50-FEFF; }}
@@ -52,10 +52,10 @@ CARDS = {
     "intro": page(f"<div class='card'><div class='logo'>{LOGO}</div><h1 style='margin-top:26px'>MANA'A <span class='em'>مناعة</span></h1>"
                   "<p>Evidence-based security for AI-built apps — in English and Arabic.</p></div>"),
     "results": page("<div class='card'><h1>Measured, not promised.</h1><div class='stat'>"
-                    f"<div>{R['code_rules']['precision']*100:.0f}%<small>precision</small></div>"
+                    f"<div>{R['code_rules']['precision']*100:.1f}%<small>precision</small></div>"
                     f"<div>{R['code_rules']['recall']*100:.1f}%<small>recall</small></div>"
                     f"<div>{R['remediation']['not_detected_after_fix']}/{R['remediation']['attempted']}<small>fixes cleared on rescan</small></div></div>"
-                    f"<div class='src'>Synthetic benchmark: {R['dataset']['expected_code_positives']} labelled cases, {R['dataset']['fixture_files']} files. Not a real-world accuracy claim.</div></div>"),
+                    f"<div class='src'>Held-out synthetic set: {R['dataset']['expected_code_positives']} labelled cases, {R['dataset']['fixture_files']} files. Not a real-world accuracy claim.</div></div>"),
     "outro": page(f"<div class='card' style='align-items:center;text-align:center'><div class='logo'>{LOGO}</div>"
                   "<h1 style='margin-top:28px'>Build with AI. Launch with Confidence.</h1>"
                   "<p style='color:#31D9AD;font-size:40px' dir='rtl'>ابنِ بالذكاء، وأطلق بثقة.</p></div>"),
@@ -63,9 +63,10 @@ CARDS = {
 CAPS = {
     "cap_scan": ("Real engines: Semgrep · secret detection · OSV", "Nothing pre-recorded — the controlled demo runs the real pipeline"),
     "cap_dash": ("Counts, coverage and engine status", "No fake security score"),
-    "cap_find": ("Every finding has a file, a line and a CWE", "Explained in plain English or Arabic"),
+    "cap_find": ("Every finding has a file, a line and a CWE", "With an honest evidence level"),
+    "cap_ai": ("Explanations grounded in the real findings", "Rule-based without an API key · Claude when configured"),
     "cap_prop": ("Review the fix. Approve. Rescan.", "Changes go to an isolated copy — never your original files"),
-    "cap_ver": ("Verified by a specific defensive test", "Honest levels: suggested · no longer detected · verified"),
+    "cap_ver": ("Functional test passed — and what is still to do", "Honest levels: suggested · no longer detected · test passed"),
     "cap_ar": ("Full Arabic, right-to-left", "واجهة عربية كاملة"),
 }
 
@@ -101,18 +102,19 @@ def main():
     cap = {k: Image.open(TMP / f"{k}.png").convert("RGBA") for k in CAPS}
     # (seconds, frame function) — totals exactly 30 s
     scenes = [
-        (2.0, lambda t: card["problem1"]),
-        (3.0, lambda t: card["problem2"]),
-        (2.0, lambda t: card["intro"]),
-        (3.0, lambda t: shot_frame("01-landing-desktop-en", 1280 * 9 // 16 + 60, t, 256)),
+        (1.8, lambda t: card["problem1"]),
+        (2.7, lambda t: card["problem2"]),
+        (1.8, lambda t: card["intro"]),
+        (2.2, lambda t: shot_frame("01-landing-desktop-en", 1280 * 9 // 16 + 60, t, 256)),
         (2.0, lambda t: (shot_frame("03-progress-desktop-en", 666, t, 256), "cap_scan")),
-        (2.5, lambda t: (shot_frame("04-dashboard-desktop-en", 666, t, 256), "cap_dash")),
-        (2.5, lambda t: (shot_frame("06-finding-detail-desktop-en", 666, t, 256), "cap_find")),
-        (3.5, lambda t: (shot_frame("09-remediation-proposal-desktop-en", 900, t, 256), "cap_prop")),
-        (3.5, lambda t: (shot_frame("10-remediation-verified-desktop-en", 900, t, 256), "cap_ver")),
-        (2.2, lambda t: card["results"]),
-        (1.8, lambda t: (shot_frame("14-dashboard-desktop-ar", 666, t, 0), "cap_ar")),
-        (2.0, lambda t: card["outro"]),
+        (2.3, lambda t: (shot_frame("04-dashboard-desktop-en", 666, t, 256), "cap_dash")),
+        (2.2, lambda t: (shot_frame("06-finding-detail-desktop-en", 666, t, 256), "cap_find")),
+        (2.8, lambda t: (shot_frame("08-assistant-desktop-en", 666, t, 256), "cap_ai")),
+        (2.7, lambda t: (shot_frame("09-remediation-proposal-desktop-en", 900, t, 256), "cap_prop")),
+        (3.0, lambda t: (shot_frame("10-remediation-verified-desktop-en", 900, t, 256), "cap_ver")),
+        (2.3, lambda t: card["results"]),
+        (1.6, lambda t: (shot_frame("14-dashboard-desktop-ar", 666, t, 0), "cap_ar")),
+        (2.6, lambda t: card["outro"]),
     ]
     assert abs(sum(d for d, _ in scenes) - 30.0) < 1e-6
     enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),

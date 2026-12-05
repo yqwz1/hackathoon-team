@@ -187,8 +187,12 @@ def test_gitleaks_report_parsing_with_stub(tmp_path):
     c = Settings()
     c.gitleaks_bin = str(stub)
     fs, st = ss.run_secrets(d, c)
-    assert st.engine == "gitleaks" and st.status == "completed" and st.version == "8.21.2"
-    assert len(fs) == 1 and fs[0].file == "src/server/config.js" and fs[0].is_secret
+    assert st.engine == "gitleaks+detect-secrets" and st.status == "completed" and st.version.startswith("8.21.2")
+    gl = [f for f in fs if f.engine == "gitleaks"]
+    assert len(gl) == 1 and gl[0].file == "src/server/config.js" and gl[0].is_secret
+    from app.pipeline import dedupe
+    merged = [f for f in dedupe(fs) if f.file == "src/server/config.js"]
+    assert len(merged) == 1 and merged[0].status.value == "corroborated" and merged[0].corroborated_by
     assert "7f3a9c2e5b8d1f4a6c0e9b2d7a5f3c8e91b4d6a2" not in fs[0].evidence
     assert not list((c.data_dir / "home").glob("gitleaks-*.json")), "raw report must be deleted"
     ss._VERSION_CACHE.clear()
