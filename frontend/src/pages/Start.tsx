@@ -1,0 +1,87 @@
+import { FileArchive, Loader2, Lock, Play, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { PageHead } from "../components/ui";
+import { useAsync } from "../components/useAsync";
+import { get, post } from "../lib/api";
+import { useI18n } from "../lib/i18n";
+import type { PublicConfig, ScanSummary } from "../lib/types";
+import { useStartDemo } from "./Landing";
+
+interface Demo { id: string; name: string; description: { en: string; ar: string }; files: string[] }
+
+export default function Start() {
+  const { t, lang } = useI18n();
+  const nav = useNavigate();
+  const demos = useAsync(() => get<Demo[]>("/api/demo/projects"), []);
+  const cfg = useAsync(() => get<PublicConfig>("/api/config"), []);
+  const { start, busy, err } = useStartDemo();
+  const [which, setWhich] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [upBusy, setUpBusy] = useState(false);
+  const [upErr, setUpErr] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const upload = async () => {
+    if (!file) return;
+    setUpBusy(true); setUpErr(null);
+    const fd = new FormData(); fd.append("file", file);
+    try { const s = await post<ScanSummary>("/api/scans/upload", fd); nav(`/scan/${s.id}/progress`); }
+    catch (e) { setUpErr((e as Error).message); setUpBusy(false); }
+  };
+  const c = cfg.data;
+
+  return (
+    <div>
+      <PageHead title={t("start.h")} />
+      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+        <section aria-labelledby="demo-h" className="panel p-6">
+          <div className="flex items-center gap-2">
+            <h2 id="demo-h" className="h-sec">{t("start.demo.h")}</h2>
+            <span className="rounded-full border border-teal/50 px-2 py-0.5 text-xs text-teal">{t("common.demo")}</span>
+          </div>
+          <p className="mt-2 text-muted">{t("start.demo.lead")}</p>
+          <div className="mt-6 flex flex-col gap-4">
+            {(demos.data ?? []).map((d) => (
+              <div key={d.id} className="rounded-md border border-line bg-navy/60 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="font-medium">{d.name}</h3>
+                    <p className="mt-1 text-sm text-muted">{d.description[lang]}</p>
+                    <p className="mt-2 text-xs text-muted">{d.files.length} {t("start.files")}</p>
+                  </div>
+                  <button className={d.id === "nakhla-market" ? "btn-primary" : "btn-quiet"} disabled={busy}
+                    onClick={() => { setWhich(d.id); start(d.id); }} data-testid={`demo-${d.id}`}>
+                    {busy && which === d.id ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Play size={16} aria-hidden />}
+                    {t("start.demo.run")}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          {err && <p role="alert" className="mt-3 text-sm text-sev-critical">{err}</p>}
+        </section>
+
+        <section aria-labelledby="up-h" className="panel p-6">
+          <h2 id="up-h" className="h-sec">{t("start.upload.h")}</h2>
+          {c && !c.uploads_enabled ? (
+            <p className="mt-4 flex items-start gap-2 text-sm text-muted"><Lock size={16} className="mt-0.5 shrink-0" aria-hidden />{t("start.upload.disabled")}</p>
+          ) : (
+            <>
+              <p className="mt-2 text-sm text-muted">{t("start.upload.lead", { m: c?.retention_minutes ?? 60 })}</p>
+              <input ref={input} type="file" accept=".zip,application/zip" className="sr-only" id="zip" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <label htmlFor="zip" className="mt-5 flex cursor-pointer items-center gap-3 rounded-md border border-dashed border-line p-5 text-sm text-muted hover:border-teal focus-within:border-teal">
+                <FileArchive size={20} aria-hidden />{file ? <span className="text-ink" dir="ltr">{file.name}</span> : t("start.upload.choose")}
+              </label>
+              <p className="mt-2 text-xs text-muted">{t("start.upload.limits", { mb: c?.limits.max_upload_mb ?? 10, n: c?.limits.max_files ?? 2000 })}</p>
+              <button className="btn-primary mt-5" disabled={!file || upBusy} onClick={upload}>
+                {upBusy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Upload size={16} aria-hidden />}{t("start.upload.run")}
+              </button>
+              {upErr && <p role="alert" className="mt-3 text-sm text-sev-critical">{upErr}</p>}
+            </>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,133 @@
+import { Trash2 } from "lucide-react";
+import { Fragment, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useScan } from "../components/ScanContext";
+import { PageHead, RemediationTag, SEV_HEX, SeverityTag } from "../components/ui";
+import { del } from "../lib/api";
+import { useI18n } from "../lib/i18n";
+import { SEV_ORDER } from "../lib/types";
+
+function Stat({ value, label, accent }: { value: string | number; label: string; accent?: string }) {
+  return (
+    <div className="border-s-2 ps-4" style={{ borderColor: accent ?? "#1E2E45" }}>
+      <div className="text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="meta mt-1">{label}</div>
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const { scan } = useScan();
+  const { t, lang } = useI18n();
+  const nav = useNavigate();
+  const [deleting, setDeleting] = useState(false);
+  const f = scan.findings ?? [];
+  const cov = scan.coverage!;
+  const rem = scan.remediation!;
+  const data = SEV_ORDER.filter((s) => s !== "info").map((s) => ({ sev: s, label: t(`sev.${s}` as never), n: scan.by_severity?.[s] ?? 0 }));
+  const top = f.filter((x) => !["verified_by_test", "not_detected_after_fix"].includes(x.remediation_status)).slice(0, 4);
+  const fmt = (iso?: string | null) => iso ? new Date(iso).toLocaleString(lang === "ar" ? "ar-SA" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
+  const remDone = rem.verified_by_test + rem.not_detected_after_fix;
+
+  const remove = async () => {
+    if (!window.confirm(t("dash.deleteConfirm"))) return;
+    setDeleting(true);
+    try { await del(`/api/scans/${scan.id}`); nav("/start", { replace: true }); } catch { setDeleting(false); }
+  };
+
+  return (
+    <div className="flex flex-col gap-10">
+      <PageHead title={scan.project_name} lead={`${t("dash.timestamp")}: ${fmt(scan.completed_at)} · ${t("dash.duration")}: ${((scan.duration_ms ?? 0) / 1000).toFixed(1)}s`}
+        actions={<>
+          {scan.source === "demo" && <span className="self-center rounded-full border border-teal/50 px-2.5 py-1 text-xs text-teal">{t("common.demo")}</span>}
+          <button className="btn-ghost" onClick={remove} disabled={deleting}><Trash2 size={16} aria-hidden />{t("dash.delete")}</button>
+        </>} />
+
+      <section aria-label={t("dash.h")} className="grid grid-cols-2 gap-6 md:grid-cols-4">
+        <Stat value={cov.files_analyzed} label={t("dash.files")} />
+        <Stat value={f.length} label={t("dash.findings")} accent={f.length ? SEV_HEX.high : undefined} />
+        <Stat value={rem.fixable} label={t("dash.fixable")} accent="#0EA5A5" />
+        <Stat value={rem.verified_by_test} label={t("dash.verified")} accent="#31D9AD" />
+      </section>
+
+      <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+        <section className="panel p-6" aria-labelledby="sev-h">
+          <h2 id="sev-h" className="h-sec">{t("dash.bySeverity")}</h2>
+          <div className="mt-4 h-56" dir="ltr">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24 }}>
+                <XAxis type="number" allowDecimals={false} stroke="#94A3B8" fontSize={12} tickLine={false} axisLine={{ stroke: "#1E2E45" }} />
+                <YAxis type="category" dataKey="label" width={80} stroke="#94A3B8" fontSize={13} tickLine={false} axisLine={false} />
+                <Tooltip cursor={{ fill: "#16263C" }} formatter={(v) => [v as number, t("dash.findings")]} contentStyle={{ background: "#111E30", border: "1px solid #1E2E45", borderRadius: 8 }} labelStyle={{ color: "#F1F5F9" }} itemStyle={{ color: "#F1F5F9" }} />
+                <Bar dataKey="n" radius={[0, 4, 4, 0]} barSize={22} isAnimationActive={false}>
+                  {data.map((d) => <Cell key={d.sev} fill={SEV_HEX[d.sev]} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="mt-3 text-xs text-muted">{t("dash.noScore")}</p>
+        </section>
+
+        <section className="panel p-6" aria-labelledby="top-h">
+          <h2 id="top-h" className="h-sec">{t("dash.top")}</h2>
+          <ul className="mt-4 flex flex-col">
+            {top.map((x) => (
+              <li key={x.id} className="border-b border-line last:border-0">
+                <Link to={`/scan/${scan.id}/findings/${x.id}`} className="flex items-start justify-between gap-3 py-3 hover:text-white">
+                  <span className="min-w-0">
+                    <span className="block text-sm"><span className="font-mono text-muted">{x.id}</span> {lang === "ar" && x.title_ar ? x.title_ar : x.title}</span>
+                    <span className="block truncate font-mono text-xs text-muted" dir="ltr">{x.file}{x.line ? `:${x.line}` : ""}</span>
+                  </span>
+                  <SeverityTag sev={x.severity} />
+                </Link>
+              </li>
+            ))}
+            {!top.length && <li className="text-sm text-muted">{t("find.none")}</li>}
+          </ul>
+        </section>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section className="panel p-6" aria-labelledby="eng-h">
+          <h2 id="eng-h" className="h-sec">{t("dash.engines")}</h2>
+          <table className="mt-4 w-full text-sm">
+            <tbody>
+              {(scan.scanners ?? []).map((s) => (
+                <tr key={s.engine} className="border-b border-line last:border-0 align-top">
+                  <td className="py-3 pe-3">
+                    <div>{t(`eng.${s.engine}` as never)}</div>
+                    <div className="font-mono text-xs text-muted" dir="ltr">{s.engine}{s.version ? ` ${s.version}` : ""}</div>
+                    {s.detail && <div className="mt-1 text-xs text-muted">{s.detail}</div>}
+                  </td>
+                  <td className="py-3 text-end">
+                    <span className={s.status === "completed" ? "text-emerald" : s.status === "skipped" ? "text-muted" : "text-sev-high"}>{t(`st.${s.status}` as never)}</span>
+                    <div className="whitespace-nowrap text-xs text-muted tabular-nums">{t("dash.findings")}: {s.findings}</div><div className="whitespace-nowrap text-xs text-muted tabular-nums" dir="ltr">{s.duration_ms} ms</div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="panel p-6" aria-labelledby="cov-h">
+          <h2 id="cov-h" className="h-sec">{t("dash.coverage")}</h2>
+          <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            {Object.entries(cov.files_by_language).map(([k, v]) => (<Fragment key={k}><dt className="text-muted">{k}</dt><dd className="tabular-nums">{v}</dd></Fragment>))}
+            <dt className="text-muted">{t("dash.deps")}</dt>
+            <dd>{t(`cov.${cov.dependency_coverage}` as never)} — {t("dash.deps.resolved", { r: cov.dependencies_resolved, t: cov.dependencies_total })}</dd>
+            <dt className="text-muted">{t("dash.remediation")}</dt>
+            <dd className="flex flex-wrap gap-2"><RemediationTag s="verified_by_test" /><span className="tabular-nums">{rem.verified_by_test}</span>
+              <RemediationTag s="not_detected_after_fix" /><span className="tabular-nums">{rem.not_detected_after_fix}</span>
+              <span className="text-muted tabular-nums">({remDone}/{rem.fixable})</span></dd>
+          </dl>
+          <h3 className="mt-6 text-sm font-semibold">{t("dash.limits")}</h3>
+          <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted">
+            {cov.notes.map((n, i) => <li key={i}>{n}</li>)}
+            <li>{lang === "ar" ? "تحليل ساكن فقط: لم يُشغَّل التطبيق ولم تُختبر قابلية الاستغلال." : "Static analysis only: the application was not run and exploitability was not tested."}</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}

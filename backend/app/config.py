@@ -47,7 +47,7 @@ class Settings:
 
     # Retention / limits
     retention_minutes: int = field(default_factory=lambda: _int("RETENTION_MINUTES", 60))
-    rate_limit_per_minute: int = field(default_factory=lambda: _int("RATE_LIMIT_PER_MINUTE", 60))
+    rate_limit_per_minute: int = field(default_factory=lambda: _int("RATE_LIMIT_PER_MINUTE", 300))
     scan_rate_limit_per_minute: int = field(default_factory=lambda: _int("SCAN_RATE_LIMIT_PER_MINUTE", 6))
     max_scans_per_session: int = field(default_factory=lambda: _int("MAX_SCANS_PER_SESSION", 20))
 

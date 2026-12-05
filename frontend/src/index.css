@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-navy text-ink font-sans antialiased; font-feature-settings: "kern"; }
+  :focus-visible { outline: 2px solid #31D9AD; outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: #31D9AD44; }
+  .recharts-wrapper *:focus, .recharts-surface:focus { outline: none; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  code, pre, .font-mono { direction: ltr; unicode-bidi: isolate; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-emerald text-navy hover:bg-[#5ee4c0]; }
+  .btn-quiet { @apply btn border border-line bg-surface text-ink hover:border-teal hover:text-white; }
+  .btn-ghost { @apply btn px-2.5 text-muted hover:text-ink; }
+  .panel { @apply rounded-[10px] border border-line bg-surface; }
+  .link { @apply text-teal underline-offset-4 hover:underline; }
+  .field { @apply rounded-md border border-line bg-navy px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none; }
+  .h-page { @apply text-2xl font-semibold tracking-tight; }
+  .h-sec { @apply text-lg font-semibold; }
+  .meta { @apply text-sm text-muted; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes evidence-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.anim-sweep { transform-origin: left; animation: evidence-sweep 900ms cubic-bezier(.2,.7,.2,1) both; }
+[dir="rtl"] .anim-sweep { transform-origin: right; }
+.anim-fade { animation: fade-in 500ms ease-out both; }
+
+@media print {
+  body { background: #fff !important; color: #0b1220 !important; }
+  .no-print { display: none !important; }
+  .print-sheet { background: #fff !important; color: #0b1220 !important; border-color: #cbd5e1 !important; }
+  .print-sheet * { color: #0b1220 !important; border-color: #cbd5e1 !important; background: transparent !important; }
+  @page { margin: 14mm; }
+}

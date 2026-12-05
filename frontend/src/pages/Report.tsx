@@ -1,0 +1,91 @@
+import { Printer } from "lucide-react";
+import { useScan } from "../components/ScanContext";
+import { LogoMark } from "../components/Logo";
+import { ErrorState, Loading, RemediationTag, SeverityTag } from "../components/ui";
+import { useAsync } from "../components/useAsync";
+import { get } from "../lib/api";
+import { useI18n } from "../lib/i18n";
+import { SEV_ORDER, type Coverage, type Finding, type ScannerStatus } from "../lib/types";
+
+interface Report {
+  report_type: string; generated_at: string; project_name: string; scan_id: string; source: string; source_fingerprint_sha256: string;
+  scan_timestamp: string; scanners: ScannerStatus[]; ruleset_version: string; app_version: string; findings_summary: Record<string, number>;
+  findings: Finding[]; coverage: Coverage; comparison: { before: { total: number }; after: { total: number } };
+  references: string[]; disclaimer: string;
+}
+
+export default function ReportPage() {
+  const { scan } = useScan();
+  const { t, lang } = useI18n();
+  const { data: r, error, reload } = useAsync(() => get<Report>(`/api/scans/${scan.id}/report`), [scan.id]);
+  if (error) return <ErrorState message={error.message} onRetry={reload} />;
+  if (!r) return <Loading />;
+  const fmt = (s: string) => new Date(s).toLocaleString(lang === "ar" ? "ar-SA" : "en-GB", { dateStyle: "long", timeStyle: "short" });
+  const verified = r.findings.filter((f) => f.remediation_status === "verified_by_test").length;
+  const notDet = r.findings.filter((f) => f.remediation_status === "not_detected_after_fix").length;
+  const Row = ({ k, v, mono }: { k: string; v: string; mono?: boolean }) => (
+    <><dt className="text-muted">{k}</dt><dd className={mono ? "break-all font-mono text-xs" : ""} dir={mono ? "ltr" : undefined}>{v}</dd></>
+  );
+
+  return (
+    <div>
+      <div className="no-print mb-6 flex justify-end"><button className="btn-primary" onClick={() => window.print()}><Printer size={16} aria-hidden />{t("rep.print")}</button></div>
+      <article className="print-sheet panel mx-auto max-w-4xl overflow-hidden p-5 sm:p-10">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
+          <div className="flex items-center gap-4"><LogoMark size={48} />
+            <div><h1 className="text-2xl font-semibold">{t("rep.h")}</h1><p className="meta">MANA'A · مناعة — {r.app_version}</p></div></div>
+          <p className="text-sm text-muted">{t("rep.generated")}: {fmt(r.generated_at)}</p>
+        </header>
+
+        <p className="mt-6 border-s-2 border-sev-medium ps-4 text-sm"><strong>{t("rep.disclaimer")}:</strong> {r.disclaimer}</p>
+
+        <dl className="mt-8 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)] sm:gap-y-2">
+          <Row k={t("rep.project")} v={`${r.project_name}${r.source === "demo" ? ` (${t("common.demo")})` : ""}`} />
+          <Row k={t("rep.scanId")} v={r.scan_id} mono />
+          <Row k={t("rep.fp")} v={r.source_fingerprint_sha256} mono />
+          <Row k={t("rep.when")} v={fmt(r.scan_timestamp)} />
+          <Row k={t("rep.ruleset")} v={`manaa-rules ${r.ruleset_version}`} mono />
+        </dl>
+
+        <h2 className="mt-10 h-sec">{t("rep.engines")}</h2>
+        <table className="mt-3 w-full text-sm"><tbody>
+          {r.scanners.map((s) => (
+            <tr key={s.engine} className="border-b border-line"><td className="py-2">{t(`eng.${s.engine}` as never)}</td><td className="break-all py-2 font-mono text-xs" dir="ltr">{s.engine} {s.version ?? ""}</td>
+              <td className="py-2 text-end">{t(`st.${s.status}` as never)}</td></tr>))}
+        </tbody></table>
+
+        <h2 className="mt-10 h-sec">{t("rep.summary")}</h2>
+        <div className="mt-3 flex flex-wrap gap-6">
+          {SEV_ORDER.filter((s) => s !== "info").map((s) => (<div key={s} className="flex items-center gap-2"><SeverityTag sev={s} /><span className="text-lg font-semibold tabular-nums">{r.findings_summary[s]}</span></div>))}
+        </div>
+
+        <h2 className="mt-10 h-sec">{t("rep.remediation")}</h2>
+        <p className="mt-2 text-sm">{lang === "ar"
+          ? `قبل: ${r.comparison.before.total} نتيجة شيفرة · بعد نسخة العمل: ${r.comparison.after.total} · مُتحقق باختبار: ${verified} · لم تعد مرصودة: ${notDet}`
+          : `Before: ${r.comparison.before.total} code findings · After (working copy): ${r.comparison.after.total} · Verified by test: ${verified} · No longer detected: ${notDet}`}</p>
+
+        <h2 className="mt-10 h-sec">{t("rep.list")}</h2>
+        <div className="overflow-x-auto"><table className="mt-3 w-full text-sm">
+          <tbody>{r.findings.map((f) => (
+            <tr key={f.id} className="break-inside-avoid border-b border-line align-top">
+              <td className="py-2 pe-3 font-mono text-xs text-muted">{f.id}</td>
+              <td className="py-2 pe-3"><div>{lang === "ar" && f.title_ar ? f.title_ar : f.title}</div>
+                <div className="font-mono text-xs text-muted" dir="ltr">{f.file}{f.line ? `:${f.line}` : ""} · {f.cwe}</div></td>
+              <td className="py-2 pe-3"><SeverityTag sev={f.severity} /></td>
+              <td className="py-2 text-end"><RemediationTag s={f.remediation_status} /></td>
+            </tr>))}</tbody>
+        </table></div>
+
+        <h2 className="mt-10 h-sec">{t("rep.coverage")}</h2>
+        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">
+          <li>{lang === "ar" ? "ملفات محللة" : "Files analysed"}: {r.coverage.files_analyzed} / {r.coverage.files_total}</li>
+          <li>{t("dash.deps")}: {t(`cov.${r.coverage.dependency_coverage}` as never)}</li>
+          {r.coverage.notes.map((n, i) => <li key={i}>{n}</li>)}
+        </ul>
+
+        <h2 className="mt-10 h-sec">{t("rep.refs")}</h2>
+        <ul className="mt-2 text-sm">{r.references.map((x) => <li key={x}><a className="link" href={x} target="_blank" rel="noreferrer noopener">{x}</a></li>)}</ul>
+      </article>
+    </div>
+  );
+}
