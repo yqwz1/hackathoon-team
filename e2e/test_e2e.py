@@ -155,7 +155,13 @@ with sync_playwright() as p:
     mp.goto(BASE + "/")
     mp.wait_for_timeout(2200)
     shot(mp, "18-landing-mobile-en")
-    mp.get_by_role("button", name="Try interactive demo").click()
+    try:
+        mp.get_by_role("button", name="Try interactive demo").click(timeout=60_000)
+    except Exception:
+        print("DEBUG mobile url:", mp.url, "title:", mp.title())
+        print("DEBUG mobile text:", mp.inner_text("body")[:1500])
+        print("DEBUG console errors:", errors[-10:])
+        raise
     mp.wait_for_url(re.compile(r"/scan/scan_\w+$"), timeout=SCAN_MS)
     msid = mp.url.rstrip("/").split("/")[-1]
     mp.wait_for_selector("text=Scanner status")
