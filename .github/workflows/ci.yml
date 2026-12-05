@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      OSV_ENABLED: "false"
+      ANTHROPIC_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Semgrep rule-development tests
+        run: semgrep --test --metrics=off --config backend/rules backend/rules/tests
+      - name: Backend unit, integration, security tests
+        working-directory: backend
+        run: python -m pytest -q
+      - name: Evaluation benchmark
+        run: python eval/run_eval.py
+      - uses: actions/upload-artifact@v4
+        with: { name: eval-results, path: eval/results/ }
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build   # includes `tsc -b` type checking
+        working-directory: frontend
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    env:
+      OSV_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r backend/requirements.txt playwright && python -m playwright install --with-deps chromium
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - name: Start server
+        working-directory: backend
+        run: (uvicorn app.main:app --host 127.0.0.1 --port 8000 &) && sleep 5 && curl -fsS http://127.0.0.1:8000/api/health
+      - run: python e2e/test_e2e.py http://127.0.0.1:8000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: deliverables/screenshots/ }
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t manaa:ci .
+      - name: Smoke test container
+        run: |
+          docker run -d --name manaa -p 8000:8000 -e OSV_ENABLED=false manaa:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8000/ | grep -q "MANA"
+          docker logs manaa | tail -20

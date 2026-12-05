@@ -1,0 +1,26 @@
+# One-page PRD — MANA'A
+
+## 1. Problem
+AI-assisted builders ship JavaScript/TypeScript apps with security weaknesses (injection, exposed secrets, open Supabase access rules, vulnerable dependencies) that they cannot easily see, understand or fix. Evidence: Veracode found vulnerable output in 45% of AI coding tasks (2025), 38% in its Oct 2026 update; CVE-2025-48757 exposed data in AI-generated Supabase apps (see `01_PROBLEM_STATEMENT.md`).
+
+## 2. Target user
+Primary: "Sara", a student/indie founder building with AI tools, comfortable shipping a React + Supabase app, not a security specialist, prefers Arabic explanations (`05_USER_PERSONA.md`). Secondary: small-startup developers who want a fast, honest pre-launch check.
+
+## 3. Goal and success metric
+Goal: a first-time user goes from project to understood, fixed and re-verified findings without instructions.
+Success metrics (MVP): (a) demo journey completed end-to-end without help — verified by the automated Playwright journey (36/36 checks); (b) on the evaluation set, code-rule precision ≥ 90% and recall ≥ 75% (measured: 100% / 81.6%); (c) every applied template fix is rescanned, with its verification level shown (measured: 12/12 no longer detected; 6/6 demo fixes verified by defensive tests); (d) zero secret values exposed in UI, API, patches or AI context (enforced by tests).
+
+## 4. Three main MVP features
+1. **Real security scanning** — Semgrep CE + MANA'A rules, Gitleaks/detect-secrets, OSV; coverage and scanner status always shown.
+2. **Explainable AI security intelligence** — bilingual explanations grounded in CWE/OWASP; Claude assistant with validation and consent; rule-based fallback.
+3. **Safe remediation and verification** — diff, approval, isolated copy, rescan, defensive tests, before/after, patch, Security Passport.
+
+## 5. User flow
+Landing → Start scan / Try demo → Progress → Overview → Findings → Finding detail → (Assistant) → Fix & verify → Rescan result → Security Passport. Diagram: `06_USER_FLOW.md`.
+
+## 6. Out of scope
+Languages beyond JS/TS/React/Node/Next/Supabase SQL; runtime or penetration testing; accounts and teams; Git provider integrations; writing to user repositories; pnpm lockfiles; cross-file taint analysis; formal certification.
+
+## 7. Tools and constraints
+Tools: React, TypeScript, Vite, Tailwind, React Flow, Recharts, FastAPI, Pydantic, Semgrep CE, Gitleaks, detect-secrets, OSV API, Anthropic Claude SDK, Docker, GitHub Actions, Playwright.
+Constraints: never execute uploaded code; no secrets to AI; uploads off by default on public deployments; no paid services required (AI optional); hackathon timeline; static analysis limits are stated in-product.

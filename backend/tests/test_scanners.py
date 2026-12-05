@@ -163,3 +163,46 @@ def test_osv_unreachable_is_reported(tmp_path):
     fs, st = run_osv(d, c, cov, post, lambda u: {})
     assert st.status == "unavailable" and "NOT assessed" in st.detail and fs == []
     assert cov.dependency_coverage == "unavailable"
+
+
+FAKE_GITLEAKS = '''#!/usr/bin/env python3
+import json, sys
+args = sys.argv[1:]
+if args[:1] == ["version"]:
+    print("8.21.2"); sys.exit(0)
+out = args[args.index("--report-path") + 1]
+assert "--redact=100" in args
+json.dump([{"RuleID": "generic-api-key", "Description": "Generic API Key", "File": "./src/server/config.js",
+            "StartLine": 4, "EndLine": 4, "Secret": "REDACTED", "Match": "REDACTED"}], open(out, "w"))
+'''
+
+
+def test_gitleaks_report_parsing_with_stub(tmp_path):
+    stub = tmp_path / "gitleaks"
+    stub.write_text(FAKE_GITLEAKS)
+    stub.chmod(0o755)
+    d = project(tmp_path, "shopfront-vulnerable")
+    from app.scanners import secrets_scanner as ss
+    ss._VERSION_CACHE.clear()
+    c = Settings()
+    c.gitleaks_bin = str(stub)
+    fs, st = ss.run_secrets(d, c)
+    assert st.engine == "gitleaks" and st.status == "completed" and st.version == "8.21.2"
+    assert len(fs) == 1 and fs[0].file == "src/server/config.js" and fs[0].is_secret
+    assert "7f3a9c2e5b8d1f4a6c0e9b2d7a5f3c8e91b4d6a2" not in fs[0].evidence
+    assert not list((c.data_dir / "home").glob("gitleaks-*.json")), "raw report must be deleted"
+    ss._VERSION_CACHE.clear()
+
+
+def test_gitleaks_failure_falls_back(tmp_path):
+    stub = tmp_path / "gitleaks"
+    stub.write_text("#!/bin/sh\nexit 2\n")
+    stub.chmod(0o755)
+    d = project(tmp_path, "shopfront-vulnerable")
+    from app.scanners import secrets_scanner as ss
+    ss._VERSION_CACHE.clear()
+    c = Settings()
+    c.gitleaks_bin = str(stub)
+    fs, st = ss.run_secrets(d, c)
+    assert st.engine == "detect-secrets" and "fallback" in st.detail and fs
+    ss._VERSION_CACHE.clear()

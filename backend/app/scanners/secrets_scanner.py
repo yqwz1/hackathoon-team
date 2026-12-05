@@ -25,7 +25,13 @@ def _title(rule: str) -> str:
 def run_secrets(project_dir: Path, cfg: Settings, timeout_s: int | None = None) -> tuple[list[Finding], ScannerStatus]:
     timeout_s = timeout_s or cfg.scan_timeout_s
     if shutil.which(cfg.gitleaks_bin):
-        return _run_gitleaks(project_dir, cfg, timeout_s)
+        findings, st = _run_gitleaks(project_dir, cfg, timeout_s)
+        if st.status == "completed":
+            return findings, st
+        # Gitleaks is installed but failed: fall back rather than silently reporting nothing.
+        fb, fst = _run_detect_secrets(project_dir, cfg, timeout_s)
+        fst.detail = f"Gitleaks {st.status} ({st.detail}); detect-secrets fallback used."
+        return fb, fst
     return _run_detect_secrets(project_dir, cfg, timeout_s)
 
 

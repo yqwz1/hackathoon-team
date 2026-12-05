@@ -1,0 +1,12 @@
+**/node_modules
+frontend/dist
+**/__pycache__
+**/.pytest_cache
+.git
+deliverables
+eval/results
+docs
+e2e
+*.md
+!demo/**/*.md
+.env

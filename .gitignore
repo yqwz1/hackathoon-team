@@ -17,3 +17,4 @@ deliverables/video/*.webm
 deliverables/video/frames/
 test-results/
 playwright-report/
+.pytest_cache/
