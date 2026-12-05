@@ -1,0 +1,37 @@
+# MANA'A curated rules for SQL migration files (Supabase / PostgreSQL), generic matching mode.
+rules:
+  - id: manaa.supabase.rls-disabled
+    languages: [generic]
+    paths:
+      include: ["*.sql"]
+    severity: ERROR
+    message: >-
+      Row Level Security is explicitly disabled on a table. In Supabase, tables exposed through the
+      auto-generated API without RLS can be read or modified by anyone holding the public anon key.
+    metadata:
+      manaa_category: supabase-misconfiguration
+      manaa_severity: high
+      confidence: high
+      cwe: "CWE-284"
+      owasp: "A01:2021 - Broken Access Control"
+      manaa_fix_template: rls-enable
+    pattern-regex: (?i)disable\s+row\s+level\s+security
+    fix-regex:
+      regex: (?i)disable(\s+row\s+level\s+security)
+      replacement: enable\1
+
+  - id: manaa.supabase.policy-using-true
+    languages: [generic]
+    paths:
+      include: ["*.sql"]
+    severity: WARNING
+    message: >-
+      A Row Level Security policy uses an always-true condition, which grants the policy's
+      operations to every row for every matching role. Confirm this table is intended to be public.
+    metadata:
+      manaa_category: supabase-misconfiguration
+      manaa_severity: medium
+      confidence: medium
+      cwe: "CWE-284"
+      owasp: "A01:2021 - Broken Access Control"
+    pattern-regex: (?i)create\s+policy[^;]*?(using|with\s+check)\s*\(\s*true\s*\)
