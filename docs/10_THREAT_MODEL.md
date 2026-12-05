@@ -23,11 +23,16 @@
 | T15 | Modifying user's original files (T) | Changes only in `working/`; originals hashed in tests | `test_full_remediation_and_verification` |
 | T16 | Stale/forged fix application (T) | Proposals bound to file SHA-256; explicit `approved: true` | `test_apply_requires_approval_and_rejects_stale` |
 | T17 | Data retention (I) | ZIP deleted after extraction; janitor purges after retention; DELETE endpoint; startup wipe | `test_upload_flow_when_enabled` (delete) |
-| T18 | Info leakage via errors (I) | Generic 500 handler; no docs/OpenAPI endpoints; no server header | code review |
+| T18 | Info leakage via errors (I) | Generic 500 handler; no docs/OpenAPI endpoints; no server header | code review; CI container job checks `/docs` is not served |
+| T19 | Rate-limit bypass via spoofed `X-Forwarded-For` (D) | Forwarded headers trusted only from `FORWARDED_ALLOW_IPS` (default 127.0.0.1) | config review |
+| T20 | Oversized chunked body bypassing the size check (D) | POST/PUT/PATCH without `Content-Length` refused (411) | `test_chunked_post_without_length_refused` |
+| T21 | Scanner memory exhaustion (D) | `RLIMIT_AS` per scanner process (`MANAA_SCANNER_MEMORY_MB`, default 4096) | backend suite runs under the limit |
+| T22 | Vulnerable dependencies of MANA'A itself (all) | `npm audit` (0 after React Router 7.18.7 upgrade); `pip-audit` reviewed — see residual risks | audit output in `11_TEST_REPORT.md` |
 
 ## Residual risks (documented honestly)
 - Scanner processes are not network-isolated (no namespace sandbox in this deployment model); they are configured not to use the network (local rules, metrics off), but a compromised scanner binary could. Mitigation: run the container without outbound network except OSV/Anthropic, or add a seccomp/network-namespace sandbox.
 - Rate limiting is per-process and per-IP; behind a proxy it relies on forwarded headers.
 - Session tokens live in `sessionStorage`; an XSS would expose them (mitigated by CSP and no HTML rendering).
 - Semgrep/Gitleaks parsers process attacker-supplied files; their own vulnerabilities are out of our control (pinned versions, resource limits).
+- **Pinned Semgrep dependencies with known advisories** (pip-audit, Dec 2026): `mcp 1.29.0` (5 CVEs; fixed in 1.30.0) and `wcmatch 8.5.2` (CVE-2026-132276, ReDoS on untrusted names against multi-star patterns; fixed in 11.2). Semgrep 1.188.0 (latest) pins `mcp==1.29.0` and `wcmatch~=8.3`, so they cannot be upgraded without breaking Semgrep. MANA'A never runs Semgrep's MCP server, writes its own `.semgrepignore` without multi-star patterns, drops uploaded ignore files, and bounds scanner CPU time — accepted risk until Semgrep updates its pins.
 - Uploads should stay disabled on public deployments unless the operator accepts these residual risks.

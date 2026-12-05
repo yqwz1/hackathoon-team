@@ -85,6 +85,9 @@ jobs:
       - name: Live integration tests
         working-directory: backend
         run: python -m pytest -v -rs tests/live
+      - name: Print live evidence (artifact downloads may be blocked for reviewers)
+        if: always()
+        run: cat "$LIVE_RESULTS" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: live-results, path: live-results.json }
@@ -104,8 +107,12 @@ jobs:
           curl -fsS http://127.0.0.1:8000/ | grep -q "MANA"
       - name: Credentials are not exposed
         run: |
-          curl -fsS http://127.0.0.1:8000/api/config | grep -vq "sk-ant" && ! curl -fsS http://127.0.0.1:8000/api/config | grep -qi "api_key"
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/docs)" != "200"
+          docker run --rm -e ANTHROPIC_API_KEY=sk-ant-canary-not-real -p 8001:8000 -d --name canary manaa:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001/api/health >/dev/null && break; sleep 2; done
+          for path in /api/config /api/health / /docs; do ! curl -s "http://127.0.0.1:8001$path" | grep -q "sk-ant-canary"; done
+          ! curl -s http://127.0.0.1:8000/docs | grep -qi "swagger"
+          ! curl -s http://127.0.0.1:8000/openapi.json | grep -q '"openapi"'
+          docker rm -f canary
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - name: Full Playwright journey against the production container (real scans, EN/AR, report)

@@ -1,0 +1,24 @@
+# One-step Render Blueprint (owner action: Render dashboard -> New -> Blueprint -> select this repo/branch).
+# Free plans have limited memory; if scans fail with out-of-memory, choose a plan with >= 1 GB RAM (may cost money — owner decision).
+services:
+  - type: web
+    name: manaa
+    runtime: docker
+    plan: free
+    branch: feature/manaa-mvp
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PUBLIC_UPLOADS_ENABLED
+        value: "false"
+      - key: AI_ENABLED
+        value: "true"
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-5-5
+      - key: ANTHROPIC_API_KEY
+        sync: false          # entered by the owner in the Render dashboard, never committed
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"           # Render terminates TLS at its proxy; the container is not reachable directly
+      - key: RETENTION_MINUTES
+        value: "60"
