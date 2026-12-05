@@ -25,6 +25,8 @@ jobs:
       - run: pip install httpx playwright && python -m playwright install --with-deps chromium
       - name: API, scanners, security headers, isolation (wakes the container first)
         run: python e2e/verify_production.py "$URL"
+      - name: Mobile diagnostics
+        run: python e2e/debug_mobile.py "$URL"
       - name: Full browser E2E (EN/AR, desktop/mobile, scan, remediation, report)
         run: E2E_SCAN_TIMEOUT_S=300 python e2e/test_e2e.py "$URL"
       - name: Second scan timing (warm container)
