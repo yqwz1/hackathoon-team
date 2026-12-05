@@ -2,7 +2,7 @@
   "gitleaks": {
     "demo_vulnerable": {
       "engine": "gitleaks+detect-secrets 8.21.2 / 1.5.0",
-      "duration_ms": 392,
+      "duration_ms": 328,
       "findings": [
         {
           "file": ".env",
@@ -60,13 +60,13 @@
     },
     "demo_fixed": {
       "engine": "gitleaks+detect-secrets 8.21.2 / 1.5.0",
-      "duration_ms": 244,
+      "duration_ms": 206,
       "findings": [],
       "merged_lines": []
     },
     "eval_secrets": {
       "engine": "gitleaks+detect-secrets 8.21.2 / 1.5.0",
-      "duration_ms": 233,
+      "duration_ms": 191,
       "findings": [
         {
           "file": "pos_env_file.env",
@@ -166,7 +166,7 @@
   "osv": {
     "shopfront-vulnerable": {
       "status": "completed",
-      "duration_ms": 1507,
+      "duration_ms": 1342,
       "coverage": "complete",
       "advisories": [
         [
@@ -265,19 +265,9 @@
     },
     "shopfront-fixed": {
       "status": "completed",
-      "duration_ms": 368,
+      "duration_ms": 214,
       "coverage": "complete",
-      "advisories": [
-        [
-          "lodash",
-          "4.18.0",
-          "GHSA-f23m-r3pf-42rh",
-          [
-            "4.18.1"
-          ],
-          "medium"
-        ]
-      ]
+      "advisories": []
     }
   },
   "osv_unavailable": {

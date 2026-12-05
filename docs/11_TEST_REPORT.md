@@ -25,7 +25,7 @@ All results below come from actual executions on 5 Dec 2026, either in the build
 
 **OSV API** (`api.osv.dev`, real network):
 - Demo (vulnerable) lockfile: completed in ~1–1.5 s, coverage *complete*; 10 advisories, including lodash 4.17.15 → GHSA-35jh-r3h4-6jhm, GHSA-p6mc-m468-83gw, GHSA-r5fr-rjxr-66jc, GHSA-xxjr-mmjv-4gpg, GHSA-29mw-wpgm-hmr9; jsonwebtoken 8.5.1 → GHSA-8cf7-32gw-wr33, GHSA-hjrf-2m68-5959, GHSA-qwph-4952-7xr6; express 4.17.1 → GHSA-qw6h-vgh9-j6wx, GHSA-rv95-896h-c2vc.
-- Demo (corrected): the live service showed our "fixed" lodash 4.17.21 still had GHSA-r5fr-rjxr-66jc and GHSA-xxjr-mmjv-4gpg; after moving to 4.18.0 it still reported GHSA-f23m-r3pf-42rh. The fixture now uses 4.18.1; the latest CI run's result is recorded in `eval/results/live-integrations-ci.json`.
+- Demo (corrected): the live service showed our "fixed" lodash 4.17.21 still had GHSA-r5fr-rjxr-66jc and GHSA-xxjr-mmjv-4gpg; after moving to 4.18.0 it still reported GHSA-f23m-r3pf-42rh. With 4.18.1 the live service reports **0 advisories** for the corrected fixture (CI run 47559740819, 5 Dec 2026). Advisory data changes over time; rerun to refresh.
 - Unavailable service: a real request that cannot complete (0.001 s timeout) → status *unavailable*, coverage *unavailable*, 0 findings, message "Dependency risk was NOT assessed".
 
 **Anthropic Claude**: 5 live tests (model availability, grounded EN answer, grounded AR answer, prompt-injection resistance, secret exclusion with request capture) are implemented and **skipped** because no API key is configured. They will run automatically once the repository secret is added. AI behaviour is otherwise verified only with provider stubs (schema validation, nonexistent-ID rejection, consent gating, secret exclusion, fallback).

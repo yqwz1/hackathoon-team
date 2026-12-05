@@ -1,17 +1,19 @@
 # MANA'A — build progress log
 
-Resumable checklist (updated as work completes).
+## Round 1 (initial build)
+- [x] Scanner pipeline, demo fixtures, API, remediation, AI assistant w/ fallback, 12 bilingual screens
+- [x] Original benchmark (frozen in `eval/results/original-2026.12.0/`)
+- [x] Docs, deck, video
 
-- [x] Repository inspected (empty `main`, no prior work to preserve)
-- [x] Semgrep ruleset (14 rules, JS/TS/React/Node/Next + Supabase SQL) with rule-dev tests
-- [x] Scanner pipeline: Semgrep, secrets (Gitleaks / detect-secrets fallback), OSV, normalisation, dedupe
-- [x] Controlled demo fixtures (vulnerable + corrected) and defensive verification tests
-- [x] Backend API: sessions, isolation, rate limits, upload hardening, remediation, rescan, report, AI w/ fallback
-- [x] Backend test suite (64 tests)
-- [x] Frontend (12 screens, EN/AR, RTL)
-- [x] Evaluation suite + benchmark report
-- [x] E2E (Playwright) 36/36 + 21 screenshots
-- [x] Docs (16), Dockerfile, CI workflow, 16-slide deck, 30 s video
-- [ ] Push to GitHub (blocked: session lacks write access) 
-- [ ] Docker build + deployment (no daemon / hosting credentials in build env)
-- [ ] Live verification of OSV, Gitleaks and Claude (unreachable/unavailable in build env)
+## Round 2 (final audit) — 5 Dec 2026
+- [x] GitHub access fixed (repository added to the session); branch `feature/manaa-mvp` pushed, no force-push
+- [x] GitHub Actions: backend, frontend, live-integrations, E2E, Docker — all green
+- [x] Live Gitleaks 8.21.2 + live OSV verified in CI; Docker image built and journey-tested in CI
+- [ ] Live Claude — tests ready; owner must add `ANTHROPIC_API_KEY` repository secret
+- [x] Status vocabulary corrected (corroborated ≠ verified; functional test passed ≠ no longer detected; follow-ups)
+- [x] Held-out set committed before rule changes; rules 2026.12.1; 2×2 evaluation matrix
+- [x] Security hardening: proxy allowlist, chunked-body refusal, npm audit clean, pip-audit residuals documented
+- [x] UI: plain-language summary, status legend, Arabic backend messages, overflow fixes; E2E 41/41
+- [x] Deck (16 slides) and video (30 s) refreshed with verified content
+- [ ] Public deployment — `render.yaml` ready; owner must connect a hosting account
+- [ ] Team names on slide 16
