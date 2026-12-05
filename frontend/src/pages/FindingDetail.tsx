@@ -60,6 +60,13 @@ export default function FindingDetail() {
             <h3 className="mt-5 text-sm font-semibold">{t("detail.fix")}</h3><p className="mt-1 text-muted">{e.fix}</p>
             <h3 className="mt-5 text-sm font-semibold">{t("detail.limits")}</h3><p className="mt-1 text-muted">{e.limitations}</p>
             {e.secret_notice && <div className="mt-5"><SecretNote>{e.secret_notice}</SecretNote></div>}
+            {f.verification?.baseline_test && (
+              <div className="mt-5 rounded-md border border-line bg-navy p-3 text-sm">
+                <div className="font-medium">{t("es.independently_verified")}</div>
+                <p className="mt-1 text-muted">{f.verification.baseline_test.description[lang]}</p>
+                <p className="mt-1 font-mono text-xs text-muted" dir="ltr">{f.verification.baseline_test.detail}</p>
+              </div>)}
+            <p className="mt-3 text-xs text-muted">{t(`esd.${f.status}` as never)}</p>
             <p className="mt-5 text-xs text-muted">{t("detail.ruleBased")}</p>
           </section>
         </div>

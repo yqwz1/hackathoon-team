@@ -9,6 +9,7 @@
   ::selection { background: #31D9AD44; }
   .recharts-wrapper *:focus, .recharts-surface:focus { outline: none; }
   h1, h2, h3 { text-wrap: balance; }
+  main p, main dd, main td, main li { overflow-wrap: anywhere; }
   p { text-wrap: pretty; }
   code, pre, .font-mono { direction: ltr; unicode-bidi: isolate; }
 }
@@ -18,7 +19,7 @@
   .btn-primary { @apply btn bg-emerald text-navy hover:bg-[#5ee4c0]; }
   .btn-quiet { @apply btn border border-line bg-surface text-ink hover:border-teal hover:text-white; }
   .btn-ghost { @apply btn px-2.5 text-muted hover:text-ink; }
-  .panel { @apply rounded-[10px] border border-line bg-surface; }
+  .panel { @apply min-w-0 rounded-[10px] border border-line bg-surface; }
   .link { @apply text-teal underline-offset-4 hover:underline; }
   .field { @apply rounded-md border border-line bg-navy px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none; }
   .h-page { @apply text-2xl font-semibold tracking-tight; }

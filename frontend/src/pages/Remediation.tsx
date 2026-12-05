@@ -8,8 +8,8 @@ import { get, post } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { SEV_ORDER, type Proposal, type PublicConfig, type Verification } from "../lib/types";
 
-interface Cmp { before: { total: number; by_severity: Record<string, number> }; after: { total: number; by_severity: Record<string, number> }; note: string }
-interface ApplyResult { finding_id: string; status: string; detail: string; verification?: Verification }
+interface Cmp { before: { total: number; by_severity: Record<string, number> }; after: { total: number; by_severity: Record<string, number> }; note: string; note_ar?: string }
+interface ApplyResult { finding_id: string; status: string; detail: string; detail_ar?: string; follow_up?: { en?: string | null; ar?: string | null }; verification?: Verification }
 
 export default function Remediation() {
   const { scan, reload } = useScan();
@@ -52,7 +52,7 @@ export default function Remediation() {
     const a = document.createElement("a"); a.href = url; a.download = `manaa-${scan.id}.patch`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const done = f && ["verified_by_test", "not_detected_after_fix"].includes(f.remediation_status);
+  const done = f && ["functional_test_passed", "not_detected_after_fix"].includes(f.remediation_status);
   const test = result?.verification?.defensive_test;
 
   return (
@@ -72,7 +72,7 @@ export default function Remediation() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-muted">{cmp.data.note}</p>
+          <p className="mt-3 text-xs text-muted">{lang === "ar" && cmp.data.note_ar ? cmp.data.note_ar : cmp.data.note}</p>
         </section>
       )}
 
@@ -100,15 +100,19 @@ export default function Remediation() {
               {err && <p role="alert" className="rounded-md border border-sev-critical/40 p-3 text-sm text-sev-critical">{err}</p>}
 
               {result && (
-                <div className={`rounded-md border p-4 ${result.status === "verified_by_test" || result.status === "not_detected_after_fix" ? "border-emerald/50" : "border-sev-critical/50"}`}>
+                <div className={`rounded-md border p-4 ${result.status === "functional_test_passed" || result.status === "not_detected_after_fix" ? "border-emerald/50" : "border-sev-critical/50"}`}>
                   <div className="flex items-center gap-2 font-semibold">{t("rem.result")}: <RemediationTag s={result.status as never} /></div>
-                  <p className="mt-2 text-sm">{result.detail}</p>
+                  <p className="mt-2 text-sm">{lang === "ar" && result.detail_ar ? result.detail_ar : result.detail}</p>
                   {test && (
                     <div className="mt-3 flex items-start gap-2 text-sm">
                       {test.passed ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald" aria-hidden /> : <XCircle size={18} className="mt-0.5 shrink-0 text-sev-critical" aria-hidden />}
                       <div><div className="font-medium">{t("rem.test")}: {test.description[lang]}</div><div className="font-mono text-xs text-muted" dir="ltr">{test.detail}</div></div>
                     </div>
                   )}
+                  {result.follow_up?.[lang] && (
+                    <div className="mt-3 rounded-md border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm">
+                      <div className="font-medium text-sev-medium">{t("rem.followup")}</div><p className="mt-1">{result.follow_up[lang]}</p>
+                    </div>)}
                   {result.verification && result.verification.new_findings_in_file.length > 0 && <p className="mt-2 text-sm text-sev-high">{t("rem.newIssues")}</p>}
                 </div>
               )}

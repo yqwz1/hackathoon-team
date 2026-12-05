@@ -349,8 +349,9 @@ class ScanStore:
             sev_counts = _sev_counts(scan.working_findings)
             scan.rescans.append({"at": now_iso(), "trigger": f.id, "duration_ms": dur, "findings": len(scan.working_findings),
                                  "by_severity": sev_counts, "engines": [sem_st.model_dump(), sec_st.model_dump()]})
+            from .i18n import ar as _ar
             result = {"finding_id": f.id, "status": f.remediation_status.value, "evidence_status": f.status.value,
-                      "detail": detail, "follow_up": {"en": f.follow_up, "ar": f_follow_ar}, "verification": scan.verifications[f.id]}
+                      "detail": detail, "detail_ar": _ar(detail), "follow_up": {"en": f.follow_up, "ar": f_follow_ar}, "verification": scan.verifications[f.id]}
             scan.events.append({"at": now_iso(), "finding_id": f.id, "status": f.remediation_status.value, "detail": detail})
             return result
 
@@ -365,6 +366,7 @@ class ScanStore:
             "after": {"total": len(scan.working_findings), "by_severity": _sev_counts(scan.working_findings)},
             "rescans": scan.rescans,
             "remediation": {s.value: sum(1 for f in scan.findings if f.remediation_status == s) for s in RemediationStatus},
+            "note_ar": "تُستثنى نتائج المكتبات من هذه المقارنة لأن مناعة لا تعدّل ملفات القفل.",
             "note": "Dependency findings are excluded from this comparison because MANA'A does not modify lockfiles.",
         }
 

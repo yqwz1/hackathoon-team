@@ -1,7 +1,7 @@
 import { Printer } from "lucide-react";
 import { useScan } from "../components/ScanContext";
 import { LogoMark } from "../components/Logo";
-import { ErrorState, Loading, RemediationTag, SeverityTag } from "../components/ui";
+import { ErrorState, EvidenceTag, Loading, RemediationTag, SeverityTag } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 import { get } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -21,7 +21,9 @@ export default function ReportPage() {
   if (error) return <ErrorState message={error.message} onRetry={reload} />;
   if (!r) return <Loading />;
   const fmt = (s: string) => new Date(s).toLocaleString(lang === "ar" ? "ar-SA" : "en-GB", { dateStyle: "long", timeStyle: "short" });
-  const verified = r.findings.filter((f) => f.remediation_status === "verified_by_test").length;
+  const verified = r.findings.filter((f) => f.remediation_status === "functional_test_passed").length;
+  const indep = r.findings.filter((f) => f.status === "independently_verified").length;
+  const follow = r.findings.filter((f) => f.follow_up);
   const notDet = r.findings.filter((f) => f.remediation_status === "not_detected_after_fix").length;
   const Row = ({ k, v, mono }: { k: string; v: string; mono?: boolean }) => (
     <><dt className="text-muted">{k}</dt><dd className={mono ? "break-all font-mono text-xs" : ""} dir={mono ? "ltr" : undefined}>{v}</dd></>
@@ -51,7 +53,7 @@ export default function ReportPage() {
         <table className="mt-3 w-full text-sm"><tbody>
           {r.scanners.map((s) => (
             <tr key={s.engine} className="border-b border-line"><td className="py-2">{t(`eng.${s.engine}` as never)}</td><td className="break-all py-2 font-mono text-xs" dir="ltr">{s.engine} {s.version ?? ""}</td>
-              <td className="py-2 text-end">{t(`st.${s.status}` as never)}</td></tr>))}
+              <td className="whitespace-nowrap py-2 text-end [overflow-wrap:normal]">{t(`st.${s.status}` as never)}</td></tr>))}
         </tbody></table>
 
         <h2 className="mt-10 h-sec">{t("rep.summary")}</h2>
@@ -61,8 +63,12 @@ export default function ReportPage() {
 
         <h2 className="mt-10 h-sec">{t("rep.remediation")}</h2>
         <p className="mt-2 text-sm">{lang === "ar"
-          ? `قبل: ${r.comparison.before.total} نتيجة شيفرة · بعد نسخة العمل: ${r.comparison.after.total} · مُتحقق باختبار: ${verified} · لم تعد مرصودة: ${notDet}`
-          : `Before: ${r.comparison.before.total} code findings · After (working copy): ${r.comparison.after.total} · Verified by test: ${verified} · No longer detected: ${notDet}`}</p>
+          ? `قبل: ${r.comparison.before.total} نتيجة شيفرة · بعد نسخة العمل: ${r.comparison.after.total} · نجح الاختبار الوظيفي: ${verified} · لم تعد مرصودة (ساكن فقط): ${notDet} · نقاط ضعف مُتحقق منها بشكل مستقل: ${indep}`
+          : `Before: ${r.comparison.before.total} code findings · After (working copy): ${r.comparison.after.total} · Functional test passed: ${verified} · No longer detected (static only): ${notDet} · Independently verified weaknesses: ${indep}`}</p>
+        {follow.length > 0 && (<>
+          <h3 className="mt-4 text-sm font-semibold">{t("rem.followup")}</h3>
+          <ul className="mt-1 list-disc space-y-1 ps-5 text-sm">{follow.map((f) => <li key={f.id}><span className="font-mono">{f.id}</span>: {f.follow_up}</li>)}</ul>
+        </>)}
 
         <h2 className="mt-10 h-sec">{t("rep.list")}</h2>
         <div className="overflow-x-auto"><table className="mt-3 w-full text-sm">
@@ -71,7 +77,7 @@ export default function ReportPage() {
               <td className="py-2 pe-3 font-mono text-xs text-muted">{f.id}</td>
               <td className="py-2 pe-3"><div>{lang === "ar" && f.title_ar ? f.title_ar : f.title}</div>
                 <div className="font-mono text-xs text-muted" dir="ltr">{f.file}{f.line ? `:${f.line}` : ""} · {f.cwe}</div></td>
-              <td className="py-2 pe-3"><SeverityTag sev={f.severity} /></td>
+              <td className="py-2 pe-3"><SeverityTag sev={f.severity} /><div><EvidenceTag s={f.status} /></div></td>
               <td className="py-2 text-end"><RemediationTag s={f.remediation_status} /></td>
             </tr>))}</tbody>
         </table></div>
@@ -80,7 +86,7 @@ export default function ReportPage() {
         <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">
           <li>{lang === "ar" ? "ملفات محللة" : "Files analysed"}: {r.coverage.files_analyzed} / {r.coverage.files_total}</li>
           <li>{t("dash.deps")}: {t(`cov.${r.coverage.dependency_coverage}` as never)}</li>
-          {r.coverage.notes.map((n, i) => <li key={i}>{n}</li>)}
+          {(lang === "ar" && r.coverage.notes_ar ? r.coverage.notes_ar : r.coverage.notes).map((n, i) => <li key={i}>{n}</li>)}
         </ul>
 
         <h2 className="mt-10 h-sec">{t("rep.refs")}</h2>

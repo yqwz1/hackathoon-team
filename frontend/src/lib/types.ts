@@ -1,27 +1,30 @@
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
-export type EvidenceStatus = "tool_reported" | "potential_weakness" | "confirmed" | "not_assessed" | "fixed_rechecked";
+export type EvidenceStatus = "scanner_reported" | "corroborated" | "potential_weakness" | "manual_review_required" | "independently_verified" | "not_assessed";
 export type RemediationStatus =
-  | "none" | "suggested" | "applied" | "not_detected_after_fix" | "verified_by_test" | "verification_failed" | "manual_review";
+  | "none" | "fix_suggested" | "fix_applied" | "still_detected" | "not_detected_after_fix" | "functional_test_passed" | "functional_test_failed" | "manual_verification_required";
+export const EVIDENCE_STATUSES: EvidenceStatus[] = ["independently_verified", "corroborated", "scanner_reported", "potential_weakness", "manual_review_required", "not_assessed"];
+export const REMEDIATION_STATUSES: RemediationStatus[] = ["fix_suggested", "fix_applied", "not_detected_after_fix", "functional_test_passed", "still_detected", "functional_test_failed", "manual_verification_required"];
 
 export interface Finding {
   id: string; engine: string; rule_id: string; category: string; title: string; title_ar?: string | null;
   severity: Severity; confidence: string; file: string; line: number; end_line: number; evidence: string;
   message: string; cwe?: string | null; cwe_url?: string | null; owasp?: string | null; status: EvidenceStatus;
   corroborated_by: string[]; fix_available: boolean; fix_kind?: string | null; remediation_status: RemediationStatus;
-  is_secret: boolean; component_id?: string | null; package?: string | null; version?: string | null;
+  is_secret: boolean; follow_up?: string | null; component_id?: string | null; package?: string | null; version?: string | null;
   advisory_ids: string[]; fixed_versions: string[]; references: string[]; defensive_test_available: boolean;
   verification?: Verification | null;
 }
+export interface TestResult { name: string; passed: boolean | null; detail: string; description: Record<string, string> }
 export interface Verification {
-  rescan_ms: number; still_detected: boolean; kind: string; at: string;
+  baseline_test?: TestResult | null; rescan_ms: number; still_detected: boolean; kind: string; at: string;
   defensive_test?: { name: string; passed: boolean | null; detail: string; description: Record<string, string> } | null;
   new_findings_in_file: { rule_id: string; line: number }[];
 }
-export interface ScannerStatus { name: string; engine: string; version?: string | null; status: string; detail: string; duration_ms: number; findings: number; }
+export interface ScannerStatus { name: string; engine: string; version?: string | null; status: string; detail: string; detail_ar?: string; duration_ms: number; findings: number; }
 export interface Coverage {
   files_total: number; files_analyzed: number; files_by_language: Record<string, number>; unsupported_files: number;
   dependency_manifests: string[]; lockfiles: string[]; dependencies_total: number; dependencies_resolved: number;
-  dependency_coverage: string; notes: string[];
+  dependency_coverage: string; notes: string[]; notes_ar?: string[];
 }
 export interface ScanSummary {
   id: string; project_name: string; source: string; demo_id?: string | null; status: string; stage: string;
@@ -30,7 +33,7 @@ export interface ScanSummary {
 export interface ScanDetail extends ScanSummary {
   fingerprint?: string; duration_ms?: number; findings?: Finding[]; by_severity?: Record<Severity, number>;
   scanners?: ScannerStatus[]; coverage?: Coverage; ruleset_version?: string;
-  remediation?: { applied: number; verified_by_test: number; not_detected_after_fix: number; failed: number; fixable: number };
+  remediation?: { applied: number; functional_test_passed: number; not_detected_after_fix: number; failed: number; independently_verified: number; fixable: number };
 }
 export interface Explanation {
   finding_id: string; title: string; summary: string; impact: string; fix: string; limitations: string; cwe: string;

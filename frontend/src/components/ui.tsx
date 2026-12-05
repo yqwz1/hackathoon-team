@@ -17,16 +17,17 @@ export function SeverityTag({ sev }: { sev: Severity }) {
 }
 
 const RS_STYLE: Record<RemediationStatus, string> = {
-  none: "text-muted border-line", suggested: "text-teal border-teal/40", applied: "text-ink border-line",
-  not_detected_after_fix: "text-emerald border-emerald/40", verified_by_test: "text-navy bg-emerald border-emerald",
-  verification_failed: "text-sev-critical border-sev-critical/50", manual_review: "text-muted border-line",
+  none: "text-muted border-line", fix_suggested: "text-teal border-teal/40", fix_applied: "text-ink border-line",
+  still_detected: "text-sev-critical border-sev-critical/50", not_detected_after_fix: "text-emerald border-emerald/40",
+  functional_test_passed: "text-navy bg-emerald border-emerald", functional_test_failed: "text-sev-critical border-sev-critical/50",
+  manual_verification_required: "text-muted border-line",
 };
 
 export function RemediationTag({ s }: { s: RemediationStatus }) {
   const { t } = useI18n();
-  const Icon = s === "verified_by_test" ? CheckCircle2 : s === "verification_failed" ? XCircle : s === "not_detected_after_fix" ? CheckCircle2 : null;
+  const Icon = s === "functional_test_passed" || s === "not_detected_after_fix" ? CheckCircle2 : s === "functional_test_failed" || s === "still_detected" ? XCircle : null;
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium ${RS_STYLE[s]}`}>
+    <span title={t(`rsd.${s}` as never)} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium ${RS_STYLE[s]}`}>
       {Icon && <Icon size={13} aria-hidden />}
       {t(`rs.${s}` as never)}
     </span>
@@ -35,7 +36,8 @@ export function RemediationTag({ s }: { s: RemediationStatus }) {
 
 export function EvidenceTag({ s }: { s: EvidenceStatus }) {
   const { t } = useI18n();
-  return <span className="whitespace-nowrap text-xs text-muted">{t(`es.${s}` as never)}</span>;
+  const strong = s === "independently_verified" || s === "corroborated";
+  return <span title={t(`esd.${s}` as never)} className={`whitespace-nowrap text-xs ${strong ? "text-ink" : "text-muted"}`}>{t(`es.${s}` as never)}</span>;
 }
 
 export function Loading({ label }: { label?: string }) {
@@ -120,5 +122,29 @@ export function SecretNote({ children }: { children: ReactNode }) {
     <p className="flex items-start gap-2 rounded-md border border-sev-high/40 bg-sev-high/5 p-3 text-sm text-ink">
       <ShieldAlert size={18} className="mt-0.5 shrink-0 text-sev-high" aria-hidden /> {children}
     </p>
+  );
+}
+
+/** Plain-language explanation of both status scales, so first-time users can read every label. */
+export function StatusLegend() {
+  const { t } = useI18n();
+  const ev: EvidenceStatus[] = ["independently_verified", "corroborated", "scanner_reported", "potential_weakness", "manual_review_required", "not_assessed"];
+  const rs: RemediationStatus[] = ["fix_suggested", "fix_applied", "not_detected_after_fix", "functional_test_passed", "still_detected", "functional_test_failed", "manual_verification_required"];
+  return (
+    <details className="panel group p-5 text-sm">
+      <summary className="cursor-pointer select-none font-medium marker:text-teal">{t("legend.h")}</summary>
+      <div className="mt-4 grid gap-6 md:grid-cols-2">
+        <div>
+          <h3 className="font-semibold">{t("legend.evidence")}</h3>
+          <dl className="mt-2 space-y-2">{ev.map((s) => (
+            <div key={s}><dt><EvidenceTag s={s} /></dt><dd className="text-muted">{t(`esd.${s}` as never)}</dd></div>))}</dl>
+        </div>
+        <div>
+          <h3 className="font-semibold">{t("legend.fix")}</h3>
+          <dl className="mt-2 space-y-2">{rs.map((s) => (
+            <div key={s}><dt><RemediationTag s={s} /></dt><dd className="mt-1 text-muted">{t(`rsd.${s}` as never)}</dd></div>))}</dl>
+        </div>
+      </div>
+    </details>
   );
 }

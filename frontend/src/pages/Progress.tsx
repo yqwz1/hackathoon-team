@@ -6,7 +6,7 @@ import { ApiError, get } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import type { ScanDetail } from "../lib/types";
 
-const STAGES = ["preparing", "static", "secrets", "dependencies", "normalizing", "mapping"] as const;
+const STAGES = ["preparing", "static", "secrets", "dependencies", "normalizing", "mapping", "verifying"] as const;
 
 export default function Progress() {
   const { id = "" } = useParams();

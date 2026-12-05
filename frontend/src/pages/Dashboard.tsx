@@ -3,7 +3,7 @@ import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useScan } from "../components/ScanContext";
-import { PageHead, RemediationTag, SEV_HEX, SeverityTag } from "../components/ui";
+import { PageHead, RemediationTag, SEV_HEX, SeverityTag, StatusLegend } from "../components/ui";
 import { del } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { SEV_ORDER } from "../lib/types";
@@ -26,9 +26,10 @@ export default function Dashboard() {
   const cov = scan.coverage!;
   const rem = scan.remediation!;
   const data = SEV_ORDER.filter((s) => s !== "info").map((s) => ({ sev: s, label: t(`sev.${s}` as never), n: scan.by_severity?.[s] ?? 0 }));
-  const top = f.filter((x) => !["verified_by_test", "not_detected_after_fix"].includes(x.remediation_status)).slice(0, 4);
+  const top = f.filter((x) => !["functional_test_passed", "not_detected_after_fix"].includes(x.remediation_status)).slice(0, 4);
   const fmt = (iso?: string | null) => iso ? new Date(iso).toLocaleString(lang === "ar" ? "ar-SA" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—";
-  const remDone = rem.verified_by_test + rem.not_detected_after_fix;
+  const remDone = rem.functional_test_passed + rem.not_detected_after_fix;
+  const crit = scan.by_severity?.critical ?? 0;
 
   const remove = async () => {
     if (!window.confirm(t("dash.deleteConfirm"))) return;
@@ -44,17 +45,24 @@ export default function Dashboard() {
           <button className="btn-ghost" onClick={remove} disabled={deleting}><Trash2 size={16} aria-hidden />{t("dash.delete")}</button>
         </>} />
 
+      <section aria-label={t("dash.h")} className="-mt-4 max-w-3xl">
+        <p className="text-lg leading-8">{f.length
+          ? t("dash.summary", { n: f.length, files: cov.files_analyzed, crit, fix: rem.fixable })
+          : t("dash.summary0", { files: cov.files_analyzed })}</p>
+        {top[0] && <Link to={`/scan/${scan.id}/findings/${top[0].id}`} className="btn-primary mt-4">{t("dash.next", { id: top[0].id })}</Link>}
+      </section>
+
       <section aria-label={t("dash.h")} className="grid grid-cols-2 gap-6 md:grid-cols-4">
         <Stat value={cov.files_analyzed} label={t("dash.files")} />
         <Stat value={f.length} label={t("dash.findings")} accent={f.length ? SEV_HEX.high : undefined} />
         <Stat value={rem.fixable} label={t("dash.fixable")} accent="#0EA5A5" />
-        <Stat value={rem.verified_by_test} label={t("dash.verified")} accent="#31D9AD" />
+        <Stat value={rem.functional_test_passed} label={t("dash.verified")} accent="#31D9AD" />
       </section>
 
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <section className="panel p-6" aria-labelledby="sev-h">
           <h2 id="sev-h" className="h-sec">{t("dash.bySeverity")}</h2>
-          <div className="mt-4 h-56" dir="ltr">
+          <div className="mt-4 h-56 w-full min-w-0 overflow-hidden" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24 }}>
                 <XAxis type="number" allowDecimals={false} stroke="#94A3B8" fontSize={12} tickLine={false} axisLine={{ stroke: "#1E2E45" }} />
@@ -98,10 +106,10 @@ export default function Dashboard() {
                   <td className="py-3 pe-3">
                     <div>{t(`eng.${s.engine}` as never)}</div>
                     <div className="font-mono text-xs text-muted" dir="ltr">{s.engine}{s.version ? ` ${s.version}` : ""}</div>
-                    {s.detail && <div className="mt-1 text-xs text-muted">{s.detail}</div>}
+                    {s.detail && <div className="mt-1 text-xs text-muted">{lang === "ar" && s.detail_ar ? s.detail_ar : s.detail}</div>}
                   </td>
-                  <td className="py-3 text-end">
-                    <span className={s.status === "completed" ? "text-emerald" : s.status === "skipped" ? "text-muted" : "text-sev-high"}>{t(`st.${s.status}` as never)}</span>
+                  <td className="w-28 py-3 text-end [overflow-wrap:normal]">
+                    <span className={`whitespace-nowrap ${s.status === "completed" ? "text-emerald" : s.status === "skipped" ? "text-muted" : "text-sev-high"}`}>{t(`st.${s.status}` as never)}</span>
                     <div className="whitespace-nowrap text-xs text-muted tabular-nums">{t("dash.findings")}: {s.findings}</div><div className="whitespace-nowrap text-xs text-muted tabular-nums" dir="ltr">{s.duration_ms} ms</div>
                   </td>
                 </tr>
@@ -117,17 +125,18 @@ export default function Dashboard() {
             <dt className="text-muted">{t("dash.deps")}</dt>
             <dd>{t(`cov.${cov.dependency_coverage}` as never)} — {t("dash.deps.resolved", { r: cov.dependencies_resolved, t: cov.dependencies_total })}</dd>
             <dt className="text-muted">{t("dash.remediation")}</dt>
-            <dd className="flex flex-wrap gap-2"><RemediationTag s="verified_by_test" /><span className="tabular-nums">{rem.verified_by_test}</span>
+            <dd className="flex flex-wrap items-center gap-2"><RemediationTag s="functional_test_passed" /><span className="tabular-nums">{rem.functional_test_passed}</span>
               <RemediationTag s="not_detected_after_fix" /><span className="tabular-nums">{rem.not_detected_after_fix}</span>
               <span className="text-muted tabular-nums">({remDone}/{rem.fixable})</span></dd>
           </dl>
           <h3 className="mt-6 text-sm font-semibold">{t("dash.limits")}</h3>
           <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted">
-            {cov.notes.map((n, i) => <li key={i}>{n}</li>)}
+            {(lang === "ar" && cov.notes_ar ? cov.notes_ar : cov.notes).map((n, i) => <li key={i}>{n}</li>)}
             <li>{lang === "ar" ? "تحليل ساكن فقط: لم يُشغَّل التطبيق ولم تُختبر قابلية الاستغلال." : "Static analysis only: the application was not run and exploitability was not tested."}</li>
           </ul>
         </section>
       </div>
+      <StatusLegend />
     </div>
   );
 }

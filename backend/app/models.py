@@ -4,7 +4,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class Severity(str, Enum):
@@ -83,6 +83,12 @@ class ScannerStatus(BaseModel):
     duration_ms: int = 0
     findings: int = 0
 
+    @computed_field
+    @property
+    def detail_ar(self) -> str:
+        from .i18n import ar
+        return ar(self.detail) or ""
+
 
 class Coverage(BaseModel):
     files_total: int = 0
@@ -96,3 +102,9 @@ class Coverage(BaseModel):
     dependencies_resolved: int = 0
     dependency_coverage: Literal["complete", "incomplete", "none", "unavailable"] = "none"
     notes: list[str] = Field(default_factory=list)
+
+    @computed_field
+    @property
+    def notes_ar(self) -> list[str]:
+        from .i18n import ar
+        return [ar(n) or "" for n in self.notes]

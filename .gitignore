@@ -18,3 +18,4 @@ deliverables/video/frames/
 test-results/
 playwright-report/
 .pytest_cache/
+backend/live-results.json

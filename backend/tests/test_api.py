@@ -102,3 +102,9 @@ def test_report_contents(client, demo_scan):
 def test_spa_fallback_and_api_404(client):
     assert client.get("/api/does-not-exist").status_code == 404
     assert client.get("/dashboard").status_code == 200
+
+
+def test_chunked_post_without_length_refused(client):
+    h = new_session(client)
+    r = client.post("/api/scans/demo/nakhla-market", headers={**h, "Transfer-Encoding": "chunked"}, content=iter([b""]))
+    assert r.status_code == 411

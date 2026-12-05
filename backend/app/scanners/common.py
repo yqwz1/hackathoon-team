@@ -27,6 +27,8 @@ def _limits(cpu_seconds: int):
             resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 5))
             resource.setrlimit(resource.RLIMIT_FSIZE, (200 * 1024 * 1024, 200 * 1024 * 1024))
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+            mem = int(os.environ.get("MANAA_SCANNER_MEMORY_MB", "4096")) * 1024 * 1024
+            resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
         except (ValueError, OSError):
             pass
         os.setsid()

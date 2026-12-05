@@ -57,6 +57,9 @@ async def security_middleware(request: Request, call_next):
         cl = request.headers.get("content-length")
         if cl and cl.isdigit() and int(cl) > cfg.max_upload_bytes + 64 * 1024:
             return JSONResponse({"detail": "Request body too large."}, status_code=413)
+        if request.method in ("POST", "PUT", "PATCH") and not (cl and cl.isdigit()):
+            # Without a declared length the size check above cannot run before parsing; refuse chunked bodies.
+            return JSONResponse({"detail": "A Content-Length header is required."}, status_code=411)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
@@ -316,7 +319,11 @@ def remediation_proposal(finding_id: str, lang: Lang = "en", scan=Depends(comple
     if not f:
         raise HTTPException(404, "Finding not found.")
     try:
-        return store.propose(scan, f, lang)
+        out = store.propose(scan, f, lang)
+        if lang == "ar" and out.get("guidance"):
+            from .i18n import ar
+            out["guidance"] = ar(out["guidance"])
+        return out
     except RemediationError as exc:
         raise HTTPException(400, str(exc))
 
