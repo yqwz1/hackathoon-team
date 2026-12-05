@@ -8,11 +8,12 @@ const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js
 const RES = (d) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../eval/results", d, "results.json"), "utf8"));
 const R0 = RES("original-2026.12.0"), HB = RES("heldout-original-rules"), HR = RES("heldout-revised-rules");
 const IMG = (n) => path.join(__dirname, "img", n);
+const APP_URL = process.env.APP_URL || "";
 const SIZES = {
   "01-landing-desktop-en.png": [1184, 820], "04-dashboard-desktop-en.png": [1184, 820], "06-finding-detail-desktop-en.png": [1184, 900],
   "07-architecture-map-desktop-en.png": [1184, 640], "08-assistant-desktop-en.png": [1184, 820], "10-remediation-verified-desktop-en.png": [1184, 680],
   "09-remediation-proposal-desktop-en.png": [1184, 680], "14-dashboard-desktop-ar.png": [1185, 1120], "11-passport-desktop-en.png": [1184, 1100],
-  "19-dashboard-mobile-en.png": [780, 1700], "logo.png": [512, 512],
+  "19-dashboard-mobile-en.png": [780, 1700], "logo.png": [512, 512], "qr.png": [600, 600],
 };
 
 const THEME = {
@@ -293,10 +294,15 @@ const HEX = THEME.colors;
   txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.8, w: 8.5, h: 0.5, fontSize: 24, color: EM });
   txt(s, [
     { text: "Team: ", options: { bold: true } }, { text: "[Team member names — to be added by the team]", options: { color: MED, breakLine: true } },
-    { text: "Live app: ", options: { bold: true } }, { text: "[Verified URL — not yet deployed]", options: { color: MED, breakLine: true } },
+    { text: "Live app: ", options: { bold: true } }, APP_URL ? { text: APP_URL, options: { color: EM, hyperlink: { url: APP_URL }, breakLine: true } } : { text: "[Verified URL — not yet deployed]", options: { color: MED, breakLine: true } },
     { text: "Code: ", options: { bold: true } }, { text: "github.com/yqwz1/hackathoon-team" },
   ], { x: 0.8, y: 5.55, w: 11.5, h: 1.3, fontSize: 17, paraSpaceAfter: 6 });
 
+  if (APP_URL && fs.existsSync(IMG("qr.png"))) {
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 10.05, y: 3.6, w: 2.6, h: 2.6, rectRadius: 0.08, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" }, objectName: "qr-frame" });
+    s.addImage({ path: IMG("qr.png"), x: 10.2, y: 3.75, w: 2.3, h: 2.3, altText: `QR code linking to ${APP_URL}`, objectName: "qr" });
+    txt(s, "Scan to try the live demo", { x: 10.05, y: 6.3, w: 2.6, h: 0.35, fontSize: 12, color: MUTED, align: "center" });
+  }
   const out = path.join(__dirname, "MANAA-NAMKKEN-2026.pptx");
   await pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);

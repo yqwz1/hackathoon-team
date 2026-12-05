@@ -11,6 +11,8 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
+import os
+SCAN_MS = int(os.environ.get("E2E_SCAN_TIMEOUT_S", "120")) * 1000
 OUT = Path(__file__).resolve().parents[1] / "deliverables" / "screenshots"
 OUT.mkdir(parents=True, exist_ok=True)
 errors: list[str] = []
@@ -32,6 +34,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="en-US", reduced_motion="no-preference")
     page = ctx.new_page()
+    page.set_default_timeout(max(30_000, SCAN_MS // 2))
     page.on("console", lambda m: errors.append(f"{m.type}: {m.text}") if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
 
@@ -53,7 +56,7 @@ with sync_playwright() as p:
     page.wait_for_url(re.compile(r"/scan/scan_\w+/progress"))
     page.wait_for_timeout(300)
     shot(page, "03-progress-desktop-en")
-    page.wait_for_url(re.compile(r"/scan/scan_\w+$"), timeout=120_000)
+    page.wait_for_url(re.compile(r"/scan/scan_\w+$"), timeout=SCAN_MS)
     sid = page.url.rstrip("/").split("/")[-1]
     expect(page.get_by_role("heading", name="Scanner status")).to_be_visible()
     check("dashboard shows semgrep completed", page.locator("text=semgrep 1.").count() >= 1)
@@ -98,7 +101,7 @@ with sync_playwright() as p:
     page.wait_for_selector("text=Reviewed fix template")
     shot(page, "09-remediation-proposal-desktop-en")
     page.get_by_role("button", name="Approve and apply to a copy").click()
-    page.wait_for_selector("text=Result:", timeout=60_000)
+    page.wait_for_selector("text=Result:", timeout=SCAN_MS)
     check("remediation functional test passed", page.locator("text=PASS: hashToken produces").count() == 1)
     check("manual follow-up shown after template fix", page.locator("text=Still to do by hand").count() == 1)
     shot(page, "10-remediation-verified-desktop-en")
@@ -145,6 +148,7 @@ with sync_playwright() as p:
     # Mobile
     m = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     mp = m.new_page()
+    mp.set_default_timeout(max(30_000, SCAN_MS // 2))
     mp.on("console", lambda msg: errors.append(f"mobile {msg.type}: {msg.text}") if msg.type == "error" else None)
     mp.goto(BASE + "/")
     mp.evaluate("localStorage.setItem('manaa.lang','en')")
@@ -152,7 +156,7 @@ with sync_playwright() as p:
     mp.wait_for_timeout(2200)
     shot(mp, "18-landing-mobile-en")
     mp.get_by_role("button", name="Try interactive demo").click()
-    mp.wait_for_url(re.compile(r"/scan/scan_\w+$"), timeout=120_000)
+    mp.wait_for_url(re.compile(r"/scan/scan_\w+$"), timeout=SCAN_MS)
     msid = mp.url.rstrip("/").split("/")[-1]
     mp.wait_for_selector("text=Scanner status")
     shot(mp, "19-dashboard-mobile-en")
