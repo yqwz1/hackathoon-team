@@ -144,6 +144,8 @@ with sync_playwright() as p:
             page.wait_for_timeout(500)
             ov = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             check(f"no horizontal overflow desktop {lang} {path}", ov <= 1)
+            raw = page.evaluate(r"(document.querySelector('main')?.innerText || '').match(/\b(eng|esd?|rsd?|common)\.[a-z][\w+.-]*/g)")
+            check(f"no untranslated keys {lang} {path} {raw or ''}", not raw)
 
     # Mobile
     m = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)

@@ -89,7 +89,7 @@ const en = {
   "meth.h": "Methodology and limitations", "priv.h": "Privacy and data handling",
   "common.loading": "Loading", "common.retry": "Try again", "common.error": "Something went wrong", "common.notFound": "This scan is no longer available. Scans are deleted after the retention period or when the session ends.",
   "common.newScan": "Start a new scan", "common.line": "line", "common.demo": "Controlled demo", "common.copy": "Copy", "common.close": "Close",
-  "eng.semgrep": "Static analysis", "eng.gitleaks": "Secret detection", "eng.detect-secrets": "Secret detection", "eng.osv": "Dependency intelligence", "eng.manaa-sql": "Database access rules (SQL)",
+  "eng.semgrep": "Static analysis", "eng.gitleaks": "Secret detection", "eng.detect-secrets": "Secret detection", "eng.gitleaks+detect-secrets": "Secret detection", "eng.osv": "Dependency intelligence", "eng.manaa-sql": "Database access rules (SQL)",
   "footer": "MANA'A is a hackathon MVP for NAMKKEN AI Hackathon 2026. It is not a certification authority.",
 };
 
@@ -181,7 +181,7 @@ const ar: Record<Key, string> = {
   "common.loading": "جارٍ التحميل", "common.retry": "أعد المحاولة", "common.error": "حدث خطأ",
   "common.notFound": "هذا الفحص لم يعد متاحًا. تُحذف الفحوص بعد مدة الاحتفاظ أو عند انتهاء الجلسة.", "common.newScan": "ابدأ فحصًا جديدًا",
   "common.line": "سطر", "common.demo": "عرض مُتحكَّم به", "common.copy": "نسخ", "common.close": "إغلاق",
-  "eng.semgrep": "التحليل الساكن", "eng.gitleaks": "كشف الأسرار", "eng.detect-secrets": "كشف الأسرار", "eng.osv": "استخبارات المكتبات", "eng.manaa-sql": "قواعد الوصول لقاعدة البيانات (SQL)",
+  "eng.semgrep": "التحليل الساكن", "eng.gitleaks": "كشف الأسرار", "eng.detect-secrets": "كشف الأسرار", "eng.gitleaks+detect-secrets": "كشف الأسرار", "eng.osv": "استخبارات المكتبات", "eng.manaa-sql": "قواعد الوصول لقاعدة البيانات (SQL)",
   "footer": "مناعة نموذج أولي لهاكاثون نمكّن للذكاء الاصطناعي 2026. وليست جهة إصدار شهادات.",
 };
 
