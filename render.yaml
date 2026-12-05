@@ -22,3 +22,7 @@ services:
         value: "*"           # Render terminates TLS at its proxy; the container is not reachable directly
       - key: RETENTION_MINUTES
         value: "60"
+      - key: SCAN_SEQUENTIAL
+        value: "true"        # lower peak memory on 512 MB plans
+      - key: SCAN_TIMEOUT_SECONDS
+        value: "240"         # free instances have a fraction of a CPU

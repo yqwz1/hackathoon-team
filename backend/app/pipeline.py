@@ -92,7 +92,7 @@ def run_pipeline(project_dir: Path, cfg: Settings, progress: ProgressFn | None =
     coverage = Coverage(files_total=inv["total"], files_analyzed=inv["analyzed"], files_by_language=inv["by_lang"],
                         unsupported_files=inv["unsupported"])
     progress("static")
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=1 if cfg.scan_sequential else 3) as pool:
         fut_sem = pool.submit(run_semgrep, project_dir, cfg)
         fut_sec = pool.submit(run_secrets, project_dir, cfg)
         fut_dep = pool.submit(run_osv, project_dir, cfg, coverage, osv_post, osv_get)

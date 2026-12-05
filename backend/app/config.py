@@ -42,6 +42,8 @@ class Settings:
 
     # Scanning
     scan_timeout_s: int = field(default_factory=lambda: _int("SCAN_TIMEOUT_SECONDS", 120))
+    # Run scanners one after another (lower peak memory, e.g. 512 MB hosting plans) instead of in parallel.
+    scan_sequential: bool = field(default_factory=lambda: _bool("SCAN_SEQUENTIAL", False))
     osv_enabled: bool = field(default_factory=lambda: _bool("OSV_ENABLED", True))
     osv_timeout_s: int = field(default_factory=lambda: _int("OSV_TIMEOUT_SECONDS", 15))
 
