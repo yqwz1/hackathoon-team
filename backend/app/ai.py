@@ -57,12 +57,13 @@ class AnthropicProvider:
     def __init__(self, cfg: Settings):
         import anthropic  # official SDK
         self.model = cfg.anthropic_model
+        self.max_tokens = max(200, min(cfg.ai_max_output_tokens, 2000))
         self._client = anthropic.Anthropic(api_key=cfg.anthropic_api_key, timeout=cfg.ai_timeout_s, max_retries=1)
 
     def structured(self, system: str, user: str, schema: dict, tool_name: str) -> dict:
         try:
             msg = self._client.messages.create(
-                model=self.model, max_tokens=1500, system=system,
+                model=self.model, max_tokens=self.max_tokens, system=system,
                 tools=[{"name": tool_name, "description": "Return the structured response.", "input_schema": schema}],
                 tool_choice={"type": "tool", "name": tool_name},
                 messages=[{"role": "user", "content": user}],
@@ -73,6 +74,35 @@ class AnthropicProvider:
             if getattr(block, "type", None) == "tool_use" and block.name == tool_name:
                 return dict(block.input)
         raise ProviderError("NoStructuredOutput")
+
+
+class UsageBudget:
+    """Server-wide daily and per-session caps on generative AI calls (cost and abuse control)."""
+
+    def __init__(self):
+        import threading
+        self._lock = threading.Lock()
+        self._day = None
+        self._count = 0
+        self._per_session: dict[str, int] = {}
+
+    def take(self, cfg: Settings, session: str) -> Optional[str]:
+        """Reserve one call. Returns None if allowed, or the reason it is refused."""
+        import datetime
+        today = datetime.date.today()
+        with self._lock:
+            if today != self._day:
+                self._day, self._count, self._per_session = today, 0, {}
+            if self._count >= cfg.ai_daily_request_limit:
+                return "the daily AI request budget for this deployment is used up"
+            if self._per_session.get(session, 0) >= cfg.ai_session_request_limit:
+                return "this session reached its AI request limit"
+            self._count += 1
+            self._per_session[session] = self._per_session.get(session, 0) + 1
+            return None
+
+
+BUDGET = UsageBudget()
 
 
 def get_provider(cfg: Settings) -> Optional[AIProvider]:

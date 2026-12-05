@@ -30,7 +30,10 @@ class Settings:
     anthropic_api_key: str = field(default_factory=lambda: os.environ.get("ANTHROPIC_API_KEY", ""))
     anthropic_model: str = field(default_factory=lambda: os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5"))
     ai_enabled: bool = field(default_factory=lambda: _bool("AI_ENABLED", True))
-    ai_timeout_s: int = field(default_factory=lambda: _int("AI_TIMEOUT_SECONDS", 45))
+    ai_timeout_s: int = field(default_factory=lambda: _int("AI_TIMEOUT_SECONDS", 30))
+    ai_max_output_tokens: int = field(default_factory=lambda: _int("AI_MAX_OUTPUT_TOKENS", 900))
+    ai_daily_request_limit: int = field(default_factory=lambda: _int("AI_DAILY_REQUEST_LIMIT", 300))
+    ai_session_request_limit: int = field(default_factory=lambda: _int("AI_SESSION_REQUEST_LIMIT", 25))
 
     # Uploads (disabled by default: public deployments serve the controlled demo only)
     public_uploads_enabled: bool = field(default_factory=lambda: _bool("PUBLIC_UPLOADS_ENABLED", False))

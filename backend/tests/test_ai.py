@@ -101,3 +101,24 @@ def test_ai_fix_requires_consent_and_key(client, demo_scan):
     fid = d["findings"][0]["id"]
     assert client.post(f"/api/scans/{d['id']}/findings/{fid}/ai-proposal", headers=h, json={"consent": False}).status_code == 400
     assert client.post(f"/api/scans/{d['id']}/findings/{fid}/ai-proposal", headers=h, json={"consent": True}).status_code == 503
+
+
+def test_ai_budget_falls_back(client, demo_scan, monkeypatch):
+    from app import main
+    h, d = demo_scan
+    fp = FakeProvider({"answer": "ok", "referenced_findings": [], "confidence": "low", "limitations": ""})
+    monkeypatch.setattr(ai_mod, "get_provider", lambda cfg: fp)
+    monkeypatch.setattr(main.cfg, "ai_session_request_limit", 1)
+    monkeypatch.setattr(ai_mod, "BUDGET", ai_mod.UsageBudget())
+    first = ask(client, h, d["id"])
+    second = ask(client, h, d["id"])
+    assert first["mode"] == "ai"
+    assert second["mode"] == "rule_based" and "limit" in second["fallback_reason"] and len(fp.calls) == 1
+
+
+def test_provider_uses_bounded_tokens():
+    from app.config import Settings
+    c = Settings()
+    c.anthropic_api_key, c.ai_max_output_tokens = "sk-test-not-real", 50000
+    p = ai_mod.AnthropicProvider(c)
+    assert p.max_tokens == 2000

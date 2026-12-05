@@ -286,6 +286,10 @@ def assistant(body: AskBody, request: Request, scan=Depends(completed_scan)):
     provider = ai_mod.get_provider(cfg)
     fallback_reason = None
     if provider is not None:
+        refused = ai_mod.BUDGET.take(cfg, scan.session)
+        if refused:
+            provider, fallback_reason = None, f"AI not used: {refused}."
+    if provider is not None:
         summary = {"project": scan.project_name, "files_analyzed": scan.coverage.files_analyzed,
                    "scanners": [{"engine": s.engine, "status": s.status} for s in scan.scanners],
                    "dependency_coverage": scan.coverage.dependency_coverage, "coverage_notes": scan.coverage.notes[:5]}
@@ -306,7 +310,7 @@ def assistant(body: AskBody, request: Request, scan=Depends(completed_scan)):
             fallback_reason = f"AI provider unavailable ({exc})."
         except ValueError as exc:
             fallback_reason = f"AI response rejected by validation: {exc}"
-    else:
+    elif fallback_reason is None:
         fallback_reason = "AI is not configured on this deployment (no API key)." if cfg.ai_enabled else "AI is disabled by configuration."
     ans = ai_mod.rule_based_answer(body.question, scan.findings, body.lang, body.audience)
     return {"mode": "rule_based", "fallback_reason": fallback_reason, "snippets_shared": [], **ans.model_dump()}
@@ -341,6 +345,9 @@ def ai_proposal(finding_id: str, body: AIFixBody, request: Request, scan=Depends
     provider = ai_mod.get_provider(cfg)
     if provider is None:
         raise HTTPException(503, "AI is not configured on this deployment.")
+    refused = ai_mod.BUDGET.take(cfg, scan.session)
+    if refused:
+        raise HTTPException(429, f"AI not used: {refused}.")
     f = next((x for x in scan.findings if x.id == finding_id), None)
     if not f:
         raise HTTPException(404, "Finding not found.")
