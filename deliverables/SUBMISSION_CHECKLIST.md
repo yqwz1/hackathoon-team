@@ -1,18 +1,18 @@
 # NAMKKEN AI Hackathon 2026 — MANA'A submission checklist
 
-Status as of 5 Dec 2026. ✅ done and verified · ⚠️ done with a stated limitation · ❌ outstanding (owner action)
+Status as of 6 Dec 2026. ✅ done and verified · ⚠️ done with a stated limitation · ❌ outstanding (owner action)
 
 | Item | Status | Location / evidence |
 |---|---|---|
 | Complete source code on GitHub | ✅ | `github.com/yqwz1/hackathoon-team`, branch `feature/manaa-mvp` |
 | Recoverable Git bundle | ✅ | `manaa-mvp.bundle` (verified with `git bundle verify` and a test clone) |
-| CI on GitHub Actions (backend, frontend, live integrations, E2E, Docker) | ✅ | Actions tab — all 5 jobs green |
-| Docker build + production-container E2E | ✅ | CI `docker` job (41/41 checks against the container) |
+| CI on GitHub Actions (backend, frontend, live integrations, E2E, Docker, ARM64 publish, production verify) | ✅ | Actions tab |
+| Docker build + production-container E2E | ✅ | CI `docker` job (53/53 checks against the container; ARM64 image 53/53 at 512 MB / 0.25 vCPU) |
 | Live Gitleaks integration | ✅ | CI `live-integrations`; `eval/results/live-integrations-ci.json` |
 | Live OSV integration | ✅ | same; real advisory IDs for the demo lockfiles |
-| Live Anthropic Claude integration | ❌ | tests ready, skipped until the owner adds `ANTHROPIC_API_KEY` (Render env var + GitHub Actions secret); cost limits built in — see `docs/13_DEPLOYMENT_GUIDE.md` |
-| Public deployment + verified URL | ❌ | Render free-plan deploy attempted via connected integration → 402 (card required on account). Owner adds card at dashboard.render.com/billing; deployment, live verification, URL + QR in deck follow |
-| Editable 16-slide PowerPoint | ⚠️ | `deliverables/deck/MANAA-NAMKKEN-2026.pptx` — team names and live URL are marked placeholders |
+| Live Anthropic Claude integration | ❌ | tests ready, skipped until the owner adds `ANTHROPIC_API_KEY` (SnapDeploy env var + GitHub Actions secret); cost limits built in — see `docs/13_DEPLOYMENT_GUIDE.md` |
+| Public deployment + verified URL | ✅ | https://manaa-d9d9e.containers.snapdeploy.app — SnapDeploy free tier, no card; 26/26 production checks (`Verify production` workflow) + manual browser walkthrough (scan, fix & verify, passport, Arabic RTL). Free tier sleeps after 15 min (60–90 s wake) |
+| Editable 16-slide PowerPoint | ⚠️ | `deliverables/deck/MANAA-NAMKKEN-2026.pptx` — live URL + QR (decoded and checked) on slide 16; team names still a marked placeholder |
 | 30-second MP4 | ✅ | `deliverables/video/manaa-30s.mp4` (30.0 s, 1280×720, real app footage) |
 | Application screenshots (desktop/mobile, EN/AR) | ✅ | `deliverables/screenshots/` (22 images) |
 | Security Passport example | ✅ | `deliverables/sample-security-passport.pdf` |

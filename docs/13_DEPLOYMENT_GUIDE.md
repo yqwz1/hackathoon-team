@@ -37,20 +37,30 @@ Any service that runs a Docker image with ≥1 GB RAM works (Semgrep needs memor
 ## Deletion
 Users can delete a scan from its overview (`DELETE /api/scans/{id}`). All data is also purged after `RETENTION_MINUTES` and on restart. Uploaded ZIPs are deleted immediately after extraction.
 
-## One-step deployment on Render (prepared, not performed)
-`render.yaml` is a Render Blueprint for this repository (Docker runtime, health check `/api/health`, uploads off, API key entered in the Render dashboard — never committed).
-1. In Render: **New → Blueprint**, select `yqwz1/hackathoon-team`, branch `feature/manaa-mvp`.
-2. Optionally set `ANTHROPIC_API_KEY` in the service's Environment tab.
-3. After the first deploy, open `https://<service>.onrender.com/api/health`, then run `python e2e/test_e2e.py https://<service>.onrender.com`.
-The Blueprint uses the free plan; Semgrep may need more memory than a free instance provides. If scans fail with out-of-memory errors, choose a ≥1 GB plan — that is a cost decision for the owner. Railway (auto-detects the `Dockerfile`) works the same way.
+## Live deployment: SnapDeploy free tier (no payment details)
+**URL:** https://manaa-d9d9e.containers.snapdeploy.app · deployed 5 Dec 2026 · plan: Free (Small, 512 MB / 0.25 vCPU, auto-sleep after 15 min idle, 60–90 s wake, 100 h/month, 5 deploys per 12 h). No card was added; the "Always-On" and larger sizes were not selected.
+
+How it was deployed (no GitHub access granted to the host):
+1. `publish-arm64.yml` builds `Dockerfile.arm64` (official `semgrep/semgrep:1.188.0` base, Gitleaks 8.21.2 checksum-verified, non-root uid 10001) on an ARM64 runner, runs the full browser E2E inside a container limited to 512 MB / 0.25 vCPU, checks OOMKilled=false, then pushes the public image `ghcr.io/yqwz1/hackathoon-team:latest-arm64` (and an immutable `arm64-<sha7>` tag).
+2. SnapDeploy → Deploy → **Run a Docker image** → image `ghcr.io/yqwz1/hackathoon-team`, tag `latest-arm64`, container `manaa`, port `8000`, size **Small (free)**.
+3. Environment: `FORWARDED_ALLOW_IPS=*` (behind the platform proxy, so rate limits see the client IP) and `SCAN_TIMEOUT_SECONDS=240`. The image itself sets `PUBLIC_UPLOADS_ENABLED=false`, `SCAN_SEQUENTIAL=true`.
+4. To ship a new version: push to `feature/manaa-mvp`, wait for `publish-arm64` to go green, then **Redeploy** the container in SnapDeploy (counts as one of the 5 free deploys per 12 h).
+
+Acceptable use: SnapDeploy's terms prohibit network abuse and unauthorised port scanning; MANA'A only performs static analysis of its own bundled demo code (uploads disabled) plus HTTPS lookups to the OSV API, which is permitted outbound traffic.
+
+Verification: `python e2e/verify_production.py <URL>` (also the `Verify production` workflow) wakes the container and checks health, engines, headers, disabled uploads, session isolation, a full demo scan with all four scanners, report, architecture map and assistant fallback. The host's Cloudflare edge injects a bot-challenge script and throttles headless Chrome from datacenter IPs, so the browser E2E against the public host is informational; the same image passes the full browser suite under 512 MB in CI, and the full user flow was verified manually in a real browser.
+
+## Render / Railway (not used)
+`render.yaml` remains as a Blueprint for owners who have a card on file with Render. On 5 Dec 2026 Render's free plan returned *402 Payment information is required*, and Railway offered only the paid Hobby plan, so neither was used.
 
 ## Activating Claude (owner, ~2 minutes — never paste the key into chat, code or Git)
 1. Create a key at console.anthropic.com → API keys; set a monthly spend limit there.
-2. **Production:** Render dashboard → service `manaa` → Environment → add `ANTHROPIC_API_KEY` (secret) → Save (redeploys).
+2. **Production:** snapdeploy.dev → Containers → `manaa` → Settings → Environment variables → add `ANTHROPIC_API_KEY` → Save (restarts the container). Optionally `ANTHROPIC_MODEL=claude-sonnet-5-5`.
 3. **CI live tests:** GitHub → `yqwz1/hackathoon-team` → Settings → Secrets and variables → Actions → New repository secret `ANTHROPIC_API_KEY`. The next push runs `backend/tests/live` (model availability, grounded EN/AR answers, prompt-injection resistance, secret exclusion).
 4. Built-in limits (env-configurable): `AI_MAX_OUTPUT_TOKENS=900`, `AI_TIMEOUT_SECONDS=30` with 1 retry, `AI_DAILY_REQUEST_LIMIT=300` per server per day, `AI_SESSION_REQUEST_LIMIT=25`, plus 15 AI requests/min per IP. When any limit is hit, or the API fails, users get the labelled rule-based answer.
 
 ## Status in this submission
-- **Docker image:** built and run in GitHub Actions (`docker` job) — health check, Gitleaks present, canary API key not exposed by any endpoint, no Swagger/OpenAPI served, and the full Playwright journey (41/41) passes against the production container with a 2 GB memory limit.
-- **Public deployment:** attempted on 5 Dec 2026 through the connected Render integration on the **free plan**; Render refused with *402 Payment information is required* (a card must be on file even for $0 services). Railway refused with *Your trial has expired. Please select a plan*. No paid plan was selected. There is **no verified public URL** until the owner completes one of those account steps.
-- **Memory:** a full demo scan peaks at ~370 MB locally (Semgrep dominates); with the web server ≈ 430 MB, inside a 512 MB free instance but with little headroom. `SCAN_SEQUENTIAL=true` is set for free plans.
+- **Public deployment:** live on SnapDeploy free tier (above). Production checks 26/26 (see `docs/11_TEST_REPORT.md`).
+- **Memory:** idle 84 MB of 512 MB on SnapDeploy; peak 252 MiB during the full browser suite in the 512 MB / 0.25 vCPU CI container; OOMKilled=false.
+- **Cold start:** the free tier sleeps after 15 idle minutes; the first visitor sees SnapDeploy's wake page for 60–90 s. Open the URL a couple of minutes before a live demo.
+- **Claude:** not active until the owner adds `ANTHROPIC_API_KEY`; the assistant answers with the labelled rule-based fallback meanwhile.

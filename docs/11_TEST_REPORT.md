@@ -9,8 +9,12 @@ All results below come from actual executions on 5 Dec 2026, either in the build
 | Backend unit / integration / security tests | local + CI | `cd backend && python -m pytest -q` | **68 passed**, 9 skipped (live tests, need `LIVE_TESTS=1`) |
 | Live integrations (real Gitleaks, real OSV) | CI `live-integrations` | `LIVE_TESTS=1 python -m pytest tests/live` | **4 passed**, 5 skipped (Claude: no `ANTHROPIC_API_KEY` secret) |
 | Front-end type check + build | local + CI | `npm run build` | **passed** |
-| Playwright journey (dev server) | local + CI `e2e` | `python e2e/test_e2e.py` | **41/41** |
-| Playwright journey against the **production Docker container** | CI `docker` | same, against `docker run --memory=2g manaa:ci` | **41/41** |
+| Playwright journey (dev server) | local + CI `e2e` | `python e2e/test_e2e.py` | **53/53** (now also asserts no untranslated i18n keys) |
+| Playwright journey against the **production Docker container** | CI `docker` | same, against `docker run --memory=2g manaa:ci` | **53/53** |
+| ARM64 image under free-tier limits | CI `publish-arm64` (run 47571854688) | same, `docker run --memory=512m --cpus=0.25` | **53/53**, peak 251.7 MiB / 512 MiB, OOMKilled=false |
+| **Public deployment** (SnapDeploy free tier) | CI `Verify production` (runs 47570156571, 47570693247) | `python e2e/verify_production.py https://manaa-d9d9e.containers.snapdeploy.app` | **26/26** — health, Semgrep 1.188.0, Gitleaks 8.21.2 + detect-secrets 1.5.0, OSV live (10 advisories), uploads refused (403), CSP/nosniff/DENY/no-referrer, no server banner, session isolation, report, architecture, assistant fallback; demo scan 21.5 s wall on 0.25 vCPU |
+| Public deployment, real browser | manual, Chrome, 6 Dec 2026 | landing EN/AR, demo scan (27 findings, 16.9 s), dashboard, Fix & verify (F-024 applied → rescanned 17→16 → functional test passed), Security Passport, Arabic RTL dashboard | pass; found and fixed an untranslated secrets-engine label |
+| Browser E2E against the public host | CI `Verify production` | headless Chromium | desktop portion passed; mobile portion stalls because the host's Cloudflare edge throttles headless Chrome from datacenter IPs — informational only |
 | Container credential exposure (canary key) | CI `docker` | canary `ANTHROPIC_API_KEY` not returned by `/`, `/docs`, `/api/config`, `/api/health`; no Swagger/OpenAPI served | **passed** |
 | Upload flow in a real browser (uploads explicitly enabled) | local | Playwright, port 8001 | **passed**, 0 console errors |
 | Dependency audit | local | `npm audit --omit=dev`; `pip-audit -r requirements.txt` | npm **0 vulnerabilities** (after React Router 7.18.7); pip: 6 advisories in Semgrep-pinned `mcp`/`wcmatch` — accepted residual risk (`10_THREAT_MODEL.md`) |
@@ -31,6 +35,7 @@ All results below come from actual executions on 5 Dec 2026, either in the build
 **Anthropic Claude**: 5 live tests (model availability, grounded EN answer, grounded AR answer, prompt-injection resistance, secret exclusion with request capture) are implemented and **skipped** because no API key is configured. They will run automatically once the repository secret is added. AI behaviour is otherwise verified only with provider stubs (schema validation, nonexistent-ID rejection, consent gating, secret exclusion, fallback).
 
 ## Defects found and fixed during this audit
+- Security Passport and dashboard showed the raw key `eng.gitleaks+detect-secrets` (found in production) → translations added; E2E now fails on any raw i18n key.
 - CI E2E mobile overflow on the dashboard (transient chart width) → grid children `min-w-0`, chart clipped, long tokens wrap.
 - `RLIMIT_AS` hardening broke Semgrep rescans on CI → made opt-in; container memory limit used instead.
 - Eval runner applied the innerHTML template to `insertAdjacentHTML` findings → runner now mirrors the app's template applicability.
