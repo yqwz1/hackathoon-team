@@ -44,6 +44,13 @@ Users can delete a scan from its overview (`DELETE /api/scans/{id}`). All data i
 3. After the first deploy, open `https://<service>.onrender.com/api/health`, then run `python e2e/test_e2e.py https://<service>.onrender.com`.
 The Blueprint uses the free plan; Semgrep may need more memory than a free instance provides. If scans fail with out-of-memory errors, choose a ≥1 GB plan — that is a cost decision for the owner. Railway (auto-detects the `Dockerfile`) works the same way.
 
+## Activating Claude (owner, ~2 minutes — never paste the key into chat, code or Git)
+1. Create a key at console.anthropic.com → API keys; set a monthly spend limit there.
+2. **Production:** Render dashboard → service `manaa` → Environment → add `ANTHROPIC_API_KEY` (secret) → Save (redeploys).
+3. **CI live tests:** GitHub → `yqwz1/hackathoon-team` → Settings → Secrets and variables → Actions → New repository secret `ANTHROPIC_API_KEY`. The next push runs `backend/tests/live` (model availability, grounded EN/AR answers, prompt-injection resistance, secret exclusion).
+4. Built-in limits (env-configurable): `AI_MAX_OUTPUT_TOKENS=900`, `AI_TIMEOUT_SECONDS=30` with 1 retry, `AI_DAILY_REQUEST_LIMIT=300` per server per day, `AI_SESSION_REQUEST_LIMIT=25`, plus 15 AI requests/min per IP. When any limit is hit, or the API fails, users get the labelled rule-based answer.
+
 ## Status in this submission
 - **Docker image:** built and run in GitHub Actions (`docker` job) — health check, Gitleaks present, canary API key not exposed by any endpoint, no Swagger/OpenAPI served, and the full Playwright journey (41/41) passes against the production container with a 2 GB memory limit.
-- **Public deployment:** not performed. No hosting account or credentials were available to this session, and no paid service was purchased. There is **no verified public URL**.
+- **Public deployment:** attempted on 5 Dec 2026 through the connected Render integration on the **free plan**; Render refused with *402 Payment information is required* (a card must be on file even for $0 services). Railway refused with *Your trial has expired. Please select a plan*. No paid plan was selected. There is **no verified public URL** until the owner completes one of those account steps.
+- **Memory:** a full demo scan peaks at ~370 MB locally (Semgrep dominates); with the web server ≈ 430 MB, inside a 512 MB free instance but with little headroom. `SCAN_SEQUENTIAL=true` is set for free plans.

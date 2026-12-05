@@ -10,8 +10,8 @@ Status as of 5 Dec 2026. ✅ done and verified · ⚠️ done with a stated limi
 | Docker build + production-container E2E | ✅ | CI `docker` job (41/41 checks against the container) |
 | Live Gitleaks integration | ✅ | CI `live-integrations`; `eval/results/live-integrations-ci.json` |
 | Live OSV integration | ✅ | same; real advisory IDs for the demo lockfiles |
-| Live Anthropic Claude integration | ❌ | tests ready (`backend/tests/live`), skipped until the owner adds the `ANTHROPIC_API_KEY` repository secret |
-| Public deployment + verified URL | ❌ | `render.yaml` + `docs/13_DEPLOYMENT_GUIDE.md`; needs the owner's hosting account |
+| Live Anthropic Claude integration | ❌ | tests ready, skipped until the owner adds `ANTHROPIC_API_KEY` (Render env var + GitHub Actions secret); cost limits built in — see `docs/13_DEPLOYMENT_GUIDE.md` |
+| Public deployment + verified URL | ❌ | Render free-plan deploy attempted via connected integration → 402 (card required on account). Owner adds card at dashboard.render.com/billing; deployment, live verification, URL + QR in deck follow |
 | Editable 16-slide PowerPoint | ⚠️ | `deliverables/deck/MANAA-NAMKKEN-2026.pptx` — team names and live URL are marked placeholders |
 | 30-second MP4 | ✅ | `deliverables/video/manaa-30s.mp4` (30.0 s, 1280×720, real app footage) |
 | Application screenshots (desktop/mobile, EN/AR) | ✅ | `deliverables/screenshots/` (22 images) |
@@ -24,4 +24,4 @@ Status as of 5 Dec 2026. ✅ done and verified · ⚠️ done with a stated limi
 | Deployment documentation | ✅ | `docs/13_DEPLOYMENT_GUIDE.md` |
 | Demo script, presentation content, video storyboard | ✅ | `docs/14–16` |
 | Team names | ❌ | supply names; replace placeholders on slide 16 |
-| Merge to default branch | ❌ | the repository has no default-branch commits; owner chooses to set `feature/manaa-mvp` as default or merge |
+| Default branch | ✅ | `feature/manaa-mvp` is the repository default branch (verified via GitHub API) and the deployment branch |
