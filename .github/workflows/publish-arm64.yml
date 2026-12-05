@@ -1,0 +1,50 @@
+name: ARM64 image (SnapDeploy)
+
+on:
+  push:
+    branches: [feature/manaa-mvp]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-test-publish:
+    # Native ARM runner: builds and tests the exact image that will be deployed.
+    runs-on: ubuntu-24.04-arm
+    env:
+      IMAGE: ghcr.io/yqwz1/hackathoon-team
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build linux/arm64 image
+        run: docker build -f Dockerfile.arm64 --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t manaa:arm64 .
+      - name: Run with SnapDeploy free-tier limits (512 MB RAM, 0.25 vCPU)
+        run: |
+          docker run -d --name manaa --memory=512m --memory-swap=512m --cpus=0.25 -p 8000:8000 manaa:arm64
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8000/api/health | tee health.json; grep -q '"gitleaks":true' health.json; grep -q '"uploads_enabled":false' health.json
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Full Playwright journey + memory sampling
+        run: |
+          pip install playwright && python -m playwright install --with-deps chromium
+          ( while docker inspect manaa >/dev/null 2>&1; do docker stats --no-stream --format '{{.MemUsage}}' manaa >> mem.txt; sleep 1; done ) &
+          E2E_SCAN_TIMEOUT_S=300 python e2e/test_e2e.py http://127.0.0.1:8000
+          echo "OOM killed: $(docker inspect -f '{{.State.OOMKilled}}' manaa)"; test "$(docker inspect -f '{{.State.OOMKilled}}' manaa)" = "false"
+          echo "Peak memory samples (top 5):"; sort -h mem.txt | tail -5
+      - name: Container logs
+        if: always()
+        run: docker logs manaa 2>&1 | tail -40
+      - name: Publish public image
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag manaa:arm64 $IMAGE:arm64-${GITHUB_SHA::7}
+          docker tag manaa:arm64 $IMAGE:latest-arm64
+          docker push $IMAGE:arm64-${GITHUB_SHA::7}
+          docker push $IMAGE:latest-arm64
+      - name: Verify anonymous pull (public package)
+        run: |
+          docker logout ghcr.io
+          docker rmi $IMAGE:latest-arm64
+          docker pull $IMAGE:latest-arm64 && echo "ANONYMOUS PULL OK"
