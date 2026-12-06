@@ -1,0 +1,58 @@
+PASS landing CTAs match server config (uploads off: demo first, no upload CTA)
+PASS landing states the public version is a controlled demo
+PASS landing states the assistant mode
+PASS landing lists supported rules from API
+PASS uploads disabled message shown by default
+PASS dashboard shows semgrep completed
+PASS dashboard shows OSV status honestly
+PASS plain-language summary for first-time users
+PASS status legend explains independent verification
+PASS findings table has rows (27)
+PASS search filters
+PASS finding detail shows CWE-89
+PASS SQL finding is not overclaimed as verified
+PASS map selection shows findings
+PASS assistant labels rule-based mode
+PASS remediation functional test passed
+PASS manual follow-up shown after template fix
+PASS passport disclaimer lists what it is not
+PASS html dir=rtl after switching to Arabic
+PASS backend scanner messages shown in Arabic
+PASS landing heading in Arabic
+PASS no horizontal overflow desktop ar /
+PASS no untranslated keys ar / 
+PASS no horizontal overflow desktop ar /start
+PASS no untranslated keys ar /start 
+PASS no horizontal overflow desktop ar /scan/scan_1e33579261424136
+PASS no untranslated keys ar /scan/scan_1e33579261424136 
+PASS no horizontal overflow desktop ar /scan/scan_1e33579261424136/findings
+PASS no untranslated keys ar /scan/scan_1e33579261424136/findings 
+PASS no horizontal overflow desktop ar /scan/scan_1e33579261424136/report
+PASS no untranslated keys ar /scan/scan_1e33579261424136/report 
+PASS no horizontal overflow desktop ar /methodology
+PASS no untranslated keys ar /methodology 
+PASS no horizontal overflow desktop en /
+PASS no untranslated keys en / 
+PASS no horizontal overflow desktop en /start
+PASS no untranslated keys en /start 
+PASS no horizontal overflow desktop en /scan/scan_1e33579261424136
+PASS no untranslated keys en /scan/scan_1e33579261424136 
+PASS no horizontal overflow desktop en /scan/scan_1e33579261424136/findings
+PASS no untranslated keys en /scan/scan_1e33579261424136/findings 
+PASS no horizontal overflow desktop en /scan/scan_1e33579261424136/report
+PASS no untranslated keys en /scan/scan_1e33579261424136/report 
+PASS no horizontal overflow desktop en /methodology
+PASS no untranslated keys en /methodology 
+PASS mobile menu opens
+PASS no horizontal overflow mobile /
+PASS no horizontal overflow mobile /start
+PASS no horizontal overflow mobile /scan/scan_51b1cd6c1d67448d
+PASS no horizontal overflow mobile /scan/scan_51b1cd6c1d67448d/findings
+PASS no horizontal overflow mobile /scan/scan_51b1cd6c1d67448d/remediation
+PASS no horizontal overflow mobile /scan/scan_51b1cd6c1d67448d/assistant
+PASS no horizontal overflow mobile /scan/scan_51b1cd6c1d67448d/report
+PASS no horizontal overflow mobile /privacy
+PASS skip link focused first
+PASS no console errors (0)
+
+56/56 checks passed
