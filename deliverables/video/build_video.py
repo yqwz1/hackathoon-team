@@ -87,10 +87,10 @@ def render_assets():
         b.close()
 
 
-def shot_frame(name: str, crop_h: int, t: float, x0=0) -> Image.Image:
+def shot_frame(name: str, crop_h: int, t: float, x0=0, y0=0) -> Image.Image:
     """Screenshot region scaled to 1280 wide with a slow zoom (1.00 -> 1.06) over the scene."""
     im = Image.open(SHOTS / f"{name}.png").convert("RGB")
-    im = im.crop((x0, 0, min(im.width, x0 + int(crop_h * 16 / 9)), min(im.height, crop_h)))
+    im = im.crop((x0, y0, min(im.width, x0 + int(crop_h * 16 / 9)), min(im.height, y0 + crop_h)))
     z = 1.0 + 0.06 * t
     cw, ch = im.width / z, im.height / z
     left, top = (im.width - cw) / 2, (im.height - ch) * 0.2
@@ -112,7 +112,7 @@ def main():
         (3.0, lambda t: (shot_frame("v2-select-policy-en", 666, t, 256), "cap_find")),
         (3.0, lambda t: (shot_frame("v2-review-en", 666, t, 256), "cap_review")),
         (2.8, lambda t: (shot_frame("v2-assistant-en", 666, t, 256), "cap_ai")),
-        (2.8, lambda t: (shot_frame("v2-remediation-verified-en", 666, t, 256), "cap_ver")),
+        (2.8, lambda t: (shot_frame("v2-remediation-verified-en", 666, t, 256, 150), "cap_ver")),
         (2.2, lambda t: card["results"]),
         (1.6, lambda t: (shot_frame("v2-select-policy-ar", 666, t, 0), "cap_ar")),
         (2.8, lambda t: card["outro"]),

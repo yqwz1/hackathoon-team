@@ -2,6 +2,8 @@
 
 **Live demo:** https://manaa-d9d9e.containers.snapdeploy.app (free tier — the first visit after 15 idle minutes shows a 60–90 s wake page).
 
+**Public demo scope:** two bundled demonstration projects; external uploads are disabled on the public deployment for security; the assistant runs in knowledge-base mode until a model provider key is added. Context-dependent findings can be reviewed by a person (decision + reason, labelled as a human decision).
+
 **Build with AI. Launch with Confidence.** — ابنِ بالذكاء، وأطلق بثقة.
 
 MANA'A is an evidence-based code security assistant for people who build JavaScript/TypeScript apps with AI help. It scans a project with deterministic open-source engines, explains each finding in plain English or Arabic, and helps you apply a reviewed fix to an isolated copy, rescan it, and see exactly how strongly the fix was verified.

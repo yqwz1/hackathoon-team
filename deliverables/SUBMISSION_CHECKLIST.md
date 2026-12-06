@@ -1,13 +1,13 @@
 # NAMKKEN AI Hackathon 2026 — MANA'A submission checklist
 
-Status as of 6 Dec 2026. ✅ done and verified · ⚠️ done with a stated limitation · ❌ outstanding (owner action)
+Status as of 6 Dec 2026 (UAT refinement round, commit 865b60d). ✅ done and verified · ⚠️ done with a stated limitation · ❌ outstanding (owner action)
 
 | Item | Status | Location / evidence |
 |---|---|---|
 | Complete source code on GitHub | ✅ | `github.com/yqwz1/hackathoon-team`, branch `feature/manaa-mvp` |
 | Recoverable Git bundle | ✅ | `manaa-mvp.bundle` (verified with `git bundle verify` and a test clone) |
 | CI on GitHub Actions (backend, frontend, live integrations, E2E, Docker, ARM64 publish, production verify) | ✅ | Actions tab |
-| Docker build + production-container E2E | ✅ | CI `docker` job (53/53 checks against the container; ARM64 image 53/53 at 512 MB / 0.25 vCPU) |
+| Docker build + production-container E2E | ✅ | CI `docker` job (56/56 journey + 33/33 UAT checks against the container; ARM64 image passes both at 512 MB / 0.25 vCPU, peak 264 MiB) |
 | Live Gitleaks integration | ✅ | CI `live-integrations`; `eval/results/live-integrations-ci.json` |
 | Live OSV integration | ✅ | same; real advisory IDs for the demo lockfiles |
 | Live Anthropic Claude integration | ❌ | tests ready, skipped until the owner adds `ANTHROPIC_API_KEY` (SnapDeploy env var + GitHub Actions secret); cost limits built in — see `docs/13_DEPLOYMENT_GUIDE.md` |
@@ -25,3 +25,6 @@ Status as of 6 Dec 2026. ✅ done and verified · ⚠️ done with a stated limi
 | Demo script, presentation content, video storyboard | ✅ | `docs/14–16` |
 | Team names | ❌ | supply names; replace placeholders on slide 16 |
 | Default branch | ✅ | `feature/manaa-mvp` is the repository default branch (verified via GitHub API) and the deployment branch |
+| UAT feedback (16 items) implemented and tested | ✅ | `docs/17_UAT_REPORT.md` (generated from `deliverables/uat-results-ci.json` and `deliverables/uat-backend-results.json`) |
+| Human-in-the-loop review | ✅ | finding page → Human review; included in the Security Passport |
+| Evaluation evidence in the app | ✅ | Methodology page; `/api/evaluation` (JSON) and `/api/evaluation/summary.md` |

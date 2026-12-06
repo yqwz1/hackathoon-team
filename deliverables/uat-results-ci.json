@@ -1,12 +1,12 @@
 {
- "base": "http://127.0.0.1:8013",
- "run_at": "2026-12-06T19:14:05Z",
+ "base": "http://127.0.0.1:8000",
+ "run_at": "2026-12-06T19:53:07Z",
  "results": [
   {
    "id": "UAT-01a",
    "name": "auto-navigates to results after completion",
    "expected": "URL /scan/<id> with dashboard",
-   "actual": "/scan/scan_40097e11ab7b49fd in 3.5s",
+   "actual": "/scan/scan_7e5b8fd4d4b24f8c in 3.3s",
    "pass": true
   },
   {
@@ -20,14 +20,14 @@
    "id": "UAT-01c",
    "name": "progress survives a page refresh",
    "expected": "same scan continues and opens",
-   "actual": "resumed scan scan_0237d663e6e54b97; last-update line shown=True",
+   "actual": "resumed scan scan_cce1e2b6bc7448de; last-update line shown=True",
    "pass": true
   },
   {
    "id": "UAT-01d",
    "name": "scanner failure is shown, no navigation",
    "expected": "failure message, stays on progress",
-   "actual": "message=True, url=/scan/scan_bffb840ea0474326/progress",
+   "actual": "message=True, url=/scan/scan_03cd7aa9ead34925/progress",
    "pass": true
   },
   {
@@ -89,29 +89,29 @@
   {
    "id": "UAT-09a",
    "name": "count updates for severity filter",
-   "expected": "Showing 3 of 16 findings",
-   "actual": "Showing 3 of 16 findings",
+   "expected": "Showing 3 of 27 findings",
+   "actual": "Showing 3 of 27 findings",
    "pass": true
   },
   {
    "id": "UAT-09b",
    "name": "combined filter (severity + ID search)",
-   "expected": "Showing 1 of 16 findings",
-   "actual": "Showing 1 of 16 findings",
+   "expected": "Showing 1 of 27 findings",
+   "actual": "Showing 1 of 27 findings",
    "pass": true
   },
   {
    "id": "UAT-10a",
    "name": "filters restored after refresh",
    "expected": "same URL and count",
-   "actual": "sev=critical&q=F-001 → Showing 1 of 16 findings",
+   "actual": "sev=critical&q=F-001 → Showing 1 of 27 findings",
    "pass": true
   },
   {
    "id": "UAT-10b",
    "name": "browser back restores previous filter state",
-   "expected": "Showing 16 of 16 findings",
-   "actual": "Showing 16 of 16 findings",
+   "expected": "Showing 27 of 27 findings",
+   "actual": "Showing 27 of 27 findings",
    "pass": true
   },
   {
@@ -124,8 +124,8 @@
   {
    "id": "UAT-09c",
    "name": "empty result shows 0 of total and reset works",
-   "expected": "Showing 0 of 16 findings → reset",
-   "actual": "Showing 0 of 16 findings; url after reset=/scan/scan_3dc648b6390f4d0e/findings",
+   "expected": "Showing 0 of 27 findings → reset",
+   "actual": "Showing 0 of 27 findings; url after reset=/scan/scan_9e637be6eb2844b8/findings",
    "pass": true
   },
   {
@@ -139,14 +139,14 @@
    "id": "UAT-12",
    "name": "functional test states shown separately",
    "expected": "4 explicit states summing to findings",
-   "actual": "{'not_run': '6', 'passed': '0', 'failed': '0', 'not_available': '10'}",
+   "actual": "{'not_run': '6', 'passed': '0', 'failed': '0', 'not_available': '21'}",
    "pass": true
   },
   {
    "id": "UAT-16",
    "name": "table view: rows, search, link to findings",
    "expected": "rows > 0; search narrows; navigates to filtered findings",
-   "actual": "18 rows → 1; /scan/scan_3dc648b6390f4d0e/findings?q=src%2Fserver%2Froutes%2Fproducts.js",
+   "actual": "18 rows → 1; /scan/scan_9e637be6eb2844b8/findings?q=src%2Fserver%2Froutes%2Fproducts.js",
    "pass": true
   },
   {
@@ -230,7 +230,7 @@
    "id": "UAT-18",
    "name": "mobile Arabic: no horizontal overflow, filtered count in Arabic",
    "expected": "0 overflowing screens; 'عرض … من أصل …'",
-   "actual": "0; عرض 8 من أصل 16 نتيجة",
+   "actual": "0; عرض 14 من أصل 27 نتيجة",
    "pass": true
   }
  ]

@@ -42,3 +42,17 @@ All results below come from actual executions on 5 Dec 2026, either in the build
 - Untranslated backend messages in the Arabic UI → Arabic renderings for all fixed backend messages.
 - CI credential check flawed (SPA serves 200 for `/docs`) → replaced by canary-key and Swagger/OpenAPI checks.
 - Corrected demo fixture used vulnerable lodash versions → updated per live OSV results.
+
+## UAT refinement round (6 Dec 2026, commit 865b60d)
+
+| Suite | Where | Result |
+|---|---|---|
+| Backend tests incl. 30 UAT acceptance tests (`backend/tests/test_uat.py`) | local + CI `backend` job (run 47693810723) | **100 passed**, 9 live tests skipped (no API key / sandbox network) |
+| Browser journey (`e2e/test_e2e.py`, now 56 checks) | CI `docker` job and evidence run 47693826578 on the production image (live Gitleaks + OSV) | **56/56** |
+| Browser UAT suite (`e2e/test_uat.py`, 33 checks: slow/interrupted network, refresh, failure, duplicate clicks, EN/AR, RTL, mobile, review workflow, URL state, config states) | same production image | **33/33** (`deliverables/uat-results-ci.json`) |
+| ARM64 image at SnapDeploy limits (512 MB, 0.25 vCPU) | CI `publish-arm64` run 47693810680 | journey **56/56**, peak 249.5 MiB; UAT **33/33**, peak 264.3 MiB; OOMKilled=false; image `arm64-865b60d` |
+| Benchmark re-run after the RLS-policy severity change | local | unchanged: held-out 30/1/3, original (revised rules) 35/2/3, secrets 4/0/1, fixes 8/8 |
+
+Defect found by the UAT suite and fixed: under the UAT load several scans overlapped in the 512 MB container and the kernel's
+out-of-memory killer fired, although every functional check passed. Fix: `MAX_CONCURRENT_SCANS` (1 in the ARM64 image) —
+extra scans wait as “queued”. Re-test: no OOM kill (above). Per-item details: `docs/17_UAT_REPORT.md`.

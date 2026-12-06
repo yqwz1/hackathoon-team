@@ -210,8 +210,8 @@ const HEX = THEME.colors;
 
   // 11 — Screenshots
   s = content("The application", "Product");
-  const shots = [["c2-review-en.png", "Human review: decision + reason, labelled human"], ["c2-remediation-verified-en.png", "Functional test passed, follow-up still listed"],
-                 ["c2-select-policy-ar.png", "Full Arabic RTL, same technical meaning"], ["c2-passport-en.png", "Security Passport — automated assessment report"]];
+  const shots = [["k2-review-en.png", "Human review: decision + reason, labelled human"], ["k2-remediation-verified-en.png", "Functional test passed, follow-up still listed"],
+                 ["k2-select-policy-ar.png", "Full Arabic RTL, same technical meaning"], ["k2-passport-en.png", "Security Passport — automated assessment report"]];
   shots.forEach(([f, cap], i) => {
     const x = 0.6 + (i % 2) * 6.15, y = 1.5 + Math.floor(i / 2) * 2.75;
     const d = img(s, f, x, y, 5.9, 2.2, { alt: cap });
