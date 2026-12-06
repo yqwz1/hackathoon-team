@@ -1,0 +1,40 @@
+name: Capture evidence (screenshots + UAT) from the production container
+
+# Runs the real image with live Gitleaks and live OSV, captures viewport screenshots for the deck/video and the UAT
+# results, and commits them to the separate `ci-evidence` branch (normal commits, never forced).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t manaa:ev .
+      - name: Run container (live engines; scan rate limit raised for automated capture only)
+        run: |
+          docker run -d --name manaa --memory=2g -e SCAN_RATE_LIMIT_PER_MINUTE=40 -p 8000:8000 manaa:ev
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 2; done
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Viewport screenshots for deck and video
+        run: python e2e/deck_shots.py http://127.0.0.1:8000 out/deck
+      - name: UAT suite
+        run: python e2e/test_uat.py http://127.0.0.1:8000 out/uat-results-ci.json || echo "UAT_FAILED=1" >> $GITHUB_ENV
+      - name: Full journey (full-page screenshots)
+        run: python e2e/test_e2e.py http://127.0.0.1:8000 | tee out/e2e-ci.txt || echo "E2E_FAILED=1" >> $GITHUB_ENV
+      - name: Commit evidence to the ci-evidence branch
+        run: |
+          cp -r deliverables/screenshots out/screenshots; cp -r deliverables/screenshots-uat out/screenshots-uat
+          cp deliverables/sample-security-passport.pdf out/ || true
+          git config user.name "manaa-ci"; git config user.email "ci@users.noreply.github.com"
+          if git fetch origin ci-evidence 2>/dev/null; then git checkout -B ci-evidence origin/ci-evidence; else git checkout --orphan ci-evidence; git rm -rf . >/dev/null; fi
+          rm -rf run && mkdir -p run && cp -r out/* run/
+          echo "${GITHUB_SHA}" > run/SOURCE_COMMIT
+          git add run && git commit -m "Evidence for ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})" && git push origin ci-evidence
+      - name: Fail if a suite failed
+        run: test -z "$UAT_FAILED" && test -z "$E2E_FAILED"
