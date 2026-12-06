@@ -46,7 +46,8 @@ with sync_playwright() as p:
           and page.get_by_role("link", name="Choose a demo project").is_visible()
           and page.get_by_role("link", name="Start security scan").count() == 0)
     check("landing states the public version is a controlled demo", page.locator("[data-testid=scope-note]").inner_text().count("two bundled demonstration projects") == 1)
-    check("landing states the assistant mode", "curated knowledge base" in page.locator("[data-testid=ai-mode]").inner_text())
+    _ai_txt = page.locator("[data-testid=ai-mode]").inner_text()
+    check("landing states the assistant mode", "curated knowledge base" in _ai_txt or ("Live generative AI" in _ai_txt and "gemini-" in _ai_txt))
     check("landing lists supported rules from API", page.locator("text=SQL query built from string concatenation").count() == 1)
     shot(page, "01-landing-desktop-en")
 
