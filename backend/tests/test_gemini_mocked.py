@@ -235,3 +235,27 @@ def test_code_lines_only_with_snippet_consent(client, demo_scan, gemini):
     assert "req.query" not in sent and "Matched code" not in sent and "source_snippets" not in sent
     ask(client, h, d["id"], question=f"Explain {sqli['id']}", share_snippets=True)
     assert "source_snippets" in calls[-1].content.decode()
+
+
+def test_unprovided_standard_reference_is_removed_not_shown(client, demo_scan, gemini):
+    _, state = gemini
+    h, d = demo_scan
+    state["handler"] = lambda req: gemini_reply({**GOOD, "sources": ["CWE-284", "OWASP-A08:2021"]})
+    r = ask(client, h, d["id"])
+    assert r["mode"] == "ai" and "OWASP-A08:2021" not in r["sources"]
+    assert "OWASP-A08:2021" in r["limitations"] and "Removed citation" in r["limitations"]
+
+
+def test_invalid_owasp_category_rejected(client, demo_scan, gemini):
+    _, state = gemini
+    h, d = demo_scan
+    state["handler"] = lambda req: gemini_reply({**GOOD, "sources": ["OWASP-A42:2021"]})
+    assert ask(client, h, d["id"])["fallback_kind"] == "invalid_output"
+
+
+def test_scan_wide_references_are_citable(client, demo_scan, gemini):
+    calls, state = gemini
+    h, d = demo_scan
+    state["handler"] = lambda req: gemini_reply({**GOOD, "sources": []})
+    ask(client, h, d["id"])
+    assert "citable_references" in calls[-1].content.decode()
