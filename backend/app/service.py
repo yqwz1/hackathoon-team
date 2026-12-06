@@ -88,6 +88,8 @@ class ScanStore:
         self.scans: dict[str, Scan] = {}
         self.sessions: dict[str, float] = {}
         self._lock = threading.Lock()
+        # Memory guard: Semgrep needs ~200 MB, so on a 512 MB host only one scan or rescan may run at a time.
+        self.slots = threading.BoundedSemaphore(cfg.max_concurrent_scans)
         cfg.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         (cfg.data_dir / "home").mkdir(exist_ok=True)
         # Leftover workspaces from a previous process are deleted at start-up (no persistence by design).
@@ -164,6 +166,7 @@ class ScanStore:
             if scan.stage not in scan.stages_done and scan.stage != "queued":
                 scan.stages_done.append(scan.stage)
             scan.stage = stage
+        self.slots.acquire()          # queued scans keep status "queued" until a slot is free
         try:
             scan.status = "running"
             progress("preparing")
@@ -200,6 +203,7 @@ class ScanStore:
             scan.status, scan.error = "failed", f"Scan failed ({type(exc).__name__})."
         finally:
             scan.completed_at = now_iso()
+            self.slots.release()
 
     # ---------------------------------------------------------------- helpers
     def secret_locs(self, scan: Scan, working: bool = False) -> dict[str, set[int]]:
@@ -279,7 +283,7 @@ class ScanStore:
                 "defensive_test": available_test(f.rule_id, f.file, scan.source)}
 
     def apply(self, scan: Scan, proposal_id: str) -> dict:
-        with scan.lock:
+        with self.slots, scan.lock:
             prop: Proposal | None = scan.proposals.get(proposal_id)
             if prop is None:
                 raise RemediationError("Unknown or expired proposal.")

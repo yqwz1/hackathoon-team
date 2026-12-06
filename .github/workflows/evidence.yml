@@ -32,7 +32,7 @@ jobs:
           cp -r deliverables/screenshots out/screenshots; cp -r deliverables/screenshots-uat out/screenshots-uat
           cp deliverables/sample-security-passport.pdf out/ || true
           git config user.name "manaa-ci"; git config user.email "ci@users.noreply.github.com"
-          if git fetch origin ci-evidence 2>/dev/null; then git checkout -B ci-evidence origin/ci-evidence; else git checkout --orphan ci-evidence; git rm -rf . >/dev/null; fi
+          if git fetch origin ci-evidence 2>/dev/null; then git checkout -f -B ci-evidence origin/ci-evidence; else git checkout -f --orphan ci-evidence; git rm -rf -q . >/dev/null; fi
           rm -rf run && mkdir -p run && cp -r out/* run/
           echo "${GITHUB_SHA}" > run/SOURCE_COMMIT
           git add run && git commit -m "Evidence for ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})" && git push origin ci-evidence

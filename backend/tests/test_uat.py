@@ -316,3 +316,35 @@ def test_uat07_long_scanner_descriptions_stay_out_of_arabic_text():
                 severity=Severity.high, file="src/server/config.js", line=4, is_secret=True)
     for text in (arabic_title(f), explain(f, "ar")["detected"], explain(f, "ar")["why"]):
         assert not re.search(r"[A-Za-z]+(?:[ ,]+[A-Za-z]+){5,}", text), text
+
+
+def test_uat20_concurrent_scans_are_queued_within_the_memory_limit(monkeypatch, tmp_path):
+    """On a 512 MB host only MAX_CONCURRENT_SCANS pipelines may run at once; the rest wait as 'queued'."""
+    import threading
+    import time as _t
+    from dataclasses import replace
+    from app import service as svc
+    from app.config import settings
+    cfg = replace(settings, data_dir=tmp_path, max_concurrent_scans=1)
+    store = svc.ScanStore(cfg)
+    running, peak, lock = [0], [0], threading.Lock()
+
+    def fake_pipeline(*a, **k):
+        with lock:
+            running[0] += 1; peak[0] = max(peak[0], running[0])
+        _t.sleep(0.6)
+        with lock:
+            running[0] -= 1
+        raise RuntimeError("stop after measuring")   # ends the scan quickly; status becomes failed
+    monkeypatch.setattr(svc, "run_pipeline", fake_pipeline)
+    sess = store.new_session()
+    h = svc.hash_token(sess)
+    a = store.start_demo(h, "nakhla-market")
+    b = store.start_demo(h, "nakhla-market-fixed")
+    _t.sleep(0.3)
+    assert {a.status, b.status} == {"running", "queued"}
+    for _ in range(50):
+        if a.status == b.status == "failed":
+            break
+        _t.sleep(0.1)
+    assert peak[0] == 1
