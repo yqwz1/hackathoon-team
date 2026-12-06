@@ -31,6 +31,16 @@ jobs:
       - name: Full browser E2E (informational on the public host)
         continue-on-error: true
         run: E2E_SCAN_TIMEOUT_S=300 python e2e/test_e2e.py "$URL"
+      - name: Live Gemini assistant UI, English + Arabic (real production AI calls, demo data only)
+        continue-on-error: true
+        run: |
+          mkdir -p deliverables/screenshots/ai-prod && python e2e/test_ai_ui.py "$URL" ai-prod.json live deliverables/screenshots/ai-prod
+          python -c "import json;d=json.load(open('ai-prod.json'));print(json.dumps(d,ensure_ascii=False,indent=1)[:6000])"
+      - name: UAT regression suite against production (informational on the public host)
+        continue-on-error: true
+        run: |
+          E2E_SCAN_TIMEOUT_S=300 python e2e/test_uat.py "$URL" uat-prod.json
+          python -c "import json;d=json.load(open('uat-prod.json'));r=d.get('results',d);print(json.dumps(r,ensure_ascii=False)[:8000])"
       - name: Second scan timing (warm container)
         run: python e2e/verify_production.py "$URL" | tail -n 25
       - uses: actions/upload-artifact@v4
