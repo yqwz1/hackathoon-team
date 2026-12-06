@@ -450,7 +450,9 @@ def knowledge_for(focus: list[Finding], verifications: dict) -> tuple[list[dict]
         v = verifications.get(f.id) or {}
         entries.append({
             "finding": f.id, "detected": e["detected"], "why": e["why"],
-            "evidence_facts": [x for x in e["evidence"] if not (f.is_secret and x.startswith("Line"))],
+            # Code lines ("Matched code: …", redacted secret lines) are never part of knowledge entries; source code is sent
+            # only as a sanitised snippet with the separate per-question snippet consent.
+            "evidence_facts": [x for x in e["evidence"] if not x.startswith(("Line", "Matched code"))],
             "impact_supported_by_evidence": e["impact"], "remediation": e["remediation"], "verification_steps": e["verification"],
             "limitations": e["limitations_list"], "needs_human_decision": e["context_required"],
             "evidence_status": f.status.value, "severity": f.severity.value,

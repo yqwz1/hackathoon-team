@@ -223,3 +223,15 @@ def test_config_exposes_mode_without_key(client, gemini):
     s = client.get("/api/ai/status").json()
     assert c["assistant"]["provider"] == "Google Gemini" and c["assistant"]["free_tier"] and c["assistant"]["consent_required"]
     assert FAKE_KEY not in json.dumps(c) + json.dumps(s)
+
+
+def test_code_lines_only_with_snippet_consent(client, demo_scan, gemini):
+    calls, state = gemini
+    h, d = demo_scan
+    sqli = next(f for f in d["findings"] if f["rule_id"] == "manaa.sql-injection.string-built-query")
+    state["handler"] = lambda req: gemini_reply({**GOOD, "answer": "ok", "referenced_findings": [], "sources": []})
+    ask(client, h, d["id"], question=f"Explain {sqli['id']}")
+    sent = calls[-1].content.decode()
+    assert "req.query" not in sent and "Matched code" not in sent and "source_snippets" not in sent
+    ask(client, h, d["id"], question=f"Explain {sqli['id']}", share_snippets=True)
+    assert "source_snippets" in calls[-1].content.decode()

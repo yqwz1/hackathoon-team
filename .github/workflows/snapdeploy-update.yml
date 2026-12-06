@@ -1,0 +1,92 @@
+name: SnapDeploy update (non-destructive)
+
+# Updates the EXISTING SnapDeploy container in place through SnapDeploy's documented API.
+# Never deletes anything (the API refuses deletes for tokens by design: 403 INTERACTIVE_SESSION_REQUIRED).
+# Requires a repository secret SNAPDEPLOY_TOKEN: a personal access token with the "deploy" scope,
+# created by the account owner on snapdeploy.dev → API Keys. Env-var VALUES are never read or printed
+# (the API only returns "(set)").
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inspect = read-only; new-version = upload the image as a new version of the same container; restart = API restart"
+        required: true
+        default: inspect
+        type: choice
+        options: [inspect, new-version, restart]
+      image_tag:
+        description: "GHCR tag to deploy (immutable arm64-<sha7> preferred)"
+        required: false
+        default: latest-arm64
+      container_name:
+        required: false
+        default: manaa-d9d9e
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04-arm
+    env:
+      API: https://snapdeploy.dev/api/mobile
+      TOKEN: ${{ secrets.SNAPDEPLOY_TOKEN }}
+      IMAGE: ghcr.io/yqwz1/hackathoon-team
+      NAME: ${{ inputs.container_name }}
+    steps:
+      - name: Check token present
+        run: test -n "$TOKEN" || { echo "SNAPDEPLOY_TOKEN secret is not set"; exit 1; }
+      - name: Inspect (read-only)
+        run: |
+          H=(-H "X-API-Key: $TOKEN" -H "X-SnapDeploy-Client: mcp/ci")
+          curl -fsS "${H[@]}" "$API/bootstrap" > boot.json
+          CID=$(jq -r --arg n "$NAME" '.containers[] | select(.name==$n) | .containerId' boot.json)
+          test -n "$CID" || { echo "container $NAME not found"; jq '[.containers[].name]' boot.json; exit 1; }
+          echo "CID=$CID" >> "$GITHUB_ENV"
+          echo "deployCap:"; jq '.deployCap' boot.json
+          curl -fsS "${H[@]}" "$API/containers/$CID" > detail.json
+          # Print structure only; values of env vars are never returned to tokens ("(set)").
+          jq 'del(.environmentVariables) | {name, status, url, image, imageTag, imageDigest, port, source, sourceType, memory, cpu, envVarNames: (.envVarNames // .environmentVariableNames)}' detail.json || jq 'keys' detail.json
+          jq 'keys' detail.json
+          curl -fsS "${H[@]}" "$API/containers/$CID/deployments?limit=5" | jq '[.[]? // .deployments[]? | {deploymentId, status, trigger, createdAt, image, imageTag, errorCode}]' || true
+      - name: Upload new version of the same container
+        if: inputs.mode == 'new-version'
+        run: |
+          H=(-H "X-API-Key: $TOKEN" -H "X-SnapDeploy-Client: mcp/ci")
+          docker pull --platform linux/arm64 "$IMAGE:${{ inputs.image_tag }}"
+          docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:${{ inputs.image_tag }}" | tee digest.txt
+          docker save "$IMAGE:${{ inputs.image_tag }}" | gzip -1 > app.tar.gz
+          SIZE=$(stat -c %s app.tar.gz); echo "size=$SIZE"
+          curl -fsS "${H[@]}" "$API/deploy/image-upload-url?filename=app.tar.gz&size=$SIZE" > up.json
+          URL=$(jq -r '.uploadUrl // .url // .presignedUrl' up.json); KEY=$(jq -r '.s3Key' up.json)
+          echo "::add-mask::$URL"
+          curl -fsS -X PUT -H "Content-Type: application/gzip" --upload-file app.tar.gz "$URL" -o /dev/null
+          code=$(curl -sS -o nv.json -w '%{http_code}' "${H[@]}" -H "Content-Type: application/json" \
+            -H "Idempotency-Key: manaa-${{ inputs.image_tag }}-${{ github.run_id }}" \
+            -d "{\"containerId\":\"$CID\",\"s3Key\":\"$KEY\"}" "$API/deploy/image/new-version")
+          echo "HTTP $code"; jq 'del(.uploadUrl)' nv.json || cat nv.json
+          test "$code" -lt 300
+          DID=$(jq -r '.deploymentId // empty' nv.json); echo "DID=$DID" >> "$GITHUB_ENV"
+      - name: Restart via API
+        if: inputs.mode == 'restart'
+        run: |
+          code=$(curl -sS -o rs.json -w '%{http_code}' -X POST -H "X-API-Key: $TOKEN" -H "X-SnapDeploy-Client: mcp/ci" "$API/containers/$CID/restart")
+          echo "HTTP $code"; cat rs.json; test "$code" -lt 300
+          DID=$(jq -r '.deploymentId // empty' rs.json); echo "DID=$DID" >> "$GITHUB_ENV"
+      - name: Wait for deployment and verify the public URL
+        if: inputs.mode != 'inspect'
+        run: |
+          if [ -n "$DID" ]; then
+            for i in $(seq 1 60); do
+              curl -fsS -H "X-API-Key: $TOKEN" "$API/deployments/$DID" > dep.json || true
+              s=$(jq -r '.status' dep.json); echo "deployment: $s"
+              case "$s" in COMPLETED) break;; FAILED|CANCELLED|ROLLED_BACK) jq '{status,errorCode,errorMessage,buildLogsTail}' dep.json; exit 1;; esac
+              sleep 10
+            done
+          fi
+          for i in $(seq 1 40); do
+            curl -fsS https://$NAME.containers.snapdeploy.app/api/ai/status > ai.json 2>/dev/null && break; sleep 10
+          done
+          echo "health:"; curl -fsS https://$NAME.containers.snapdeploy.app/api/health
+          echo; echo "ai status:"; cat ai.json
