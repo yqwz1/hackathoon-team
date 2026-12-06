@@ -53,11 +53,19 @@ Verification: `python e2e/verify_production.py <URL>` (also the `Verify producti
 ## Render / Railway (not used)
 `render.yaml` remains as a Blueprint for owners who have a card on file with Render. On 5 Dec 2026 Render's free plan returned *402 Payment information is required*, and Railway offered only the paid Hobby plan, so neither was used.
 
-## Activating Claude (owner, ~2 minutes — never paste the key into chat, code or Git)
-1. Create a key at console.anthropic.com → API keys; set a monthly spend limit there.
-2. **Production:** snapdeploy.dev → Containers → `manaa` → Settings → Environment variables → add `ANTHROPIC_API_KEY` → Save (restarts the container). Optionally `ANTHROPIC_MODEL=claude-sonnet-5-5`.
-3. **CI live tests:** GitHub → `yqwz1/hackathoon-team` → Settings → Secrets and variables → Actions → New repository secret `ANTHROPIC_API_KEY`. The next push runs `backend/tests/live` (model availability, grounded EN/AR answers, prompt-injection resistance, secret exclusion).
-4. Built-in limits (env-configurable): `AI_MAX_OUTPUT_TOKENS=900`, `AI_TIMEOUT_SECONDS=30` with 1 retry, `AI_DAILY_REQUEST_LIMIT=300` per server per day, `AI_SESSION_REQUEST_LIMIT=25`, plus 15 AI requests/min per IP. When any limit is hit, or the API fails, users get the labelled rule-based answer.
+## Activating generative AI with Google Gemini (free tier — the key is entered only by the owner)
+Where the key may be entered (and nowhere else — never in chat, code, Git, Dockerfiles or screenshots):
+1. **Create the key:** https://aistudio.google.com/api-keys → *Create API key* → project **manaa-hackathon** (AI Studio shows
+   *Free tier*; do **not** click *Set up billing*).
+2. **Production:** https://snapdeploy.dev → Containers → `manaa` → Settings → Environment variables:
+   `GEMINI_API_KEY` = the key, `AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-3.1-flash-lite` → Save (restarts the container).
+3. **CI live tests:** https://github.com/yqwz1/hackathoon-team/settings/secrets/actions/new → Name `GEMINI_API_KEY`.
+   The `live-integrations` job then runs `backend/tests/live/test_live_gemini.py` and prints the recorded evidence (never the key).
+4. Limits (env): `AI_SESSION_REQUEST_LIMIT=25`, `AI_RPM_LIMIT=8`, `AI_DAILY_REQUEST_LIMIT=200`, `AI_CONCURRENCY=2`,
+   `AI_MAX_OUTPUT_TOKENS=1200`, `AI_TIMEOUT_SECONDS=25`, `AI_DEMO_ONLY=true`. Keep them below the free-tier limits shown in
+   AI Studio → Rate Limit for the project.
+
+Anthropic Claude remains supported: `AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` (same locations).
 
 ## Status in this submission
 - **Public deployment:** live on SnapDeploy free tier (above). Production checks 26/26 (see `docs/11_TEST_REPORT.md`).

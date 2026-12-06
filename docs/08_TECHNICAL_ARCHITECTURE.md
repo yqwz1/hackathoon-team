@@ -15,14 +15,15 @@ flowchart TB
     MAP[Architecture map builder]
     REM[Remediation engine<br/>templates, AI proposals, diffs]
     VER[Verification<br/>rescan + defensive tests demo only]
-    AI[MANA'A Intelligence<br/>schema validation, fallback]
+    AI[MANA'A Intelligence<br/>retrieval → grounded prompt → schema + ID/source validation<br/>consent, demo-only, redaction, usage limits, fallback]
     KB[(CWE / OWASP knowledge base EN/AR)]
     WS[(Per-scan workspaces<br/>original/ + working/<br/>deleted after retention)]
   end
   SG[Semgrep CE + MANA'A rules]
   GL[Gitleaks / detect-secrets]
   OSV[(api.osv.dev)]
-  CL[(Anthropic Claude API)]
+  GM[(Google Gemini API<br/>gemini-3.1-flash-lite, free tier)]
+  CL[(Anthropic Claude API<br/>optional)]
   UI -->|X-Session-Token| API
   API --> ARC --> WS
   API --> PIPE --> SG & GL
@@ -31,7 +32,8 @@ flowchart TB
   API --> REM --> WS
   REM --> VER --> SG
   API --> AI --> KB
-  AI -. metadata; snippets only with consent .-> CL
+  AI -. with consent: sanitised question, finding metadata, retrieved KB entries .-> GM
+  AI -. optional alternative .-> CL
 ```
 
 ## Components (backend/app)
