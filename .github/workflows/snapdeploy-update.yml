@@ -63,7 +63,13 @@ jobs:
           echo "upload-url HTTP $code"; test "$code" -lt 300 || { jq 'del(.uploadUrl,.url,.presignedUrl)' up.json || head -c 400 up.json; exit 1; }
           URL=$(jq -r '.uploadUrl // .url // .presignedUrl' up.json); KEY=$(jq -r '.s3Key' up.json)
           echo "::add-mask::$URL"
-          curl -fsS -X PUT -H "Content-Type: application/gzip" --upload-file app.tar.gz "$URL" -o /dev/null
+          echo "upload-url response fields:"; jq -c 'with_entries(if (.key|test("url|Url")) then .value="(hidden)" else . end)' up.json
+          # Sign-relevant query parameter NAMES only (values hidden)
+          echo "$URL" | sed 's/^[^?]*?//' | tr '&' '\n' | cut -d= -f1 | tr '\n' ' '; echo
+          CT=$(jq -r '.contentType // .headers["Content-Type"] // empty' up.json)
+          if [ -n "$CT" ]; then CTH=(-H "Content-Type: $CT"); else CTH=(-H "Content-Type:"); fi
+          code=$(curl -sS -X PUT "${CTH[@]}" --upload-file app.tar.gz "$URL" -o put.txt -w '%{http_code}')
+          echo "PUT HTTP $code"; test "$code" -lt 300 || { grep -oE '<(Code|Message)>[^<]*' put.txt; exit 1; }
           code=$(curl -sS -o nv.json -w '%{http_code}' "${H[@]}" -H "Content-Type: application/json" \
             -H "Idempotency-Key: manaa-${{ inputs.image_tag }}-${{ github.run_id }}" \
             -d "{\"containerId\":\"$CID\",\"s3Key\":\"$KEY\"}" "$API/deploy/image/new-version")
