@@ -41,9 +41,9 @@ def _env_file(path: str) -> bool:
 def _policy(f: Finding) -> dict:
     d = f.details
     t, cmd, roles = d["table"], d["command"], ", ".join(d["roles"])
-    who_en = {"anyone": "anyone — including visitors using the public anon key", "authenticated": "any signed-in user",
+    who_en = {"anyone": "anyone, including visitors using the public anon key", "authenticated": "any signed-in user",
               "roles": f"the roles {roles}"}[d["audience"]]
-    who_ar = {"anyone": "أي شخص — بما في ذلك الزوار الذين يستخدمون مفتاح anon العام", "authenticated": "أي مستخدم مسجّل الدخول",
+    who_ar = {"anyone": "أي شخص، بما في ذلك الزوار الذين يستخدمون مفتاح anon العام", "authenticated": "أي مستخدم مسجّل الدخول",
               "roles": f"الأدوار {roles}"}[d["audience"]]
     ev = [T(f"Policy “{d['policy']}” on table {t}", f"السياسة «{d['policy']}» على الجدول {t}"),
           T(f"Command: {cmd}" + (" (no FOR clause, so PostgreSQL applies it to ALL commands)" if cmd == "ALL" else ""),
@@ -66,8 +66,8 @@ def _policy(f: Finding) -> dict:
                         "(مثل كتالوج المنتجات) فهذا سلوك مقصود. أما إذا احتوى أي عمود على بيانات خاصة أو حساسة فستكون قابلة "
                         "للقراءة لكل من تشملهم السياسة."),
             "remediation": [
-                T(f"Decide whether {t} is intended to be publicly readable. If yes, record that decision (review status “Intended behaviour”) — do not remove legitimate public catalogue access.",
-                  f"حدّد ما إذا كان يُقصد أن يكون {t} قابلًا للقراءة علنًا. إن كان كذلك فسجّل هذا القرار (حالة المراجعة «سلوك مقصود») — ولا تُزل الوصول العام المشروع إلى الكتالوج."),
+                T(f"Decide whether {t} is intended to be publicly readable. If yes, record that decision (review status “Intended behaviour”). Do not remove legitimate public catalogue access.",
+                  f"حدّد ما إذا كان يُقصد أن يكون {t} قابلًا للقراءة علنًا. إن كان كذلك فسجّل هذا القرار (حالة المراجعة «سلوك مقصود»)، ولا تُزل الوصول العام المشروع إلى الكتالوج."),
                 T(f"List the columns of {t} and confirm none are private (costs, supplier data, personal data, internal flags).",
                   f"راجع أعمدة {t} وتأكد من عدم وجود أعمدة خاصة (التكاليف، بيانات الموردين، البيانات الشخصية، الحقول الداخلية)."),
                 T("If some rows or columns must stay private: restrict the policy (e.g. USING (is_published)), move private columns to a separate table, or expose a view with only public columns.",
@@ -100,10 +100,10 @@ def _policy(f: Finding) -> dict:
                  "شرط السياسة صحيح دائمًا، لذا لا يقيّد الصفوف التي يمكن لهذه الأدوار تغييرها."),
         "evidence": ev,
         "impact": T(f"Through the Supabase API, {who_en} can {ops['en']} in {t}" +
-                    (" — for example rewriting or vandalising other users' content." if cmd in ("UPDATE", "ALL", "DELETE") else ".") +
+                    (", for example rewriting or vandalising other users' content." if cmd in ("UPDATE", "ALL", "DELETE") else ".") +
                     " Table privileges granted elsewhere could still restrict this; none were found in the scanned SQL.",
                     f"عبر واجهة Supabase يستطيع {who_ar} {ops['ar']} في {t}" +
-                    (" — مثل إعادة كتابة محتوى المستخدمين الآخرين أو تخريبه." if cmd in ("UPDATE", "ALL", "DELETE") else ".") +
+                    ("، مثل إعادة كتابة محتوى المستخدمين الآخرين أو تخريبه." if cmd in ("UPDATE", "ALL", "DELETE") else ".") +
                     " قد تقيّد صلاحيات الجدول الممنوحة في مكان آخر ذلك؛ ولم يُعثر على أي منها في ملفات SQL المفحوصة."),
         "remediation": [
             T("Replace the always-true condition with an ownership check, e.g. USING (auth.uid() = author_id) and the same expression in WITH CHECK.",
@@ -130,7 +130,7 @@ def _policy(f: Finding) -> dict:
 # ---------------------------------------------------------------------------------------------- per-rule profiles
 def _profile(f: Finding) -> dict:
     r, loc, ev = f.rule_id, _loc(f), f.evidence
-    code = [T(f"Location: {loc}", f"الموقع: {loc}")] + ([T(f"Matched code: {ev}", f"الشيفرة المطابقة: {ev}")] if ev else [])
+    code = [T(f"Location: {loc}", f"الموقع: {loc}")] + ([T(f"Matched code: {ev}", f"الكود المطابق: {ev}")] if ev else [])
 
     if f.details.get("kind") == "rls_policy":
         return _policy(f)
@@ -139,7 +139,7 @@ def _profile(f: Finding) -> dict:
         public_prefix = any(p in ev for p in ("NEXT_PUBLIC_", "VITE_", "REACT_APP_", "PUBLIC_"))
         return {
             "detected": T("Client-side code passes a Supabase service-role key to createClient.",
-                          "شيفرة تعمل في المتصفح تمرّر مفتاح service-role الخاص بـ Supabase إلى createClient."),
+                          "كود يعمل في المتصفح ويمرّر مفتاح service-role الخاص بـ Supabase إلى createClient."),
             "why": T("The file is in a browser-side folder and the rule matched a service-role key reference" +
                      (" in a variable whose prefix makes build tools embed it in the JavaScript sent to browsers." if public_prefix else "."),
                      "الملف في مجلد يعمل في المتصفح وطابقت القاعدة إشارة إلى مفتاح service-role" +
@@ -151,11 +151,11 @@ def _profile(f: Finding) -> dict:
                         "ويتجاوز مفتاح service-role أمان مستوى الصفوف، لذا يستطيع حامله قراءة كل الجداول وتعديلها."),
             "remediation": [
                 T("Remove the service-role key from all client-side code; the browser client must use the anon key only.",
-                  "أزل مفتاح service-role من كل شيفرة المتصفح؛ يجب أن يستخدم عميل المتصفح مفتاح anon فقط."),
+                  "أزل مفتاح service-role من كود المتصفح بالكامل؛ يجب أن يستخدم عميل المتصفح مفتاح anon فقط."),
                 T("Move privileged operations to server-side code (API route, edge function) that reads the key from a server-only variable without a public prefix.",
-                  "انقل العمليات ذات الصلاحيات إلى شيفرة الخادم (مسار API أو دالة طرفية) تقرأ المفتاح من متغير خاص بالخادم دون بادئة عامة."),
-                T("If this build was ever deployed, rotate the service-role key in the Supabase dashboard — removing it from code is not enough.",
-                  "إذا نُشر هذا الإصدار في أي وقت فدوّر مفتاح service-role من لوحة Supabase — حذفه من الشيفرة لا يكفي."),
+                  "انقل العمليات ذات الصلاحيات إلى كود الخادم (مسار API أو دالة طرفية) تقرأ المفتاح من متغير خاص بالخادم دون بادئة عامة."),
+                T("If this build was ever deployed, rotate the service-role key in the Supabase dashboard. Removing it from code is not enough.",
+                  "إذا نُشر هذا الإصدار في أي وقت فدوّر مفتاح service-role من لوحة Supabase، فحذفه من الكود لا يكفي."),
                 T("Review RLS policies and database logs for actions taken with the exposed key.",
                   "راجع سياسات RLS وسجلات قاعدة البيانات بحثًا عن عمليات نُفذت بالمفتاح المكشوف."),
             ],
@@ -216,7 +216,7 @@ def _profile(f: Finding) -> dict:
                         ([T(f"Fixed in: {fixed}", f"مُصلح في: {fixed}")] if fixed else []),
             "impact": T("As described in the advisory. MANA'A did not check whether your code calls the affected function, so the "
                         "real exposure may be lower.",
-                        "كما هو موصوف في التنبيه. لم تتحقق مناعة مما إذا كانت شيفرتك تستدعي الدالة المتأثرة، لذا قد يكون التعرض الفعلي أقل."),
+                        "كما هو موصوف في التنبيه. لم تتحقق مناعة مما إذا كان الكود الخاص بك يستدعي الدالة المتأثرة، لذا قد يكون التعرض الفعلي أقل."),
             "remediation": [
                 T(f"Upgrade {f.package} to a fixed version" + (f" ({fixed})" if fixed else " listed in the advisory") + " and regenerate the lockfile.",
                   f"حدّث {f.package} إلى إصدار مُصلح" + (f" ({fixed})" if fixed else " مذكور في التنبيه") + " وأعد إنشاء ملف القفل."),
@@ -244,21 +244,21 @@ def _profile(f: Finding) -> dict:
                       if entropy else f"The secret scanner matched the pattern for {kind}.") +
                      (f" Confirmed by: {', '.join(f.corroborated_by)}." if f.corroborated_by else ""),
                      ("رصد detect-secrets نصًا عالي العشوائية؛ وهذه إشارة إحصائية وليست صيغة معروفة لمزوّد خدمة."
-                      if entropy else f"طابق ماسح الأسرار نمط {kind_ar}.") +
+                      if entropy else f"طابق محرك فحص الأسرار نمط {kind_ar}.") +
                      (f" وأكده أيضًا: {', '.join(f.corroborated_by)}." if f.corroborated_by else "")),
-            "evidence": [T(f"Location: {loc} (value redacted — MANA'A never shows or sends it)",
-                           f"الموقع: {loc} (القيمة محجوبة — لا تعرضها مناعة ولا ترسلها أبدًا)"),
+            "evidence": [T(f"Location: {loc} (value redacted; MANA'A never shows or sends it)",
+                           f"الموقع: {loc} (القيمة محجوبة، ولا تعرضها مناعة ولا ترسلها أبدًا)"),
                          T(f"Line (redacted): {ev}", f"السطر (محجوب): {ev}")],
             "impact": {"env": T("Environment files are often kept out of version control. If this file is committed, shared or "
                                 "deployed with the code and the value is real, anyone with access to it can use the credential.",
-                                "غالبًا ما تُستبعد ملفات البيئة من نظام إدارة الإصدارات. إذا رُفع هذا الملف أو شورك أو نُشر مع الشيفرة "
+                                "غالبًا ما تُستبعد ملفات البيئة من نظام إدارة الإصدارات. إذا رُفع هذا الملف أو شورك أو نُشر مع الكود "
                                 "وكانت القيمة حقيقية، فيستطيع أي شخص يصل إليه استخدام بيانات الاعتماد."),
                        "client": T("This file is browser-side code; if the value is real, every visitor can read it from the "
                                    "JavaScript bundle and use it.",
                                    "هذا الملف يعمل في المتصفح؛ إذا كانت القيمة حقيقية فيستطيع كل زائر قراءتها من حزمة JavaScript واستخدامها."),
                        "code": T("If the value is real, anyone who can read the source code or its history can use the credential "
                                  "with the service it belongs to.",
-                                 "إذا كانت القيمة حقيقية فيستطيع أي شخص يقرأ الشيفرة المصدرية أو سجلها استخدام بيانات الاعتماد "
+                                 "إذا كانت القيمة حقيقية فيستطيع أي شخص يقرأ الكود المصدري أو سجل تغييراته استخدام بيانات الاعتماد "
                                  "مع الخدمة التي تخصها.")}[where],
             "remediation": [
                 T("If the value is real, revoke or rotate it at the provider first.", "إذا كانت القيمة حقيقية فألغها أو دوّرها لدى المزوّد أولًا."),
@@ -269,11 +269,11 @@ def _profile(f: Finding) -> dict:
             ] + ([T("Add .env to .gitignore and commit only a .env.example with placeholders.",
                     "أضف .env إلى ‎.gitignore وارفع فقط ملف ‎.env.example بقيم افتراضية.")] if where == "env" else []),
             "verification": [
-                T("Rescan: the secret scanners should no longer report this location.", "أعد الفحص: يجب ألا تُبلغ ماسحات الأسرار عن هذا الموقع."),
+                T("Rescan: the secret scanners should no longer report this location.", "أعد الفحص: يجب ألا تُبلغ محركات فحص الأسرار عن هذا الموقع."),
                 T("Confirm the old credential no longer works at the provider.", "تأكد أن بيانات الاعتماد القديمة لم تعد تعمل لدى المزوّد."),
             ],
             "limitations": [T("Scanners cannot tell whether the value is real or a placeholder, or whether it was rotated.",
-                              "لا تستطيع الماسحات معرفة ما إذا كانت القيمة حقيقية أم افتراضية، ولا ما إذا دُوّرت.")],
+                              "لا تستطيع محركات الفحص معرفة ما إذا كانت القيمة حقيقية أم افتراضية، ولا ما إذا دُوّرت.")],
             "context_required": entropy,
             "context_question": T("Is this a real credential or a test/placeholder value?", "هل هذه بيانات اعتماد حقيقية أم قيمة تجريبية/افتراضية؟") if entropy else None,
         }
@@ -285,9 +285,9 @@ def _profile(f: Finding) -> dict:
                        "يُبنى نص استعلام SQL بدمج نصوص مع متغيرات ثم يُنفَّذ."),
             why=T("The rule matched string concatenation or template interpolation flowing into a raw query call.",
                   "طابقت القاعدة دمج نصوص أو استيفاء قالب يصل إلى استدعاء استعلام خام."),
-            impact=T("If any interpolated value comes from a request, an attacker can change the query's meaning — for example "
+            impact=T("If any interpolated value comes from a request, an attacker can change the query's meaning, for example "
                      "reading rows the endpoint should not return. Whether the value is user-controlled was not traced.",
-                     "إذا جاءت أي قيمة مدمجة من الطلب فيستطيع المهاجم تغيير معنى الاستعلام — مثل قراءة صفوف لا يُفترض أن تعيدها "
+                     "إذا جاءت أي قيمة مدمجة من الطلب فيستطيع المهاجم تغيير معنى الاستعلام، مثل قراءة صفوف لا يُفترض أن تعيدها "
                      "نقطة النهاية. ولم يُتتبَّع ما إذا كانت القيمة يتحكم بها المستخدم."),
             remediation=[T("Use a parameterised query: put placeholders ($1, ?) in the SQL and pass the values separately.",
                            "استخدم استعلامًا بمعاملات: ضع عناصر نائبة ($1 أو ?) في SQL ومرّر القيم بشكل منفصل."),
@@ -299,7 +299,7 @@ def _profile(f: Finding) -> dict:
         "manaa.command-injection.child-process-exec": dict(
             detected=T("A shell command is built from a non-constant value and run with child_process.", "يُبنى أمر shell من قيمة غير ثابتة ويُشغَّل عبر child_process."),
             why=T("exec-style APIs start a shell, so characters such as ; | $() in the value can start other commands.",
-                  "تبدأ واجهات exec صدفة shell، لذا يمكن لرموز مثل ; و | و $() في القيمة تشغيل أوامر أخرى."),
+                  "تشغّل واجهات exec الأوامر عبر shell، لذا يمكن لرموز مثل ; و | و $() في القيمة تشغيل أوامر أخرى."),
             impact=T("If the value is influenced by a user (for example an uploaded file name), they may run commands on the server "
                      "with the application's permissions.",
                      "إذا كان المستخدم يؤثر في القيمة (مثل اسم ملف مرفوع) فقد يشغّل أوامر على الخادم بصلاحيات التطبيق."),
@@ -333,34 +333,34 @@ def _profile(f: Finding) -> dict:
                           T("Rescan: the rule should no longer report this line.", "أعد الفحص: يجب ألا تُبلغ القاعدة عن هذا السطر.")],
             limitations=[T("The rule cannot tell whether the value was sanitised earlier.", "لا تستطيع القاعدة معرفة ما إذا نُقّيت القيمة مسبقًا.")]),
         "manaa.code-injection.eval-dynamic": dict(
-            detected=T("A non-constant string is evaluated as code (eval / new Function / string timer).", "يُنفَّذ نص غير ثابت كشيفرة (eval أو new Function أو مؤقت نصي)."),
+            detected=T("A non-constant string is evaluated as code (eval / new Function / string timer).", "يُنفَّذ نص غير ثابت ككود (eval أو new Function أو مؤقت نصي)."),
             why=T("These APIs compile and run arbitrary text at runtime.", "تقوم هذه الواجهات بترجمة نص عشوائي وتشغيله وقت التنفيذ."),
-            impact=T("If the text can be influenced by a user, they can run their own code in this context.", "إذا أمكن للمستخدم التأثير في النص فيستطيع تشغيل شيفرته في هذا السياق."),
+            impact=T("If the text can be influenced by a user, they can run their own code in this context.", "إذا أمكن للمستخدم التأثير في النص فيستطيع تشغيل الكود الخاص به في هذا السياق."),
             remediation=[T("Remove eval; use JSON.parse for data or a lookup table of allowed operations.", "أزل eval؛ استخدم JSON.parse للبيانات أو جدولًا للعمليات المسموح بها.")],
             verification=[T("Rescan: the rule should no longer report this line.", "أعد الفحص: يجب ألا تُبلغ القاعدة عن هذا السطر.")],
             limitations=[T("Constant strings are excluded, but other safe uses may still be reported.", "تُستثنى النصوص الثابتة، لكن قد يُبلَّغ عن استخدامات آمنة أخرى.")]),
         "manaa.secrets.hardcoded-jwt-secret": dict(
-            detected=T("A JWT is signed or verified with a key written directly in the code.", "يُوقَّع رمز JWT أو يُتحقق منه بمفتاح مكتوب مباشرة في الشيفرة."),
+            detected=T("A JWT is signed or verified with a key written directly in the code.", "يُوقَّع رمز JWT أو يُتحقق منه بمفتاح مكتوب مباشرة في الكود."),
             why=T("The rule matched a string literal used as the secret argument of jwt.sign/jwt.verify.", "طابقت القاعدة نصًا ثابتًا مستخدمًا كمعامل المفتاح في jwt.sign أو jwt.verify."),
             impact=T("Anyone who can read the source can create valid tokens for any user ID and be accepted as that user.",
-                     "يستطيع أي شخص يقرأ الشيفرة إنشاء رموز صالحة لأي معرّف مستخدم وقبوله بصفته ذلك المستخدم."),
-            remediation=[T("Read the key from a server-side environment variable (process.env.JWT_SECRET) — MANA'A offers a reviewed template.",
-                           "اقرأ المفتاح من متغير بيئة على الخادم، مثل process.env.JWT_SECRET — توفر مناعة قالبًا مُراجعًا."),
+                     "يستطيع أي شخص يقرأ الكود إنشاء رموز صالحة لأي معرّف مستخدم وقبوله بصفته ذلك المستخدم."),
+            remediation=[T("Read the key from a server-side environment variable (process.env.JWT_SECRET). MANA'A offers a reviewed template.",
+                           "اقرأ المفتاح من متغير بيئة على الخادم، مثل process.env.JWT_SECRET. وتوفر مناعة قالبًا مُراجعًا لذلك."),
                          T("Generate a new random key; the exposed one must be treated as public, and existing sessions should be invalidated.",
                            "أنشئ مفتاحًا عشوائيًا جديدًا؛ إذ يجب اعتبار المفتاح المكشوف عامًا، وإبطال الجلسات الحالية.")],
             verification=[T("Confirm the server refuses to start without JWT_SECRET and that tokens signed with the old key are rejected.",
                             "تأكد أن الخادم يرفض البدء دون JWT_SECRET وأن الرموز الموقعة بالمفتاح القديم تُرفض."),
                           T("Rescan: the rule should no longer report this line.", "أعد الفحص: يجب ألا تُبلغ القاعدة عن هذا السطر.")],
-            limitations=[T("Key rotation and session invalidation cannot be verified by a scanner.", "لا يستطيع الماسح التحقق من تدوير المفتاح وإبطال الجلسات.")]),
+            limitations=[T("Key rotation and session invalidation cannot be verified by a scanner.", "لا يستطيع محرك الفحص التحقق من تدوير المفتاح وإبطال الجلسات.")]),
         "manaa.crypto.weak-hash-algorithm": dict(
             detected=T("Data is hashed with MD5 or SHA-1.", "تُجزَّأ البيانات باستخدام MD5 أو SHA-1."),
             why=T("Both algorithms have practical collision attacks and are fast to brute-force.", "لكلتا الخوارزميتين هجمات تصادم عملية ويسهل كسرهما بالقوة."),
             impact=T("Depends on what is hashed: for integrity checks, collisions can be forged; for passwords, hashes can be cracked "
                      "quickly. The code does not show which use applies.",
                      "يعتمد على ما يُجزَّأ: في فحوص السلامة يمكن تزوير التصادمات، وفي كلمات المرور يمكن كسر المجزّأ بسرعة. "
-                     "ولا تُظهر الشيفرة أي استخدام ينطبق."),
+                     "ولا يُظهر الكود أي استخدام ينطبق."),
             remediation=[T("For integrity or identifiers, use SHA-256 (MANA'A offers a reviewed template).", "للسلامة أو المعرّفات استخدم SHA-256 (توفر مناعة قالبًا مُراجعًا)."),
-                         T("For passwords, use bcrypt, scrypt or Argon2 instead — SHA-256 is not a password hash.", "لكلمات المرور استخدم bcrypt أو scrypt أو Argon2 — فـ SHA-256 ليست خوارزمية لتجزئة كلمات المرور.")],
+                         T("For passwords, use bcrypt, scrypt or Argon2 instead. SHA-256 is not a password hash.", "لكلمات المرور استخدم bcrypt أو scrypt أو Argon2، لأن SHA-256 ليست خوارزمية لتجزئة كلمات المرور.")],
             verification=[T("Run the module and confirm it produces a 64-character SHA-256 digest (the demo has a reviewed test for this).",
                             "شغّل الوحدة وتأكد أنها تنتج بصمة SHA-256 من 64 حرفًا (للعرض التجريبي اختبار مُراجع لذلك)."),
                           T("If stored hashes exist, plan their migration.", "إذا وُجدت بصمات مخزّنة فخطط لترحيلها.")],
@@ -386,7 +386,7 @@ def _profile(f: Finding) -> dict:
             impact=T("A crafted value such as ../../ could make the server read files outside the intended folder.",
                      "قد تجعل قيمة مصممة مثل ../../ الخادم يقرأ ملفات خارج المجلد المقصود."),
             remediation=[T("Resolve the path and verify it stays inside the intended base directory, or map IDs to files on the server.",
-                           "حلّ المسار وتحقق أنه داخل المجلد المقصود، أو اربط المعرّفات بالملفات على الخادم.")],
+                           "حوّل المسار إلى مسار مطلق وتحقق من أنه داخل المجلد المقصود، أو اربط المعرّفات بالملفات على الخادم.")],
             verification=[T("Request a name containing ../ and confirm it is refused.", "اطلب اسمًا يحتوي على ../ وتأكد من رفضه.")],
             limitations=[T("Validation in other functions is not visible to the rule.", "التحقق في دوال أخرى غير مرئي للقاعدة.")]),
         "manaa.open-redirect.request-input": dict(
@@ -463,7 +463,7 @@ def explain(f: Finding, lang: str, audience: str = "simple", status_text: str = 
         "summary": lead, "fix": " ".join(remediation), "limitations": " ".join(pick(x) for x in p["limitations"]),
         "cwe": f.cwe or kb["cwe"], "cwe_name": kb["cwe_name"], "cwe_url": cwe_link(f.cwe or kb["cwe"]),
         "owasp": f.owasp or kb["owasp"], "evidence_status": status_text,
-        "secret_notice": ({"en": "If this is a real credential, revoke or rotate it at the provider — removing it from code is not enough.",
-                           "ar": "إذا كانت هذه بيانات اعتماد حقيقية فألغها أو دوّرها لدى المزوّد — حذفها من الشيفرة لا يكفي."}[lang]
+        "secret_notice": ({"en": "If this is a real credential, revoke or rotate it at the provider. Removing it from code is not enough.",
+                           "ar": "إذا كانت هذه بيانات اعتماد حقيقية فألغها أو دوّرها لدى المزوّد، فحذفها من الكود لا يكفي."}[lang]
                           if f.is_secret else None),
     }

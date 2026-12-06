@@ -35,11 +35,11 @@ function suggestions(findings: Finding[], lang: "en" | "ar"): string[] {
   const ar = lang === "ar";
   const out = [ar ? "بماذا أبدأ الإصلاح، ولماذا؟" : "What should I fix first, and why?"];
   const top = findings[0];
-  if (top) out.push(ar ? `اشرح ${top.id} بلغة بسيطة وما أثره على العمل` : `Explain ${top.id} in plain language — what is the business impact?`);
+  if (top) out.push(ar ? `اشرح ${top.id} بلغة بسيطة وما أثره على العمل` : `Explain ${top.id} in plain language. What is the business impact?`);
   const ctx = findings.find((f) => f.status === "manual_review_required");
   if (ctx) out.push(ar ? `هل يسمح ${ctx.id} لأي شخص بتغيير البيانات؟ ولماذا يحتاج قرارًا بشريًا؟` : `Does ${ctx.id} let anyone change data? Why does it need a human decision?`);
   const tested = findings.find((f) => f.functional_test === "passed") ?? findings.find((f) => f.functional_test === "not_run");
-  if (tested) out.push(ar ? `ماذا يثبت اختبار التحقق الخاص بـ ${tested.id} وما الذي لا يثبته؟` : `What does the verification test for ${tested.id} prove — and not prove?`);
+  if (tested) out.push(ar ? `ماذا يثبت اختبار التحقق الخاص بـ ${tested.id} وما الذي لا يثبته؟` : `What does the verification test for ${tested.id} prove, and what does it not prove?`);
   return out.slice(0, 4);
 }
 

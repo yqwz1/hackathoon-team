@@ -118,7 +118,7 @@ def test_uat03_service_role_vs_public_select_remediation_differ():
     a = " ".join(explain(sr, "en")["remediation"])
     b = " ".join(explain(_policy_finding("select"), "en")["remediation"])
     assert "rotate" in a and "server-side" in a and "anon key" in a
-    assert "do not remove legitimate public catalogue access" in b and "rotate" not in b
+    assert "Do not remove legitimate public catalogue access" in b and "rotate" not in b
 
 
 # ---------------------------------------------------------------- UAT-04 / UAT-05 scope + assistant mode from server config
@@ -157,7 +157,7 @@ def test_uat06_unknown_id_message_ar_en_and_no_substitution():
         "النتيجة F-999 غير موجودة في الفحص الحالي. يمكنك طلب شرح إحدى النتائج التالية: F-001، F-002، F-003."
     assert "does not exist in the current scan" in unknown_message(["F-999"], ["F-001"], "en")
     a = rule_based_answer("اشرح F-999", fs, "ar", "simple")
-    assert a.referenced_findings == [] and "F-001 —" not in a.answer      # no unrelated finding explained
+    assert a.referenced_findings == [] and "F-001:" not in a.answer      # no unrelated finding explained
 
 
 def test_uat06_api_mixed_valid_invalid(client, demo_scan):
@@ -271,7 +271,7 @@ def test_uat13_review_lifecycle_and_report(client, fixed_scan):
 def test_uat14_passport_wording(client, demo_scan):
     h, d = demo_scan
     rep = client.get(f"/api/scans/{d['id']}/report", headers=h).json()
-    assert rep["report_title"] == {"en": "Security Passport — Automated Security Assessment Report", "ar": "جواز الأمان — تقرير فحص أمني آلي"}
+    assert rep["report_title"] == {"en": "Security Passport: Automated Security Assessment Report", "ar": "جواز الأمان: تقرير فحص أمني آلي"}
     for phrase in ("not a formal security certification", "does not guarantee the absence of vulnerabilities", "human review"):
         assert phrase in rep["disclaimer"]["en"]
     assert "مراجعة بشرية" in rep["disclaimer"]["ar"]

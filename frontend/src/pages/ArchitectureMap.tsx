@@ -102,7 +102,7 @@ export default function ArchitectureMap() {
         id: n.id, position: { x: X0 + c * W, y: r * LANE_H }, data: { label: `${n.label}${n.findings.length ? `  •  ${n.findings.length}` : ""}` },
         ariaLabel: `${n.path}, ${n.findings.length} findings`,
         style: { background: "#111E30", color: "#F1F5F9", border: `1.5px solid ${sel === n.id ? "#31D9AD" : color}`, borderRadius: 8,
-                 fontSize: 12, fontFamily: '"IBM Plex Mono", monospace', width: 180, padding: 8, boxShadow: sel === n.id ? "0 0 0 3px #31D9AD33" : "none" },
+                 fontSize: 12, fontFamily: '"JetBrains Mono", ui-monospace, monospace', width: 180, padding: 8, boxShadow: sel === n.id ? "0 0 0 3px #31D9AD33" : "none" },
       };
     });
     const headers: Node[] = lanes.map((k, i) => ({ id: `h-${k}`, position: { x: 0, y: i * LANE_H + 8 }, data: { label: KIND_LABEL[k]?.[lang] ?? k },

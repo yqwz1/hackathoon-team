@@ -37,7 +37,7 @@ export default function ReportPage() {
       <article className="print-sheet panel mx-auto max-w-4xl overflow-hidden p-5 sm:p-10">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
           <div className="flex items-center gap-4"><LogoMark size={48} />
-            <div><h1 className="text-2xl font-semibold" data-testid="report-title">{r.report_title[lang]}</h1><p className="meta">MANA'A · مناعة — {r.app_version}</p></div></div>
+            <div><h1 className="text-2xl font-semibold" data-testid="report-title">{r.report_title[lang]}</h1><p className="meta">MANA'A · مناعة · {r.app_version}</p></div></div>
           <p className="text-sm text-muted">{t("rep.generated")}: {fmt(r.generated_at)}</p>
         </header>
 

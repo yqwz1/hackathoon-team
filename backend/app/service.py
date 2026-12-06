@@ -27,12 +27,12 @@ from .verification import available_test, run_defensive_test
 from .workspace import copy_tree_clean, fingerprint, new_id, remove_tree, write_scanner_controls
 
 DEMO_PROJECTS = {
-    "nakhla-market": {"dir": "shopfront-vulnerable", "name": "Nakhla Market (demo) — original",
+    "nakhla-market": {"dir": "shopfront-vulnerable", "name": "Nakhla Market (demo, original)",
                       "description": {"en": "Fictional e-commerce app (Express API, React components, Supabase migration) with deliberately insecure, synthetic fixtures.",
                                       "ar": "تطبيق متجر إلكتروني خيالي (واجهة Express ومكونات React وملف ترحيل Supabase) يحتوي على نماذج اصطناعية غير آمنة عمدًا."}},
-    "nakhla-market-fixed": {"dir": "shopfront-fixed", "name": "Nakhla Market (demo) — corrected",
-                            "description": {"en": "The same fictional app with reviewed, corrected code — use it to compare before and after.",
-                                            "ar": "التطبيق الخيالي نفسه بعد تصحيح الشيفرة ومراجعتها — استخدمه للمقارنة قبل وبعد."}},
+    "nakhla-market-fixed": {"dir": "shopfront-fixed", "name": "Nakhla Market (demo, corrected)",
+                            "description": {"en": "The same fictional app with reviewed, corrected code. Use it to compare before and after.",
+                                            "ar": "التطبيق الخيالي نفسه بعد تصحيح الكود ومراجعته. استخدمه للمقارنة قبل التصحيح وبعده."}},
 }
 
 
@@ -351,7 +351,7 @@ class ScanStore:
                     scan.events.append({"at": now_iso(), "finding_id": f2.id, "status": f2.remediation_status.value,
                                         "detail": f"Defensive test re-run after fixing {f.id} passed."})
             if new_issues:
-                detail += f" Note: {len(new_issues)} new finding(s) appeared in this file after the change — review required."
+                detail += f" Note: {len(new_issues)} new finding(s) appeared in this file after the change. Review required."
             baseline = scan.verifications.get(f.id, {}).get("baseline_test")
             scan.verifications[f.id] = {"baseline_test": baseline, "rescan_ms": dur, "still_detected": bool(still), "defensive_test": test,
                                         "new_findings_in_file": [{"rule_id": w.rule_id, "line": w.line} for w in new_issues],

@@ -16,20 +16,20 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "backend" / "app" / "evidence"
 
 RUNS = [
-    ("original-2026.12.0", "original", "Original set — frozen result", "مجموعة التقييم الأصلية — النتيجة المجمّدة",
+    ("original-2026.12.0", "original", "Original set: frozen result", "مجموعة التقييم الأصلية: النتيجة المجمّدة",
      "The first recorded evaluation of ruleset 2026.12.0.", "أول تقييم مسجّل لمجموعة القواعد 2026.12.0."),
-    ("original-2026.12.0-rerun", "original", "Original set — reproducibility rerun", "المجموعة الأصلية — إعادة تشغيل للتحقق من التكرار",
-     "Same rules, same fixtures, rerun to check the result is reproducible.", "القواعد والنماذج نفسها، أُعيد تشغيلها للتحقق من قابلية تكرار النتيجة."),
-    ("original-set-revised-rules", "original", "Original set — revised rules (development set, not independent)",
-     "المجموعة الأصلية — القواعد المنقّحة (مجموعة تطوير، وليست مستقلة)",
+    ("original-2026.12.0-rerun", "original", "Original set: reproducibility rerun", "المجموعة الأصلية: إعادة تشغيل للتحقق من تكرار النتيجة",
+     "Same rules, same fixtures, rerun to check the result is reproducible.", "القواعد والأمثلة نفسها، أُعيد تشغيلها للتحقق من قابلية تكرار النتيجة."),
+    ("original-set-revised-rules", "original", "Original set: revised rules (development set, not independent)",
+     "المجموعة الأصلية: القواعد المنقّحة (مجموعة تطوير، وليست مستقلة)",
      "The rules were revised after studying these misses, so this result is not an independent estimate.",
      "نُقّحت القواعد بعد دراسة الأخطاء في هذه المجموعة، لذا فهذه النتيجة ليست تقديرًا مستقلًا."),
-    ("heldout-original-rules", "heldout", "Held-out set — original rules (baseline)", "المجموعة المحجوزة — القواعد الأصلية (خط الأساس)",
+    ("heldout-original-rules", "heldout", "Held-out set: original rules (baseline)", "المجموعة المحجوزة: القواعد الأصلية (خط الأساس)",
      "Held-out fixtures committed before any rule change, scanned with the original rules.",
-     "نماذج محجوزة حُفظت قبل أي تعديل على القواعد، وفُحصت بالقواعد الأصلية."),
-    ("heldout-revised-rules", "heldout", "Held-out set — revised rules (independent result)", "المجموعة المحجوزة — القواعد المنقّحة (النتيجة المستقلة)",
+     "أمثلة محجوزة حُفظت قبل أي تعديل على القواعد، وفُحصت بالقواعد الأصلية."),
+    ("heldout-revised-rules", "heldout", "Held-out set: revised rules (independent result)", "المجموعة المحجوزة: القواعد المنقّحة (النتيجة المستقلة)",
      "The headline result: rules revised on the original set, measured on fixtures they were not tuned on.",
-     "النتيجة الرئيسية: قواعد نُقّحت على المجموعة الأصلية وقيست على نماذج لم تُضبط عليها."),
+     "النتيجة الرئيسية: قواعد نُقّحت على المجموعة الأصلية وقيست على أمثلة لم تُضبط عليها."),
 ]
 
 

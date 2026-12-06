@@ -294,7 +294,7 @@ def main() -> int:
             pg.wait_for_selector("text=Reviewed fix template")
             d_ = pg.locator("pre[aria-label='Code diff']").count() == 1
             pg.goto(f"{BASE}/scan/{sid}/report"); pg.wait_for_selector("[data-testid=report-title]")
-            e = pg.locator("[data-testid=report-title]").inner_text() == "Security Passport — Automated Security Assessment Report"
+            e = pg.locator("[data-testid=report-title]").inner_text() == "Security Passport: Automated Security Assessment Report"
             rec("UAT-17", "preserved: ID search, scanner filter, map selection, diff preview, passport", "all true",
                 dict(id_search=a, scanner_filter=b_, map_select=c, diff=d_, passport=e), all([a, b_, c, d_, e]))
         safe("UAT-17", "regressions", uat17)
@@ -317,11 +317,12 @@ def main() -> int:
             pg.evaluate("localStorage.setItem('manaa.lang','ar')")
             pg.goto(f"{BASE}/scan/{sid}/report"); pg.wait_for_selector("[data-testid=report-title]")
             t = pg.locator("[data-testid=report-title]").inner_text()
-            rec("UAT-14", "Arabic passport title", "جواز الأمان — تقرير فحص أمني آلي", t, t == "جواز الأمان — تقرير فحص أمني آلي")
+            rec("UAT-14", "Arabic passport title", "جواز الأمان: تقرير فحص أمني آلي", t, t == "جواز الأمان: تقرير فحص أمني آلي")
             pg.screenshot(path=str(SHOTS / "uat14-passport-ar.png"), full_page=True)
             pg.goto(f"{BASE}/scan/{sid}/assistant"); pg.wait_for_selector("[data-testid=assistant-mode]")
             mode = pg.locator("[data-testid=assistant-mode]").inner_text()
-            rec("UAT-05c", "Arabic assistant mode wording", "تعمل النسخة التجريبية حاليًا بمساعد أمني قائم على قاعدة معرفية…", mode[:60], "قاعدة معرفية" in mode)
+            rec("UAT-05c", "Arabic assistant mode wording", "يذكر الوضع الفعلي: مساعد يعتمد على قاعدة معرفة، أو ذكاء اصطناعي توليدي مباشر", mode[:60],
+                "قاعدة معرفة" in mode or "الذكاء الاصطناعي التوليدي المباشر مفعّل" in mode)
             pg.get_by_role("textbox").fill("اشرح F-999"); pg.keyboard.press("Enter")
             pg.wait_for_selector("[data-testid=unknown-notice]")
             n = pg.locator("[data-testid=unknown-notice]").inner_text()

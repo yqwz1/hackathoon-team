@@ -527,7 +527,7 @@ STATUS_TEXT = {
            "corroborated": "رصده محركان مستقلان في الموقع نفسه (مُعزَّز، لكنه غير مُتحقق منه)",
            "potential_weakness": "ضعف محتمل يحتاج إلى مراجعة بشرية",
            "manual_review_required": "يعتمد على السياق: يجب أن يقرر شخص ما إذا كانت مشكلة",
-           "independently_verified": "تم التحقق منه بشكل مستقل باختبار وظيفي مُراجَع على شيفرة العرض",
+           "independently_verified": "تم التحقق منه بشكل مستقل باختبار وظيفي مُراجَع على كود المشروع التجريبي",
            "not_assessed": "لم يُقيَّم"},
 }
 SEV_AR = {"critical": "حرج", "high": "مرتفع", "medium": "متوسط", "low": "منخفض", "info": "معلومة"}
@@ -555,13 +555,13 @@ def rule_based_answer(question: str, findings: list[Finding], lang: str, audienc
             loc = f"{f.file}:{f.line}" if f.line else f.file
             steps = "\n".join(f"- {x}" for x in e["remediation"])
             if L == "ar":
-                parts.append(f"**{f.id} — {e['title']}** ({SEV_AR[f.severity.value]}، {e['cwe']}) في `{loc}`\n"
+                parts.append(f"**{f.id}: {e['title']}** ({SEV_AR[f.severity.value]}، {e['cwe']}) في `{loc}`\n"
                              f"ما الذي رُصد: {e['detected']}\nلماذا: {e['why']}\nالأثر المدعوم بالدليل: {e['impact']}\n"
                              f"خطوات الإصلاح:\n{steps}\nحالة الدليل: {e['evidence_status']}." +
                              (f"\nيتطلب قرارًا بشريًا: {e['context_question']}" if e["context_required"] and e["context_question"] else "") +
                              (f"\n{e['secret_notice']}" if e["secret_notice"] else ""))
             else:
-                parts.append(f"**{f.id} — {e['title']}** ({f.severity.value}, {e['cwe']}) in `{loc}`\n"
+                parts.append(f"**{f.id}: {e['title']}** ({f.severity.value}, {e['cwe']}) in `{loc}`\n"
                              f"What was detected: {e['detected']}\nWhy: {e['why']}\nImpact supported by the evidence: {e['impact']}\n"
                              f"Remediation:\n{steps}\nEvidence status: {e['evidence_status']}." +
                              (f"\nNeeds a human decision: {e['context_question']}" if e["context_required"] and e["context_question"] else "") +
@@ -573,8 +573,8 @@ def rule_based_answer(question: str, findings: list[Finding], lang: str, audienc
         ordered = sorted(open_f, key=lambda f: (SEVERITY_ORDER[f.severity.value], 0 if f.status.value in ("independently_verified", "corroborated", "scanner_reported") else 1))
         top = ordered[:5]
         if not findings:
-            text = {"en": "No findings were reported by the scanners that ran. This does not prove the project is secure — check the coverage and limitations panel for what was not assessed.",
-                    "ar": "لم تُبلغ الماسحات التي عملت عن أي نتائج. هذا لا يثبت أن المشروع آمن — راجع لوحة التغطية والقيود لمعرفة ما لم يُقيَّم."}[L]
+            text = {"en": "No findings were reported by the scanners that ran. This does not prove the project is secure. Check the coverage and limitations panel for what was not assessed.",
+                    "ar": "لم تُبلغ محركات الفحص التي عملت عن أي نتائج. هذا لا يثبت أن المشروع آمن، لذا راجع لوحة التغطية والقيود لمعرفة ما لم يُقيَّم."}[L]
         else:
             head = {"en": f"There are {len(open_f)} open finding(s). Suggested order, highest severity and strongest evidence first:",
                     "ar": f"توجد {len(open_f)} نتيجة مفتوحة. الترتيب المقترح، الأعلى خطورة والأقوى دليلًا أولًا:"}[L]
@@ -583,11 +583,11 @@ def rule_based_answer(question: str, findings: list[Finding], lang: str, audienc
                 from .explain import display_title
                 t = display_title(f, L)
                 sev = SEV_AR[f.severity.value] if L == "ar" else f.severity.value
-                lines.append(f"{i}. **{f.id}** — {t} ({sev}) — `{f.file}`")
+                lines.append(f"{i}. **{f.id}**: {t} ({sev}), `{f.file}`")
             tail = {"en": "Ask about a specific ID (for example “Explain F-001”) for impact and remediation details.",
                     "ar": "اسأل عن معرّف محدد (مثل «اشرح F-001») لمعرفة الأثر وطريقة الإصلاح."}[L]
             text = head + "\n" + "\n".join(lines) + "\n\n" + tail
         refs_out = [f.id for f in top] if findings else []
-    lim = {"en": "Rule-based explanation generated from MANA'A's curated knowledge base (CWE / OWASP) — not generative AI.",
-           "ar": "شرح قائم على القواعد من قاعدة معرفة مناعة (CWE / OWASP) — وليس ذكاءً اصطناعيًا توليديًا."}[L]
+    lim = {"en": "Rule-based explanation generated from MANA'A's curated knowledge base (CWE / OWASP), not generative AI.",
+           "ar": "شرح قائم على القواعد من قاعدة معرفة مناعة (CWE / OWASP)، وليس ذكاءً اصطناعيًا توليديًا."}[L]
     return AIAnswer(answer=text, referenced_findings=refs_out, confidence="medium", limitations=lim)

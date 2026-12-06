@@ -126,7 +126,7 @@ export default function Dashboard() {
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             {Object.entries(cov.files_by_language).map(([k, v]) => (<Fragment key={k}><dt className="text-muted">{k}</dt><dd className="tabular-nums">{v}</dd></Fragment>))}
             <dt className="text-muted">{t("dash.deps")}</dt>
-            <dd>{t(`cov.${cov.dependency_coverage}` as never)} — {t("dash.deps.resolved", { r: cov.dependencies_resolved, t: cov.dependencies_total })}</dd>
+            <dd>{t(`cov.${cov.dependency_coverage}` as never)}{lang === "ar" ? "، " : ", "}{t("dash.deps.resolved", { r: cov.dependencies_resolved, t: cov.dependencies_total })}</dd>
           </dl>
           <h3 className="mt-6 text-sm font-semibold">{t("dash.limits")}</h3>
           <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted">

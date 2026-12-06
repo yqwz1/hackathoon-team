@@ -59,7 +59,7 @@ export default function Landing() {
             <LogoMark size={40} />
             <span className="text-lg" lang={lang === "ar" ? "en" : "ar"} dir={lang === "ar" ? "ltr" : "rtl"}>{lang === "ar" ? "Build with AI. Launch with Confidence." : "ابنِ بالذكاء، وأطلق بثقة."}</span>
           </div>
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{t("landing.h1")}</h1>
+          <h1 className={lang === "ar" ? "max-w-[22ch] text-[1.85rem] font-semibold leading-[1.5] sm:text-[2.35rem]" : "max-w-[20ch] text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"}>{t("landing.h1")}</h1>
           <p className="mt-6 max-w-[60ch] text-lg text-muted">{t("landing.lead")}</p>
           <div className="mt-9 flex min-h-[3.25rem] flex-wrap gap-3">
             {cs.state === "loading" ? (

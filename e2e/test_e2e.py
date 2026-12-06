@@ -113,7 +113,7 @@ with sync_playwright() as p:
     shot(page, "10-remediation-verified-desktop-en")
 
     page.get_by_role("link", name="Security passport").click()
-    expect(page.locator("[data-testid=report-title]")).to_have_text("Security Passport — Automated Security Assessment Report")
+    expect(page.locator("[data-testid=report-title]")).to_have_text("Security Passport: Automated Security Assessment Report")
     check("passport disclaimer lists what it is not", "not a formal security certification" in page.locator("[data-testid=report-disclaimer]").inner_text())
     shot(page, "11-passport-desktop-en")
     page.emulate_media(media="print")
@@ -129,7 +129,7 @@ with sync_playwright() as p:
     page.locator("aside").get_by_role("button", name="العربية").click()
     check("html dir=rtl after switching to Arabic", page.evaluate("document.documentElement.dir") == "rtl")
     page.goto(f"{BASE}/scan/{sid}")
-    expect(page.get_by_role("heading", name="حالة الماسحات")).to_be_visible()
+    expect(page.get_by_role("heading", name="حالة محركات الفحص")).to_be_visible()
     check("backend scanner messages shown in Arabic", page.locator("text=Gitleaks binary not installed").count() == 0)
     shot(page, "14-dashboard-desktop-ar")
     page.goto(f"{BASE}/scan/{sid}/findings")
@@ -187,7 +187,7 @@ with sync_playwright() as p:
         check(f"no horizontal overflow mobile {path}", ov <= 1)
     mp.evaluate("localStorage.setItem('manaa.lang','ar')")
     mp.goto(f"{BASE}/scan/{msid}")
-    mp.wait_for_selector("text=حالة الماسحات")
+    mp.wait_for_selector("text=حالة محركات الفحص")
     shot(mp, "21-dashboard-mobile-ar")
 
     # keyboard: skip link is first focusable and visible on focus

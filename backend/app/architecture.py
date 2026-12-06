@@ -29,7 +29,7 @@ WHY_AR = {
     "Imports a database client": "يستورد عميل قاعدة بيانات",
     "React component or client-side path": "مكوّن React أو مسار يعمل في المتصفح",
     "Server-side path or imports Express": "مسار على الخادم أو يستورد Express",
-    "Source module": "وحدة شيفرة مصدرية",
+    "Source module": "وحدة من الكود المصدري",
 }
 
 
@@ -144,4 +144,4 @@ def build_map(project_dir: Path, findings: list[Finding], limit: int = 80) -> di
     kinds = sorted({n["kind"] for n in nodes})
     return {"nodes": nodes, "edges": edges, "kinds": kinds, "truncated": len(files) > limit,
             "method": "Static classification of file paths and import statements; no code was executed.",
-            "method_ar": "تصنيف ساكن لمسارات الملفات وعبارات الاستيراد؛ ولم تُنفَّذ أي شيفرة."}
+            "method_ar": "تصنيف بالتحليل الثابت لمسارات الملفات وعبارات الاستيراد؛ ولم يُشغَّل أي كود."}

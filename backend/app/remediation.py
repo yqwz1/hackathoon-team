@@ -26,7 +26,7 @@ FIX_NOTES = {
     },
     "jwt-secret-from-env": {
         "en": "Reads the signing key from the server-side JWT_SECRET environment variable. You must set JWT_SECRET in your deployment and rotate the key that was exposed in source.",
-        "ar": "يقرأ مفتاح التوقيع من متغير البيئة JWT_SECRET على الخادم. يجب ضبط JWT_SECRET في بيئة النشر وتدوير المفتاح الذي كُشف في الشيفرة.",
+        "ar": "يقرأ مفتاح التوقيع من متغير البيئة JWT_SECRET على الخادم. يجب ضبط JWT_SECRET في بيئة النشر وتدوير المفتاح الذي كُشف في الكود.",
     },
     "cors-allowlist-from-env": {
         "en": "Replaces the wildcard with an explicit allowlist read from ALLOWED_ORIGINS (comma-separated). Set it to your real front-end origins.",
@@ -50,7 +50,7 @@ TEMPLATE_FOLLOW_UP = {
         "ar": "إذا كانت هذه التجزئة تحمي كلمات مرور فإن SHA-256 ليس خوارزمية لكلمات المرور: انتقل إلى bcrypt أو scrypt أو Argon2 وخطط لإعادة تجزئة القيم المخزنة."},
     "jwt-secret-from-env": {
         "en": "Set JWT_SECRET in the server environment and rotate the key that was exposed in source; existing tokens signed with it remain forgeable until rotation.",
-        "ar": "اضبط JWT_SECRET في بيئة الخادم ودوّر المفتاح الذي كُشف في الشيفرة؛ تبقى الرموز الموقعة به قابلة للتزوير حتى التدوير."},
+        "ar": "اضبط JWT_SECRET في بيئة الخادم ودوّر المفتاح الذي كُشف في الكود؛ تبقى الرموز الموقعة به قابلة للتزوير حتى التدوير."},
     "cors-allowlist-from-env": {
         "en": "Set ALLOWED_ORIGINS to your real front-end origins; if it is empty, all cross-origin requests are refused and the front-end may stop working.",
         "ar": "اضبط ALLOWED_ORIGINS على مصادر الواجهة الحقيقية؛ إذا كان فارغًا تُرفض كل الطلبات عبر المصادر وقد تتوقف الواجهة عن العمل."},

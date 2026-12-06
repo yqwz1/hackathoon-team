@@ -38,7 +38,7 @@ export function CoverageBreakdown({ cov, print }: { cov: Coverage; print?: boole
             <tbody>{cov.entries.map((e) => (
               <tr key={e.path} className="border-t border-line align-top">
                 <td className="py-1.5 pe-3 font-mono" dir="ltr">{e.path}</td>
-                <td className="py-1.5"><span className="text-ink">{t(`cov.class.${e.category}` as never)}</span> — <span className="text-muted">{e.reason_text?.[lang] ?? e.reason}</span></td>
+                <td className="py-1.5"><span className="text-ink">{t(`cov.class.${e.category}` as never)}</span>: <span className="text-muted">{e.reason_text?.[lang] ?? e.reason}</span></td>
               </tr>))}</tbody>
           </table></div>
         </details>

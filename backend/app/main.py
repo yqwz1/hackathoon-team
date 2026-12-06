@@ -566,7 +566,7 @@ def report(scan=Depends(completed_scan)):
         by_sev[f.severity.value] += 1
     return {
         "report_type": "MANA'A Security Passport", "report_title": {
-            "en": "Security Passport — Automated Security Assessment Report", "ar": "جواز الأمان — تقرير فحص أمني آلي"},
+            "en": "Security Passport: Automated Security Assessment Report", "ar": "جواز الأمان: تقرير فحص أمني آلي"},
         "reviews": review_counts(scan), "counts": scan_counts(scan), "generated_at": __import__("datetime").datetime.now(
             __import__("datetime").timezone.utc).isoformat(timespec="seconds"),
         "project_name": scan.project_name, "scan_id": scan.id, "source": scan.source,
@@ -582,7 +582,7 @@ def report(scan=Depends(completed_scan)):
                    "only the assessed scope, the evidence available to the scanners and the time of the scan. Context-dependent "
                    "findings may still need human review."),
             "ar": ("جواز الأمان تقرير فحص أمني آلي. وهو ليس شهادة أمنية رسمية ولا تدقيقًا ولا ضمانًا، ولا يضمن خلو المشروع "
-                   "من الثغرات. ويعكس فقط النطاق الذي فُحص والأدلة المتاحة للماسحات ووقت الفحص. وقد تحتاج النتائج المعتمدة على "
+                   "من الثغرات. ويعكس فقط النطاق الذي فُحص والأدلة المتاحة لمحركات الفحص ووقت الفحص. وقد تحتاج النتائج المعتمدة على "
                    "السياق إلى مراجعة بشرية.")},
     }
 

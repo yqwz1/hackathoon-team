@@ -4,7 +4,12 @@
 
 @layer base {
   html { color-scheme: dark; }
-  body { @apply bg-navy text-ink font-sans antialiased; font-feature-settings: "kern"; }
+  body { @apply bg-navy text-ink font-sans antialiased; font-feature-settings: "kern", "cv11"; letter-spacing: -0.005em; }
+  /* Arabic interface: IBM Plex Sans Arabic, no negative tracking (it breaks joined letters), a little more leading. */
+  html[lang="ar"] body { @apply font-arabic; letter-spacing: 0; font-feature-settings: "kern"; line-height: 1.75; }
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { letter-spacing: 0; line-height: 1.45; }
+  html[lang="ar"] .tracking-tight { letter-spacing: 0; }
+  code, pre, kbd, samp { @apply font-mono; font-size: 0.92em; font-variant-ligatures: none; }
   :focus-visible { outline: 2px solid #31D9AD; outline-offset: 2px; border-radius: 4px; }
   ::selection { background: #31D9AD44; }
   .recharts-wrapper *:focus, .recharts-surface:focus { outline: none; }

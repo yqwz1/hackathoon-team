@@ -4,7 +4,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, Field, computed_field, field_validator
 
 
 class Severity(str, Enum):
@@ -58,6 +58,12 @@ class Finding(BaseModel):
     corroborated_by: list[str] = Field(default_factory=list)
     fix_available: bool = False
     fix_kind: Optional[str] = None     # "template" | "manual"
+
+    @field_validator("owasp")
+    @classmethod
+    def _owasp_label(cls, v: Optional[str]) -> Optional[str]:
+        # "A03:2021 - Injection" -> "A03:2021 Injection" (no hyphen used as a separator in the interface)
+        return " ".join(v.replace(" - ", " ").split()) if v else v
     remediation_status: RemediationStatus = RemediationStatus.none
     is_secret: bool = False
     follow_up: Optional[str] = None    # manual steps still required after an applied template fix

@@ -60,7 +60,7 @@ with sync_playwright() as p:
     pg.locator("[data-testid=evaluation]").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
     pg.screenshot(path=str(OUT / "v2-evaluation-en.png"))
     pg.evaluate("localStorage.setItem('manaa.lang','ar')")
-    pg.goto(f"{BASE}/scan/{sid}"); pg.wait_for_selector("text=حالة الماسحات"); pg.wait_for_timeout(600)
+    pg.goto(f"{BASE}/scan/{sid}"); pg.wait_for_selector("text=حالة محركات الفحص"); pg.wait_for_timeout(600)
     pg.screenshot(path=str(OUT / "v2-dashboard-ar.png"))
     pg.goto(f"{BASE}/scan/{sid}/findings/{pol}"); pg.wait_for_selector("[data-testid=ex-detected]")
     pg.locator("[data-testid=explanation]").scroll_into_view_if_needed(); pg.wait_for_timeout(300)

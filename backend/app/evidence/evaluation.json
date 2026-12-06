@@ -22,8 +22,8 @@
    "id": "original-2026.12.0",
    "dataset": "original",
    "label": {
-    "en": "Original set — frozen result",
-    "ar": "مجموعة التقييم الأصلية — النتيجة المجمّدة"
+    "en": "Original set: frozen result",
+    "ar": "مجموعة التقييم الأصلية: النتيجة المجمّدة"
    },
    "note": {
     "en": "The first recorded evaluation of ruleset 2026.12.0.",
@@ -98,12 +98,12 @@
    "id": "original-2026.12.0-rerun",
    "dataset": "original",
    "label": {
-    "en": "Original set — reproducibility rerun",
-    "ar": "المجموعة الأصلية — إعادة تشغيل للتحقق من التكرار"
+    "en": "Original set: reproducibility rerun",
+    "ar": "المجموعة الأصلية: إعادة تشغيل للتحقق من تكرار النتيجة"
    },
    "note": {
     "en": "Same rules, same fixtures, rerun to check the result is reproducible.",
-    "ar": "القواعد والنماذج نفسها، أُعيد تشغيلها للتحقق من قابلية تكرار النتيجة."
+    "ar": "القواعد والأمثلة نفسها، أُعيد تشغيلها للتحقق من قابلية تكرار النتيجة."
    },
    "evaluated_at": "2026-12-05T18:52:17+00:00",
    "ruleset": "2026.12.0",
@@ -174,8 +174,8 @@
    "id": "original-set-revised-rules",
    "dataset": "original",
    "label": {
-    "en": "Original set — revised rules (development set, not independent)",
-    "ar": "المجموعة الأصلية — القواعد المنقّحة (مجموعة تطوير، وليست مستقلة)"
+    "en": "Original set: revised rules (development set, not independent)",
+    "ar": "المجموعة الأصلية: القواعد المنقّحة (مجموعة تطوير، وليست مستقلة)"
    },
    "note": {
     "en": "The rules were revised after studying these misses, so this result is not an independent estimate.",
@@ -241,12 +241,12 @@
    "id": "heldout-original-rules",
    "dataset": "heldout",
    "label": {
-    "en": "Held-out set — original rules (baseline)",
-    "ar": "المجموعة المحجوزة — القواعد الأصلية (خط الأساس)"
+    "en": "Held-out set: original rules (baseline)",
+    "ar": "المجموعة المحجوزة: القواعد الأصلية (خط الأساس)"
    },
    "note": {
     "en": "Held-out fixtures committed before any rule change, scanned with the original rules.",
-    "ar": "نماذج محجوزة حُفظت قبل أي تعديل على القواعد، وفُحصت بالقواعد الأصلية."
+    "ar": "أمثلة محجوزة حُفظت قبل أي تعديل على القواعد، وفُحصت بالقواعد الأصلية."
    },
    "evaluated_at": "2026-12-05T18:54:17+00:00",
    "ruleset": "2026.12.0",
@@ -333,12 +333,12 @@
    "id": "heldout-revised-rules",
    "dataset": "heldout",
    "label": {
-    "en": "Held-out set — revised rules (independent result)",
-    "ar": "المجموعة المحجوزة — القواعد المنقّحة (النتيجة المستقلة)"
+    "en": "Held-out set: revised rules (independent result)",
+    "ar": "المجموعة المحجوزة: القواعد المنقّحة (النتيجة المستقلة)"
    },
    "note": {
     "en": "The headline result: rules revised on the original set, measured on fixtures they were not tuned on.",
-    "ar": "النتيجة الرئيسية: قواعد نُقّحت على المجموعة الأصلية وقيست على نماذج لم تُضبط عليها."
+    "ar": "النتيجة الرئيسية: قواعد نُقّحت على المجموعة الأصلية وقيست على أمثلة لم تُضبط عليها."
    },
    "evaluated_at": "2026-12-05T18:55:10+00:00",
    "ruleset": "2026.12.1",

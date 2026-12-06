@@ -15,8 +15,10 @@ export default {
         sev: { critical: "#EF6666", high: "#F6AA61", medium: "#E4C265", low: "#72A9EB", info: "#94A3B8" },
       },
       fontFamily: {
-        sans: ['"IBM Plex Sans Arabic"', "system-ui", "sans-serif"],
-        mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
+        // English UI: Inter (Arabic glyphs fall back to IBM Plex Sans Arabic). Arabic UI: see index.css [lang="ar"].
+        sans: ["Inter", '"IBM Plex Sans Arabic"', "system-ui", "sans-serif"],
+        arabic: ['"IBM Plex Sans Arabic"', "Inter", "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       fontSize: {
         // modular scale ~1.25
