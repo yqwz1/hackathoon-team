@@ -23,6 +23,7 @@ class FakeProvider:
 
 def ask(client, h, sid, **body):
     body.setdefault("question", "What should I fix first?")
+    body.setdefault("ai_consent", True)
     return client.post(f"/api/scans/{sid}/assistant", headers=h, json=body).json()
 
 

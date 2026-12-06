@@ -30,9 +30,19 @@ class Settings:
     anthropic_api_key: str = field(default_factory=lambda: os.environ.get("ANTHROPIC_API_KEY", ""))
     anthropic_model: str = field(default_factory=lambda: os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5"))
     ai_enabled: bool = field(default_factory=lambda: _bool("AI_ENABLED", True))
-    ai_timeout_s: int = field(default_factory=lambda: _int("AI_TIMEOUT_SECONDS", 30))
-    ai_max_output_tokens: int = field(default_factory=lambda: _int("AI_MAX_OUTPUT_TOKENS", 900))
-    ai_daily_request_limit: int = field(default_factory=lambda: _int("AI_DAILY_REQUEST_LIMIT", 300))
+    # Provider selection: "gemini" | "anthropic" | "none". Empty = whichever provider has a key (Gemini first).
+    ai_provider_setting: str = field(default_factory=lambda: os.environ.get("AI_PROVIDER", "").strip().lower())
+    gemini_api_key: str = field(default_factory=lambda: os.environ.get("GEMINI_API_KEY", ""))
+    # Stable Flash-Lite model listed as "Free of charge" on the Gemini API free tier (verified 6 Dec 2026).
+    gemini_model: str = field(default_factory=lambda: os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite").strip())
+    # The Gemini free tier may use submitted content to improve Google's products, so by default only the bundled
+    # synthetic demo projects may be sent to it (uploads never are).
+    ai_demo_only: bool = field(default_factory=lambda: _bool("AI_DEMO_ONLY", True))
+    ai_rpm_limit: int = field(default_factory=lambda: _int("AI_RPM_LIMIT", 8))          # server-wide requests per minute
+    ai_concurrency: int = field(default_factory=lambda: max(1, _int("AI_CONCURRENCY", 2)))
+    ai_timeout_s: int = field(default_factory=lambda: _int("AI_TIMEOUT_SECONDS", 25))
+    ai_max_output_tokens: int = field(default_factory=lambda: _int("AI_MAX_OUTPUT_TOKENS", 1200))
+    ai_daily_request_limit: int = field(default_factory=lambda: _int("AI_DAILY_REQUEST_LIMIT", 200))
     ai_session_request_limit: int = field(default_factory=lambda: _int("AI_SESSION_REQUEST_LIMIT", 25))
 
     # Uploads (disabled by default: public deployments serve the controlled demo only)
@@ -66,8 +76,38 @@ class Settings:
     semgrep_bin: str = field(default_factory=lambda: os.environ.get("SEMGREP_BIN", "semgrep"))
 
     @property
+    def ai_provider(self) -> str:
+        """The provider actually in use. Never switches provider or model on its own."""
+        if not self.ai_enabled:
+            return "none"
+        p = self.ai_provider_setting
+        if p == "gemini":
+            return "gemini" if self.gemini_api_key.strip() else "none"
+        if p == "anthropic":
+            return "anthropic" if self.anthropic_api_key.strip() else "none"
+        if p in ("none", "off", "disabled"):
+            return "none"
+        if self.gemini_api_key.strip():
+            return "gemini"
+        if self.anthropic_api_key.strip():
+            return "anthropic"
+        return "none"
+
+    @property
     def ai_available(self) -> bool:
-        return self.ai_enabled and bool(self.anthropic_api_key.strip())
+        return self.ai_provider != "none"
+
+    @property
+    def ai_model(self) -> str | None:
+        return {"gemini": self.gemini_model, "anthropic": self.anthropic_model}.get(self.ai_provider)
+
+    @property
+    def ai_provider_label(self) -> str | None:
+        return {"gemini": "Google Gemini", "anthropic": "Anthropic Claude"}.get(self.ai_provider)
+
+    @property
+    def ai_free_tier(self) -> bool:
+        return self.ai_provider == "gemini"
 
     @property
     def ruleset_version(self) -> str:

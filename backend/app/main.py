@@ -129,8 +129,8 @@ def health():
 @app.get("/api/config")
 def public_config():
     return {"uploads_enabled": cfg.public_uploads_enabled, "ai_available": cfg.ai_available,
-            "ai_provider": "Anthropic Claude" if cfg.ai_available else None,
-            "ai_model": cfg.anthropic_model if cfg.ai_available else None,
+            "ai_provider": cfg.ai_provider_label,
+            "ai_model": cfg.ai_model,
             "limits": {"max_upload_mb": round(cfg.max_upload_bytes / 1048576, 1), "max_files": cfg.max_file_count,
                        "scan_timeout_s": cfg.scan_timeout_s},
             "retention_minutes": cfg.retention_minutes, "ruleset_version": cfg.ruleset_version,
@@ -354,15 +354,27 @@ class AskBody(BaseModel):
     lang: Lang = "en"
     audience: Literal["simple", "technical"] = "simple"
     share_snippets: bool = False
+    ai_consent: bool = False      # user accepted the external-processing notice for this request
     finding_ids: list[str] = Field(default_factory=list, max_length=5)
 
 
 def assistant_mode() -> dict:
     """The assistant mode actually configured on this server (shown in the UI; never inferred by the client)."""
     if cfg.ai_available:
-        return {"mode": "ai", "provider": "Anthropic Claude", "model": cfg.anthropic_model}
+        return {"mode": "ai", "provider": cfg.ai_provider_label, "provider_id": cfg.ai_provider, "model": cfg.ai_model,
+                "free_tier": cfg.ai_free_tier, "demo_only": cfg.ai_demo_only and cfg.ai_free_tier, "consent_required": True,
+                "limits": {"per_session": cfg.ai_session_request_limit, "per_minute": cfg.ai_rpm_limit, "per_day": cfg.ai_daily_request_limit}}
     return {"mode": "rule_based", "provider": None, "model": None,
             "reason": "no_api_key" if cfg.ai_enabled else "disabled"}
+
+
+# Fallback categories shown to users: "temporarily unavailable" vs. a deliberate knowledge-based answer.
+TEMPORARY = {"quota_exhausted", "timeout", "network_error", "provider_unavailable", "model_unavailable", "busy",
+             "rate_limited", "budget", "invalid_output", "auth_error", "blocked"}
+
+
+def _fallback(kind: str, detail: str) -> dict:
+    return {"fallback_kind": kind, "fallback_reason": detail, "ai_status": "temporarily_unavailable" if kind in TEMPORARY else "not_used"}
 
 
 @app.post("/api/scans/{scan_id}/assistant")
@@ -376,41 +388,67 @@ def assistant(body: AskBody, request: Request, scan=Depends(completed_scan)):
         # Every referenced ID is unknown in THIS scan: answer with the validation message and spend no AI call.
         return {"mode": "validation", "fallback_reason": None, "snippets_shared": [], "answer": notice,
                 "referenced_findings": [], "confidence": "high", "limitations": "", **validation}
+    history: list = getattr(scan, "chat", [])
     provider = ai_mod.get_provider(cfg)
-    fallback_reason = None
-    if provider is not None:
+    fb = None
+    if provider is None:
+        fb = _fallback("not_configured", "AI is not configured on this deployment (no API key)." if cfg.ai_enabled else "AI is disabled by configuration.")
+    elif not body.ai_consent:
+        fb = _fallback("consent_required", "Generative AI was not used: the external-processing notice was not accepted.")
+    elif getattr(provider, "free_tier", False) and cfg.ai_demo_only and scan.source != "demo":
+        fb = _fallback("not_demo", "Generative AI on the free tier is limited to the bundled synthetic demo projects.")
+    else:
         refused = ai_mod.BUDGET.take(cfg, scan.session)
         if refused:
-            provider, fallback_reason = None, f"AI not used: {refused}."
-    if provider is not None:
-        summary = {"project": scan.project_name, "files_analyzed": scan.coverage.files_analyzed,
-                   "scanners": [{"engine": s.engine, "status": s.status} for s in scan.scanners],
-                   "dependency_coverage": scan.coverage.dependency_coverage, "coverage_notes": scan.coverage.notes[:5]}
-        snippets = {}
-        if body.share_snippets:  # explicit, per-request consent
-            ids = [i for i in body.finding_ids if i in known] or refs["valid"]
-            for fid in ids[:3]:
-                f = next(x for x in scan.findings if x.id == fid)
-                snip = ai_mod.sanitized_snippet(scan.original, f, store.secret_locs(scan))
-                if snip:
-                    snippets[fid] = snip
-        question = body.question
-        if refs["unknown"]:
-            question += ("\n\n[MANA'A validation: these IDs do not exist in this scan and must not be explained or "
-                         f"substituted: {', '.join(refs['unknown'])}]")
+            fb = _fallback("busy" if "busy" in refused else "rate_limited" if "per-minute" in refused else "budget",
+                           f"AI not used: {refused}.")
+    question, redacted = ai_mod.sanitize_user_text(body.question)
+    if fb is None:
         try:
-            ans = ai_mod.ask_ai(provider, question, body.lang, body.audience,
-                                ai_mod.build_context(summary, scan.findings, snippets), known)
-            return {"mode": "ai", "provider": provider.name, "model": provider.model, "snippets_shared": sorted(snippets),
-                    **ans.model_dump(), **validation}
+            summary = {"project": scan.project_name, "source": scan.source, "files_analyzed": scan.coverage.files_analyzed,
+                       "scanners": [{"engine": s.engine, "status": s.status} for s in scan.scanners],
+                       "dependency_coverage": scan.coverage.dependency_coverage, "coverage_notes": scan.coverage.notes[:5]}
+            hist_refs = [r for h in history[-2:] for r in h.get("refs", [])]
+            focus = ai_mod.retrieve(question, scan.findings, refs["valid"], hist_refs)
+            snippets = {}
+            if body.share_snippets:  # explicit, per-request consent
+                ids = [i for i in body.finding_ids if i in known] or refs["valid"] or [f.id for f in focus[:2]]
+                for fid in ids[:3]:
+                    f = next(x for x in scan.findings if x.id == fid)
+                    snip = ai_mod.sanitized_snippet(scan.original, f, store.secret_locs(scan))
+                    if snip:
+                        snippets[fid] = snip
+            if refs["unknown"]:
+                question += ("\n[MANA'A validation: these IDs do not exist in this scan and must not be explained or "
+                             f"substituted: {', '.join(refs['unknown'])}]")
+            ctx, sources, advisories = ai_mod.build_grounded_context(
+                summary, scan.findings, focus, scan.verifications, snippets,
+                [{"question": h["q"], "answer": h["a"]} for h in history])
+            ans = ai_mod.ask_ai(provider, question, body.lang, body.audience, ctx, known, sources, advisories)
+            out = {"mode": "ai", "provider": cfg.ai_provider_label or provider.name, "provider_id": provider.name,
+                   "model": provider.model, "snippets_shared": sorted(snippets), "question_redacted": redacted,
+                   "grounding": {"findings": [f.id for f in focus], "sources": sorted(sources)},
+                   **ans.model_dump(), **validation}
+            history.append({"q": question[:600], "a": ans.answer[:800], "refs": ans.referenced_findings})
+            scan.chat = history[-6:]
+            return out
         except ai_mod.ProviderError as exc:
-            fallback_reason = f"AI provider unavailable ({exc})."
+            code = str(exc) or "provider_unavailable"
+            fb = _fallback(code if code in TEMPORARY else "provider_unavailable", f"AI provider unavailable ({code}).")
         except ValueError as exc:
-            fallback_reason = f"AI response rejected by validation: {exc}"
-    elif fallback_reason is None:
-        fallback_reason = "AI is not configured on this deployment (no API key)." if cfg.ai_enabled else "AI is disabled by configuration."
+            fb = _fallback("invalid_output", f"AI response rejected by validation: {exc}")
+        finally:
+            ai_mod.BUDGET.release()
     ans = ai_mod.rule_based_answer(body.question, scan.findings, body.lang, body.audience)
-    return {"mode": "rule_based", "fallback_reason": fallback_reason, "snippets_shared": [], **ans.model_dump(), **validation}
+    history.append({"q": question[:600], "a": ans.answer[:800], "refs": ans.referenced_findings})
+    scan.chat = history[-6:]
+    return {"mode": "rule_based", "snippets_shared": [], "question_redacted": redacted, **fb, **ans.model_dump(), **validation}
+
+
+@app.get("/api/ai/status")
+def ai_status():
+    """Public, non-secret view of the configured assistant and its usage limits (no key material)."""
+    return {**assistant_mode(), "usage": ai_mod.BUDGET.snapshot(cfg) if cfg.ai_available else None}
 
 
 # ---------------------------------------------------------------- human review
@@ -475,18 +513,22 @@ def ai_proposal(finding_id: str, body: AIFixBody, request: Request, scan=Depends
     provider = ai_mod.get_provider(cfg)
     if provider is None:
         raise HTTPException(503, "AI is not configured on this deployment.")
-    refused = ai_mod.BUDGET.take(cfg, scan.session)
-    if refused:
-        raise HTTPException(429, f"AI not used: {refused}.")
+    if getattr(provider, "free_tier", False) and cfg.ai_demo_only and scan.source != "demo":
+        raise HTTPException(403, "Generative AI on the free tier is limited to the bundled synthetic demo projects.")
     f = next((x for x in scan.findings if x.id == finding_id), None)
     if not f:
         raise HTTPException(404, "Finding not found.")
+    refused = ai_mod.BUDGET.take(cfg, scan.session)
+    if refused:
+        raise HTTPException(429, f"AI not used: {refused}.")
     try:
         return store.propose_ai(scan, f, body.lang, provider)
     except ai_mod.ProviderError as exc:
         raise HTTPException(503, f"AI provider unavailable ({exc}).")
     except (RemediationError, ValueError) as exc:
         raise HTTPException(422, str(exc))
+    finally:
+        ai_mod.BUDGET.release()
 
 
 class ApplyBody(BaseModel):

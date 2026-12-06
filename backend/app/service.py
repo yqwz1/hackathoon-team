@@ -71,6 +71,7 @@ class Scan:
     verifications: dict = field(default_factory=dict)
     rescans: list = field(default_factory=list)
     intake_excluded: list = field(default_factory=list)
+    chat: list = field(default_factory=list)          # last assistant turns (sanitised), for follow-up questions; deleted with the scan
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     @property

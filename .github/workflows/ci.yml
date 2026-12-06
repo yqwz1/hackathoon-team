@@ -71,6 +71,8 @@ jobs:
       LIVE_TESTS: "1"
       LIVE_RESULTS: ${{ github.workspace }}/live-results.json
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      AI_PROVIDER: gemini
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -63,7 +63,10 @@ export interface Proposal {
   defensive_test?: { kind: string; name: string; description: Record<string, string> } | null;
 }
 export interface AssistantAnswer {
-  mode: "ai" | "rule_based" | "validation"; unknown_findings?: string[]; unknown_notice?: string | null; suggested_findings?: string[]; provider?: string; model?: string; fallback_reason?: string | null; answer: string;
+  mode: "ai" | "rule_based" | "validation"; unknown_findings?: string[];
+  facts?: string[]; risks?: string[]; uncertainties?: string[]; sources?: string[]; provider_id?: string;
+  ai_status?: "temporarily_unavailable" | "not_used"; fallback_kind?: string; question_redacted?: boolean;
+  grounding?: { findings: string[]; sources: string[] }; unknown_notice?: string | null; suggested_findings?: string[]; provider?: string; model?: string; fallback_reason?: string | null; answer: string;
   referenced_findings: string[]; confidence: string; limitations: string; snippets_shared: string[];
 }
 export interface ArchNode { id: string; label: string; path: string; kind: string; evidence: string; evidence_ar?: string; findings: string[]; max_severity: Severity | null; }
@@ -72,7 +75,8 @@ export interface PublicConfig {
   uploads_enabled: boolean; ai_available: boolean; ai_provider?: string | null; ai_model?: string | null;
   limits: { max_upload_mb: number; max_files: number; scan_timeout_s: number }; retention_minutes: number; ruleset_version: string;
   supported_rules: { id: string; title: { en: string; ar: string } }[];
-  assistant?: { mode: "ai" | "rule_based"; provider?: string | null; model?: string | null; reason?: string };
+  assistant?: { mode: "ai" | "rule_based"; provider?: string | null; provider_id?: string; model?: string | null; reason?: string;
+    free_tier?: boolean; demo_only?: boolean; consent_required?: boolean; limits?: { per_session: number; per_minute: number; per_day: number } };
   demo_projects?: number;
 }
 export const SEV_ORDER: Severity[] = ["critical", "high", "medium", "low", "info"];

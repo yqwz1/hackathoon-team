@@ -96,7 +96,7 @@ with sync_playwright() as p:
     shot(page, "07-architecture-map-desktop-en")
 
     page.get_by_role("link", name="MANA'A Intelligence").click()
-    page.get_by_role("button", name="What should I fix first?").click()
+    page.locator("[data-testid=suggestions] button").first.click()
     page.wait_for_selector("text=Rule-based answer")
     check("assistant labels rule-based mode", page.locator("text=not generative AI").count() >= 1)
     shot(page, "08-assistant-desktop-en")
