@@ -1,0 +1,237 @@
+{
+ "base": "http://127.0.0.1:8013",
+ "run_at": "2026-12-06T19:14:05Z",
+ "results": [
+  {
+   "id": "UAT-01a",
+   "name": "auto-navigates to results after completion",
+   "expected": "URL /scan/<id> with dashboard",
+   "actual": "/scan/scan_40097e11ab7b49fd in 3.5s",
+   "pass": true
+  },
+  {
+   "id": "UAT-01b",
+   "name": "recovers from slow + interrupted status requests",
+   "expected": "retry notice shown, then auto-navigation",
+   "actual": "retry notice seen; navigated after 5 polls",
+   "pass": true
+  },
+  {
+   "id": "UAT-01c",
+   "name": "progress survives a page refresh",
+   "expected": "same scan continues and opens",
+   "actual": "resumed scan scan_0237d663e6e54b97; last-update line shown=True",
+   "pass": true
+  },
+  {
+   "id": "UAT-01d",
+   "name": "scanner failure is shown, no navigation",
+   "expected": "failure message, stays on progress",
+   "actual": "message=True, url=/scan/scan_bffb840ea0474326/progress",
+   "pass": true
+  },
+  {
+   "id": "UAT-01e",
+   "name": "double click starts one scan",
+   "expected": "1 scan for the session",
+   "actual": "1 scan(s), 1 POST(s)",
+   "pass": true
+  },
+  {
+   "id": "UAT-02",
+   "name": "public SELECT policy explained as read-only, needs human decision",
+   "expected": "read-only wording + context prompt",
+   "actual": "A SELECT-only policy lets anyone — including visitors using the public anon key read every",
+   "pass": true
+  },
+  {
+   "id": "UAT-03",
+   "name": "service-role finding has specific remediation and all sections",
+   "expected": "6 sections; rotate + anon-key steps",
+   "actual": "6 sections; 4 steps",
+   "pass": true
+  },
+  {
+   "id": "UAT-04",
+   "name": "landing states controlled demo, no upload CTA",
+   "expected": "demo CTA first; 'two bundled demonstration projects'; uploads disabled stated",
+   "actual": "no upload CTA=True",
+   "pass": true
+  },
+  {
+   "id": "UAT-05a",
+   "name": "landing shows actual assistant mode",
+   "expected": "knowledge-base mode text (no API key)",
+   "actual": "This demo currently runs a security assistant based on a curated knowledge base.",
+   "pass": true
+  },
+  {
+   "id": "UAT-05b",
+   "name": "assistant page shows actual mode",
+   "expected": "knowledge-base banner",
+   "actual": "This demo currently runs a security assistant based on a curated knowledge base.",
+   "pass": true
+  },
+  {
+   "id": "UAT-06a",
+   "name": "EN: unknown F-999 reported, suggestions given, not linked",
+   "expected": "does not exist + 3 suggestions",
+   "actual": "Finding not in this scan  Finding F-999 does not exist in the current scan. You can ask about one of these instead: F-00",
+   "pass": true
+  },
+  {
+   "id": "UAT-06b",
+   "name": "mixed valid/invalid: valid explained + notice",
+   "expected": "rule-based answer for F-001 + notice for F-998",
+   "actual": "Rule-based answer — not generative AI",
+   "pass": true
+  },
+  {
+   "id": "UAT-09a",
+   "name": "count updates for severity filter",
+   "expected": "Showing 3 of 16 findings",
+   "actual": "Showing 3 of 16 findings",
+   "pass": true
+  },
+  {
+   "id": "UAT-09b",
+   "name": "combined filter (severity + ID search)",
+   "expected": "Showing 1 of 16 findings",
+   "actual": "Showing 1 of 16 findings",
+   "pass": true
+  },
+  {
+   "id": "UAT-10a",
+   "name": "filters restored after refresh",
+   "expected": "same URL and count",
+   "actual": "sev=critical&q=F-001 → Showing 1 of 16 findings",
+   "pass": true
+  },
+  {
+   "id": "UAT-10b",
+   "name": "browser back restores previous filter state",
+   "expected": "Showing 16 of 16 findings",
+   "actual": "Showing 16 of 16 findings",
+   "pass": true
+  },
+  {
+   "id": "UAT-10c",
+   "name": "invalid query parameters handled",
+   "expected": "ignored with a notice",
+   "actual": "notice=True",
+   "pass": true
+  },
+  {
+   "id": "UAT-09c",
+   "name": "empty result shows 0 of total and reset works",
+   "expected": "Showing 0 of 16 findings → reset",
+   "actual": "Showing 0 of 16 findings; url after reset=/scan/scan_3dc648b6390f4d0e/findings",
+   "pass": true
+  },
+  {
+   "id": "UAT-08",
+   "name": "coverage classes reconcile on dashboard",
+   "expected": "sum = 19",
+   "actual": "15+1+2+1+0+0 = 19",
+   "pass": true
+  },
+  {
+   "id": "UAT-12",
+   "name": "functional test states shown separately",
+   "expected": "4 explicit states summing to findings",
+   "actual": "{'not_run': '6', 'passed': '0', 'failed': '0', 'not_available': '10'}",
+   "pass": true
+  },
+  {
+   "id": "UAT-16",
+   "name": "table view: rows, search, link to findings",
+   "expected": "rows > 0; search narrows; navigates to filtered findings",
+   "actual": "18 rows → 1; /scan/scan_3dc648b6390f4d0e/findings?q=src%2Fserver%2Froutes%2Fproducts.js",
+   "pass": true
+  },
+  {
+   "id": "UAT-15",
+   "name": "evaluation evidence readable and downloadable",
+   "expected": "96.8% / 90.9% / 93.8%, FP 1, FN 3, download 200",
+   "actual": "{'precision': '96.8%', 'recall': '90.9%', 'f1': '93.8%', 'fp': '1', 'fn': '3'}, download 200",
+   "pass": true
+  },
+  {
+   "id": "UAT-17",
+   "name": "preserved: ID search, scanner filter, map selection, diff preview, passport",
+   "expected": "all true",
+   "actual": "{'id_search': True, 'scanner_filter': True, 'map_select': True, 'diff': True, 'passport': True}",
+   "pass": true
+  },
+  {
+   "id": "UAT-07",
+   "name": "no raw translation keys; correct direction on 24 screen/language pairs",
+   "expected": "0 problems",
+   "actual": "0",
+   "pass": true
+  },
+  {
+   "id": "UAT-14",
+   "name": "Arabic passport title",
+   "expected": "جواز الأمان — تقرير فحص أمني آلي",
+   "actual": "جواز الأمان — تقرير فحص أمني آلي",
+   "pass": true
+  },
+  {
+   "id": "UAT-05c",
+   "name": "Arabic assistant mode wording",
+   "expected": "تعمل النسخة التجريبية حاليًا بمساعد أمني قائم على قاعدة معرفية…",
+   "actual": "تعمل النسخة التجريبية حاليًا بمساعد أمني قائم على قاعدة معرف",
+   "pass": true
+  },
+  {
+   "id": "UAT-06c",
+   "name": "Arabic: unknown F-999",
+   "expected": "النتيجة F-999 غير موجودة في الفحص الحالي…",
+   "actual": "النتيجة غير موجودة في هذا الفحص  النتيجة F-999 غير موجودة في الفحص الحالي. يمكنك طلب شرح إ",
+   "pass": true
+  },
+  {
+   "id": "UAT-04b",
+   "name": "Arabic primary CTA",
+   "expected": "جرّب الفحص الأمني",
+   "actual": "جرّب الفحص الأمني",
+   "pass": true
+  },
+  {
+   "id": "UAT-00",
+   "name": "no JavaScript page errors in the main session",
+   "expected": "0",
+   "actual": "0",
+   "pass": true
+  },
+  {
+   "id": "UAT-13",
+   "name": "review: explanation required, labelled human, filterable, in passport, resettable",
+   "expected": "refuse short note; save; filter=1; in report; reset",
+   "actual": "{'short_refused': True, 'filter': 'Showing 1 of 1 findings', 'in_report': True}",
+   "pass": true
+  },
+  {
+   "id": "UAT-11a",
+   "name": "delayed config: skeleton, never upload controls",
+   "expected": "0 file inputs at every sample",
+   "actual": "0",
+   "pass": true
+  },
+  {
+   "id": "UAT-11b",
+   "name": "config unavailable: secure disabled default",
+   "expected": "disabled message, no file input",
+   "actual": "0",
+   "pass": true
+  },
+  {
+   "id": "UAT-18",
+   "name": "mobile Arabic: no horizontal overflow, filtered count in Arabic",
+   "expected": "0 overflowing screens; 'عرض … من أصل …'",
+   "actual": "0; عرض 8 من أصل 16 نتيجة",
+   "pass": true
+  }
+ ]
+}

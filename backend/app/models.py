@@ -68,6 +68,10 @@ class Finding(BaseModel):
     advisory_ids: list[str] = Field(default_factory=list)
     fixed_versions: list[str] = Field(default_factory=list)
     references: list[str] = Field(default_factory=list)
+    # evidence analysis and human review
+    title_ar: Optional[str] = None     # evidence-specific Arabic title (overrides the rule title)
+    details: dict = Field(default_factory=dict)   # structured evidence parsed from the source (e.g. RLS policy command/roles)
+    review: Optional[dict] = None      # human review decision: {status, note, at, updated_at} — never an automated status
     # internal (not serialised to clients)
     start_offset: Optional[int] = Field(default=None, exclude=True)
     end_offset: Optional[int] = Field(default=None, exclude=True)
@@ -82,6 +86,8 @@ class ScannerStatus(BaseModel):
     detail: str = ""
     duration_ms: int = 0
     findings: int = 0
+    scanned_paths: list[str] = Field(default_factory=list, exclude=True)   # internal: engine-reported scanned files
+    error_paths: list[str] = Field(default_factory=list, exclude=True)     # internal: files the engine failed on
 
     @computed_field
     @property
@@ -91,6 +97,10 @@ class ScannerStatus(BaseModel):
 
 
 class Coverage(BaseModel):
+    discovered_total: int = 0          # every file seen at intake, including intentionally excluded ones
+    breakdown: dict[str, int] = Field(default_factory=dict)   # mutually exclusive primary classes; sums to discovered_total
+    entries: list[dict] = Field(default_factory=list)         # one row per discovered file: path, category, reason, scanners
+    scanner_scope: list[dict] = Field(default_factory=list)   # per-engine file counts (may overlap; explained)
     files_total: int = 0
     files_analyzed: int = 0
     files_by_language: dict[str, int] = Field(default_factory=dict)

@@ -1,7 +1,10 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Loading } from "./components/ui";
+import { ChunkBoundary } from "./components/ChunkBoundary";
 import { ScanProvider } from "./components/ScanContext";
+import { loadArchitectureMap, loadDashboard } from "./lib/chunks";
+import { useI18n } from "./lib/i18n";
 import { Shell } from "./components/Shell";
 import Assistant from "./pages/Assistant";
 import FindingDetail from "./pages/FindingDetail";
@@ -14,10 +17,14 @@ import Remediation from "./pages/Remediation";
 import ReportPage from "./pages/Report";
 import Start from "./pages/Start";
 
-const ArchitectureMap = lazy(() => import("./pages/ArchitectureMap"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
+const ArchitectureMap = lazy(loadArchitectureMap);
+const Dashboard = lazy(loadDashboard);
 
-const scoped = (el: JSX.Element) => <ScanProvider><Suspense fallback={<Loading />}>{el}</Suspense></ScanProvider>;
+function Scoped({ el }: { el: JSX.Element }) {
+  const { t } = useI18n();
+  return <ChunkBoundary message={t("progress.chunkFail")} retry={t("common.retry")}><ScanProvider><Suspense fallback={<Loading />}>{el}</Suspense></ScanProvider></ChunkBoundary>;
+}
+const scoped = (el: JSX.Element) => <Scoped el={el} />;
 
 export default function App() {
   return (

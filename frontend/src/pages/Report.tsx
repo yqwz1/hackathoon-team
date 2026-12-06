@@ -1,22 +1,24 @@
 import { Printer } from "lucide-react";
 import { useScan } from "../components/ScanContext";
 import { LogoMark } from "../components/Logo";
-import { ErrorState, EvidenceTag, Loading, RemediationTag, SeverityTag } from "../components/ui";
+import { ErrorState, EvidenceTag, Loading, RemediationTag, ReviewTag, SeverityTag } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 import { get } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import { SEV_ORDER, type Coverage, type Finding, type ScannerStatus } from "../lib/types";
+import { CoverageBreakdown } from "../components/CoverageBreakdown";
+import { SEV_ORDER, type Coverage, type Finding, type FunctionalState, type ReviewCounts, type ScannerStatus } from "../lib/types";
 
 interface Report {
   report_type: string; generated_at: string; project_name: string; scan_id: string; source: string; source_fingerprint_sha256: string;
   scan_timestamp: string; scanners: ScannerStatus[]; ruleset_version: string; app_version: string; findings_summary: Record<string, number>;
   findings: Finding[]; coverage: Coverage; comparison: { before: { total: number }; after: { total: number } };
-  references: string[]; disclaimer: string;
+  references: string[]; disclaimer: { en: string; ar: string }; report_title: { en: string; ar: string };
+  reviews: ReviewCounts; counts: { functional_tests: Record<FunctionalState, number>; static_recheck: Record<string, number> };
 }
 
 export default function ReportPage() {
   const { scan } = useScan();
-  const { t, lang } = useI18n();
+  const { t, tk, lang } = useI18n();
   const { data: r, error, reload } = useAsync(() => get<Report>(`/api/scans/${scan.id}/report`), [scan.id]);
   if (error) return <ErrorState message={error.message} onRetry={reload} />;
   if (!r) return <Loading />;
@@ -35,11 +37,17 @@ export default function ReportPage() {
       <article className="print-sheet panel mx-auto max-w-4xl overflow-hidden p-5 sm:p-10">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
           <div className="flex items-center gap-4"><LogoMark size={48} />
-            <div><h1 className="text-2xl font-semibold">{t("rep.h")}</h1><p className="meta">MANA'A · مناعة — {r.app_version}</p></div></div>
+            <div><h1 className="text-2xl font-semibold" data-testid="report-title">{r.report_title[lang]}</h1><p className="meta">MANA'A · مناعة — {r.app_version}</p></div></div>
           <p className="text-sm text-muted">{t("rep.generated")}: {fmt(r.generated_at)}</p>
         </header>
 
-        <p className="mt-6 border-s-2 border-sev-medium ps-4 text-sm"><strong>{t("rep.disclaimer")}:</strong> {r.disclaimer}</p>
+        <section className="mt-6 border-s-2 border-sev-medium ps-4 text-sm" aria-labelledby="disc-h" data-testid="report-disclaimer">
+          <h2 id="disc-h" className="font-semibold">{t("rep.what")}</h2>
+          <ul className="mt-1 list-disc space-y-0.5 ps-5">
+            <li>{t("rep.p1")}</li><li>{t("rep.p2")}</li><li>{t("rep.p3")}</li><li>{t("rep.p4")}</li>
+          </ul>
+          <p className="mt-2 text-muted"><strong>{t("rep.disclaimer")}:</strong> {r.disclaimer[lang]}</p>
+        </section>
 
         <dl className="mt-8 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)] sm:gap-y-2">
           <Row k={t("rep.project")} v={`${r.project_name}${r.source === "demo" ? ` (${t("common.demo")})` : ""}`} />
@@ -52,7 +60,7 @@ export default function ReportPage() {
         <h2 className="mt-10 h-sec">{t("rep.engines")}</h2>
         <table className="mt-3 w-full text-sm"><tbody>
           {r.scanners.map((s) => (
-            <tr key={s.engine} className="border-b border-line"><td className="py-2">{t(`eng.${s.engine}` as never)}</td><td className="break-all py-2 font-mono text-xs" dir="ltr">{s.engine} {s.version ?? ""}</td>
+            <tr key={s.engine} className="border-b border-line"><td className="py-2">{tk(`eng.${s.engine}`, s.name)}</td><td className="break-all py-2 font-mono text-xs" dir="ltr">{s.engine} {s.version ?? ""}</td>
               <td className="whitespace-nowrap py-2 text-end [overflow-wrap:normal]">{t(`st.${s.status}` as never)}</td></tr>))}
         </tbody></table>
 
@@ -70,6 +78,24 @@ export default function ReportPage() {
           <ul className="mt-1 list-disc space-y-1 ps-5 text-sm">{follow.map((f) => <li key={f.id}><span className="font-mono">{f.id}</span>: {f.follow_up}</li>)}</ul>
         </>)}
 
+        <h3 className="mt-6 text-sm font-semibold">{t("rep.tests")}</h3>
+        <p className="mt-1 text-sm" data-testid="report-tests">
+          {t("sr.h")}: {(["not_rechecked", "not_detected", "still_detected"] as const).map((k) => `${t(`sr.${k}`)} ${r.counts.static_recheck[k] ?? 0}`).join(" · ")}<br />
+          {t("ft.h")}: {(["not_run", "passed", "failed", "not_available"] as const).map((k) => `${t(`ft.${k}`)} ${r.counts.functional_tests[k] ?? 0}`).join(" · ")}
+        </p>
+        <p className="mt-1 text-xs text-muted">{t("sr.note")}</p>
+
+        <h2 className="mt-10 h-sec">{t("rep.reviews")}</h2>
+        <p className="mt-2 text-sm">{t("rv.counts", { r: r.reviews.reviewed, p: r.reviews.pending })}</p>
+        {r.reviews.reviewed === 0 ? <p className="mt-1 text-sm text-muted">{t("rep.noReviews")}</p> : (
+          <ul className="mt-2 space-y-2 text-sm" data-testid="report-reviews">{r.findings.filter((f) => f.review).map((f) => (
+            <li key={f.id} className="break-inside-avoid border-s-2 border-dashed border-line ps-3">
+              <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-xs">{f.id}</span><ReviewTag review={f.review} />
+                <span className="text-xs text-muted">{t("rv.by")} · {fmt(f.review!.updated_at)}</span></div>
+              <p className="mt-1">{f.review!.note}</p>
+            </li>))}</ul>)}
+        <p className="mt-2 text-xs text-muted">{t("rv.notVerification")}</p>
+
         <h2 className="mt-10 h-sec">{t("rep.list")}</h2>
         <div className="overflow-x-auto"><table className="mt-3 w-full text-sm">
           <tbody>{r.findings.map((f) => (
@@ -78,13 +104,13 @@ export default function ReportPage() {
               <td className="py-2 pe-3"><div>{lang === "ar" && f.title_ar ? f.title_ar : f.title}</div>
                 <div className="font-mono text-xs text-muted" dir="ltr">{f.file}{f.line ? `:${f.line}` : ""} · {f.cwe}</div></td>
               <td className="py-2 pe-3"><SeverityTag sev={f.severity} /><div><EvidenceTag s={f.status} /></div></td>
-              <td className="py-2 text-end"><RemediationTag s={f.remediation_status} /></td>
+              <td className="py-2 text-end"><RemediationTag s={f.remediation_status} />{f.review && <div className="mt-1"><ReviewTag review={f.review} /></div>}</td>
             </tr>))}</tbody>
         </table></div>
 
         <h2 className="mt-10 h-sec">{t("rep.coverage")}</h2>
-        <ul className="mt-2 list-disc space-y-1 ps-5 text-sm">
-          <li>{lang === "ar" ? "ملفات محللة" : "Files analysed"}: {r.coverage.files_analyzed} / {r.coverage.files_total}</li>
+        <div className="mt-3"><CoverageBreakdown cov={r.coverage} print /></div>
+        <ul className="mt-4 list-disc space-y-1 ps-5 text-sm">
           <li>{t("dash.deps")}: {t(`cov.${r.coverage.dependency_coverage}` as never)}</li>
           {(lang === "ar" && r.coverage.notes_ar ? r.coverage.notes_ar : r.coverage.notes).map((n, i) => <li key={i}>{n}</li>)}
         </ul>

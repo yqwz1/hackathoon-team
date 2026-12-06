@@ -3,7 +3,8 @@ import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useScan } from "../components/ScanContext";
-import { PageHead, RemediationTag, SEV_HEX, SeverityTag, StatusLegend } from "../components/ui";
+import { CoverageBreakdown } from "../components/CoverageBreakdown";
+import { PageHead, ReviewTag, SEV_HEX, SeverityTag, StatusLegend } from "../components/ui";
 import { del } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { SEV_ORDER } from "../lib/types";
@@ -19,7 +20,7 @@ function Stat({ value, label, accent }: { value: string | number; label: string;
 
 export default function Dashboard() {
   const { scan } = useScan();
-  const { t, lang } = useI18n();
+  const { t, tk, lang } = useI18n();
   const nav = useNavigate();
   const [deleting, setDeleting] = useState(false);
   const f = scan.findings ?? [];
@@ -56,7 +57,7 @@ export default function Dashboard() {
         <Stat value={cov.files_analyzed} label={t("dash.files")} />
         <Stat value={f.length} label={t("dash.findings")} accent={f.length ? SEV_HEX.high : undefined} />
         <Stat value={rem.fixable} label={t("dash.fixable")} accent="#0EA5A5" />
-        <Stat value={rem.functional_test_passed} label={t("dash.verified")} accent="#31D9AD" />
+        <Stat value={`${scan.reviews?.reviewed ?? 0} / ${f.length}`} label={t("rv.counts", { r: scan.reviews?.reviewed ?? 0, p: scan.reviews?.pending ?? f.length })} accent="#31D9AD" />
       </section>
 
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
@@ -85,6 +86,7 @@ export default function Dashboard() {
                 <Link to={`/scan/${scan.id}/findings/${x.id}`} className="flex items-start justify-between gap-3 py-3 hover:text-white">
                   <span className="min-w-0">
                     <span className="block text-sm"><span className="font-mono text-muted">{x.id}</span> {lang === "ar" && x.title_ar ? x.title_ar : x.title}</span>
+                    {x.review && <span className="mt-1 block"><ReviewTag review={x.review} /></span>}
                     <span className="block truncate font-mono text-xs text-muted" dir="ltr">{x.file}{x.line ? `:${x.line}` : ""}</span>
                   </span>
                   <SeverityTag sev={x.severity} />
@@ -104,7 +106,7 @@ export default function Dashboard() {
               {(scan.scanners ?? []).map((s) => (
                 <tr key={s.engine} className="border-b border-line last:border-0 align-top">
                   <td className="py-3 pe-3">
-                    <div>{t(`eng.${s.engine}` as never)}</div>
+                    <div>{tk(`eng.${s.engine}`, s.name)}</div>
                     <div className="font-mono text-xs text-muted" dir="ltr">{s.engine}{s.version ? ` ${s.version}` : ""}</div>
                     {s.detail && <div className="mt-1 text-xs text-muted">{lang === "ar" && s.detail_ar ? s.detail_ar : s.detail}</div>}
                   </td>
@@ -120,14 +122,11 @@ export default function Dashboard() {
 
         <section className="panel p-6" aria-labelledby="cov-h">
           <h2 id="cov-h" className="h-sec">{t("dash.coverage")}</h2>
+          <div className="mt-4"><CoverageBreakdown cov={cov} /></div>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             {Object.entries(cov.files_by_language).map(([k, v]) => (<Fragment key={k}><dt className="text-muted">{k}</dt><dd className="tabular-nums">{v}</dd></Fragment>))}
             <dt className="text-muted">{t("dash.deps")}</dt>
             <dd>{t(`cov.${cov.dependency_coverage}` as never)} — {t("dash.deps.resolved", { r: cov.dependencies_resolved, t: cov.dependencies_total })}</dd>
-            <dt className="text-muted">{t("dash.remediation")}</dt>
-            <dd className="flex flex-wrap items-center gap-2"><RemediationTag s="functional_test_passed" /><span className="tabular-nums">{rem.functional_test_passed}</span>
-              <RemediationTag s="not_detected_after_fix" /><span className="tabular-nums">{rem.not_detected_after_fix}</span>
-              <span className="text-muted tabular-nums">({remDone}/{rem.fixable})</span></dd>
           </dl>
           <h3 className="mt-6 text-sm font-semibold">{t("dash.limits")}</h3>
           <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted">
@@ -136,6 +135,28 @@ export default function Dashboard() {
           </ul>
         </section>
       </div>
+      <section className="panel p-6" aria-labelledby="ver-h" data-testid="verification-status">
+        <h2 id="ver-h" className="h-sec">{t("dash.remediation")}</h2>
+        <div className="mt-4 grid gap-8 md:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-semibold">{t("sr.h")}</h3>
+            <dl className="mt-2 grid grid-cols-[1fr_auto] gap-y-1 text-sm">
+              {(["not_rechecked", "not_detected", "still_detected"] as const).map((k) => (<Fragment key={k}>
+                <dt className="text-muted">{t(`sr.${k}`)}</dt><dd className="tabular-nums" data-testid={`sr-${k}`}>{rem.static_recheck?.[k] ?? 0}</dd></Fragment>))}
+            </dl>
+            <p className="mt-2 text-xs text-muted">{t("sr.note")}</p>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold">{t("ft.h")}</h3>
+            <dl className="mt-2 grid grid-cols-[1fr_auto] gap-y-1 text-sm">
+              {(["not_run", "passed", "failed", "not_available"] as const).map((k) => (<Fragment key={k}>
+                <dt className="text-muted">{t(`ft.${k}`)}</dt><dd className="tabular-nums" data-testid={`ft-${k}`}>{rem.functional_tests?.[k] ?? 0}</dd></Fragment>))}
+            </dl>
+            <p className="mt-2 text-xs text-muted">{t("ft.lead")}</p>
+          </div>
+        </div>
+        <p className="mt-4 text-sm text-muted">{t("dash.fixable")}: <span className="tabular-nums text-ink">{rem.fixable}</span> · {t("rs.fix_applied")}: <span className="tabular-nums text-ink">{rem.applied}</span> · <span className="tabular-nums">{remDone}/{rem.fixable}</span></p>
+      </section>
       <StatusLegend />
     </div>
   );

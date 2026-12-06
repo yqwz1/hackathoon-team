@@ -5,7 +5,9 @@ import { PageHead } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 import { get, post } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import type { PublicConfig, ScanSummary } from "../lib/types";
+import { useConfig } from "../components/ConfigContext";
+import type { ScanSummary } from "../lib/types";
+import { prefetchResults } from "../lib/chunks";
 import { useStartDemo } from "./Landing";
 
 interface Demo { id: string; name: string; description: { en: string; ar: string }; files: string[] }
@@ -14,7 +16,7 @@ export default function Start() {
   const { t, lang } = useI18n();
   const nav = useNavigate();
   const demos = useAsync(() => get<Demo[]>("/api/demo/projects"), []);
-  const cfg = useAsync(() => get<PublicConfig>("/api/config"), []);
+  const { cfg: cs, uploadsEnabled } = useConfig();
   const { start, busy, err } = useStartDemo();
   const [which, setWhich] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -26,23 +28,24 @@ export default function Start() {
     if (!file) return;
     setUpBusy(true); setUpErr(null);
     const fd = new FormData(); fd.append("file", file);
-    try { const s = await post<ScanSummary>("/api/scans/upload", fd); nav(`/scan/${s.id}/progress`); }
+    try { prefetchResults(); const s = await post<ScanSummary>("/api/scans/upload", fd); nav(`/scan/${s.id}/progress`); }
     catch (e) { setUpErr((e as Error).message); setUpBusy(false); }
   };
-  const c = cfg.data;
+  const c = cs.config;
 
   return (
     <div>
-      <PageHead title={t("start.h")} />
+      <PageHead title={uploadsEnabled ? t("start.h") : t("start.h.demo")} />
       <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
         <section aria-labelledby="demo-h" className="panel p-6">
           <div className="flex items-center gap-2">
             <h2 id="demo-h" className="h-sec">{t("start.demo.h")}</h2>
             <span className="rounded-full border border-teal/50 px-2 py-0.5 text-xs text-teal">{t("common.demo")}</span>
           </div>
-          <p className="mt-2 text-muted">{t("start.demo.lead")}</p>
+          <p className="mt-2 text-muted">{t("start.demo.lead2")}</p>
           <div className="mt-6 flex flex-col gap-4">
-            {(demos.data ?? []).map((d) => (
+            {!demos.data && demos.loading && [0, 1].map((i) => <div key={i} className="h-28 animate-pulse rounded-md border border-line bg-navy/60" />)}
+          {(demos.data ?? []).map((d) => (
               <div key={d.id} className="rounded-md border border-line bg-navy/60 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -64,8 +67,17 @@ export default function Start() {
 
         <section aria-labelledby="up-h" className="panel p-6">
           <h2 id="up-h" className="h-sec">{t("start.upload.h")}</h2>
-          {c && !c.uploads_enabled ? (
-            <p className="mt-4 flex items-start gap-2 text-sm text-muted"><Lock size={16} className="mt-0.5 shrink-0" aria-hidden />{t("start.upload.disabled")}</p>
+          {cs.state === "loading" ? (
+            <div role="status" className="mt-4 flex flex-col gap-3" data-testid="upload-loading">
+              <span className="sr-only">{t("config.loading")}</span>
+              <span className="h-4 w-3/4 animate-pulse rounded bg-raised" /><span className="h-16 w-full animate-pulse rounded-md bg-raised" />
+            </div>
+          ) : !uploadsEnabled ? (
+            <div className="mt-4 flex flex-col gap-2 text-sm text-muted" data-testid="upload-disabled">
+              <p className="flex items-start gap-2"><Lock size={16} className="mt-0.5 shrink-0" aria-hidden />{t("start.upload.off")}</p>
+              {cs.state === "unavailable" && <p>{t("config.unavailable")}</p>}
+              <p className="text-xs">{t("start.upload.selfhost")}</p>
+            </div>
           ) : (
             <>
               <p className="mt-2 text-sm text-muted">{t("start.upload.lead", { m: c?.retention_minutes ?? 60 })}</p>

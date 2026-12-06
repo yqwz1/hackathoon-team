@@ -6,7 +6,8 @@ import { DiffView, Empty, PageHead, RemediationTag, SEV_HEX, SeverityTag } from 
 import { useAsync } from "../components/useAsync";
 import { get, post } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import { SEV_ORDER, type Proposal, type PublicConfig, type Verification } from "../lib/types";
+import { useConfig } from "../components/ConfigContext";
+import { SEV_ORDER, type Proposal, type Verification } from "../lib/types";
 
 interface Cmp { before: { total: number; by_severity: Record<string, number> }; after: { total: number; by_severity: Record<string, number> }; note: string; note_ar?: string }
 interface ApplyResult { finding_id: string; status: string; detail: string; detail_ar?: string; follow_up?: { en?: string | null; ar?: string | null }; verification?: Verification }
@@ -18,7 +19,7 @@ export default function Remediation() {
   const sel = params.get("f");
   const findings = [...(scan.findings ?? [])].sort((a, b) => Number(b.fix_available) - Number(a.fix_available));
   const f = findings.find((x) => x.id === sel);
-  const cfg = useAsync(() => get<PublicConfig>("/api/config"), []);
+  const { aiActive } = useConfig();
   const cmp = useAsync(() => get<Cmp>(`/api/scans/${scan.id}/comparison`), [scan.id, scan.findings]);
   const [prop, setProp] = useState<Proposal | null>(null);
   const [busy, setBusy] = useState<"load" | "apply" | "ai" | null>(null);
@@ -135,10 +136,17 @@ export default function Remediation() {
                 <div className="flex flex-col gap-4">
                   <div className="panel p-5">
                     <h3 className="font-semibold">{done ? t("rem.done") : t("rem.manual")}</h3>
-                    <p className="mt-2 text-sm">{prop.guidance}</p>
-                    {prop.limitations && <p className="mt-2 text-xs text-muted">{prop.limitations}</p>}
+                    {prop.context_required && !done && <p className="mt-2 rounded-md border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm">{t("rv.contextHint")}</p>}
+                    {prop.steps && prop.steps.length > 0 && !done ? (<>
+                      <h4 className="mt-3 text-sm font-semibold">{t("rem.steps")}</h4>
+                      <ol className="mt-1 list-decimal space-y-1 ps-5 text-sm" data-testid="rem-steps">{prop.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                      {prop.verification && prop.verification.length > 0 && (<>
+                        <h4 className="mt-3 text-sm font-semibold">{t("rem.verify")}</h4>
+                        <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">{prop.verification.map((x, i) => <li key={i}>{x}</li>)}</ul></>)}
+                    </>) : <p className="mt-2 text-sm">{prop.guidance}</p>}
+                    {prop.limitations && <p className="mt-3 text-xs text-muted">{prop.limitations}</p>}
                   </div>
-                  {cfg.data?.ai_available && !f.is_secret && f.engine !== "osv" && !done && (
+                  {aiActive && !f.is_secret && f.engine !== "osv" && !done && (
                     <div className="flex flex-col gap-3">
                       <label className="flex items-start gap-2 text-sm text-muted"><input type="checkbox" className="mt-1 accent-emerald" checked={aiConsent} onChange={(e) => setAiConsent(e.target.checked)} />{t("rem.aiConsent")}</label>
                       <button className="btn-quiet w-fit" disabled={!aiConsent || busy === "ai"} onClick={askAi}>

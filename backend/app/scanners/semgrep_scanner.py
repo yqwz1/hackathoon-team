@@ -82,7 +82,9 @@ def run_semgrep(project_dir: Path, cfg: Settings, timeout_s: int | None = None) 
             start_offset=r.get("start", {}).get("offset"), end_offset=r.get("end", {}).get("offset"),
             fix_text=extra.get("fix"), is_secret=is_secret,
         ))
+    status.scanned_paths = [p.removeprefix("./") for p in (data.get("paths") or {}).get("scanned", [])]
     errs = [e for e in data.get("errors", []) if e.get("level") == "error"]
+    status.error_paths = sorted({str(e.get("path", "")).removeprefix("./") for e in errs if e.get("path")})
     if errs:
         status.status = "partial"
         status.detail = f"{len(errs)} file(s) could not be fully parsed."

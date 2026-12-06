@@ -134,7 +134,38 @@ def public_config():
             "limits": {"max_upload_mb": round(cfg.max_upload_bytes / 1048576, 1), "max_files": cfg.max_file_count,
                        "scan_timeout_s": cfg.scan_timeout_s},
             "retention_minutes": cfg.retention_minutes, "ruleset_version": cfg.ruleset_version,
+            "assistant": assistant_mode(),
+            "demo_projects": len(DEMO_PROJECTS),
             "supported_rules": [{"id": k, "title": v} for k, v in RULE_TITLES.items()]}
+
+
+EVIDENCE_DIR = Path(__file__).resolve().parent / "evidence"
+
+
+@app.get("/api/evaluation")
+def evaluation():
+    """Sanitised benchmark evidence (metrics, counts, synthetic fixture names, versions) — no source or secrets."""
+    import json
+    try:
+        return json.loads((EVIDENCE_DIR / "evaluation.json").read_text())
+    except OSError:
+        raise HTTPException(404, "Evaluation evidence is not available on this deployment.")
+
+
+@app.get("/api/evaluation/summary.md")
+def evaluation_summary():
+    try:
+        text = (EVIDENCE_DIR / "SUMMARY.md").read_text()
+    except OSError:
+        raise HTTPException(404, "Evaluation evidence is not available on this deployment.")
+    return PlainTextResponse(text, media_type="text/markdown; charset=utf-8",
+                             headers={"Content-Disposition": 'inline; filename="manaa-benchmark-summary.md"'})
+
+
+@app.get("/api/evaluation/evaluation.json")
+def evaluation_download():
+    return FileResponse(EVIDENCE_DIR / "evaluation.json", media_type="application/json",
+                        headers={"Content-Disposition": 'attachment; filename="manaa-evaluation-evidence.json"'})
 
 
 @app.post("/api/session")
@@ -158,7 +189,12 @@ def demo_projects():
 def _summary(s) -> dict:
     return {"id": s.id, "project_name": s.project_name, "source": s.source, "demo_id": s.demo_id, "status": s.status,
             "stage": s.stage, "stages_done": s.stages_done, "created_at": s.created_at, "completed_at": s.completed_at,
-            "error": s.error, "findings_total": len(s.findings)}
+            "error": s.error, "findings_total": len(s.findings), "server_time": _now()}
+
+
+def _now() -> str:
+    import datetime
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
 
 @app.post("/api/scans/demo/{demo_id}")
@@ -166,6 +202,10 @@ def start_demo_scan(demo_id: str, request: Request, sess: str = Depends(session)
     rate_limit(request, "scan", cfg.scan_rate_limit_per_minute)
     if demo_id not in DEMO_PROJECTS:
         raise HTTPException(404, "Unknown demo project.")
+    # Duplicate-submission guard: a second click (or a retried request) joins the scan already running for this session.
+    running = [x for x in store.list_for(sess) if x.demo_id == demo_id and x.status in ("queued", "running")]
+    if running:
+        return {**_summary(running[0]), "reused": True}
     try:
         s = store.start_demo(sess, demo_id)
     except ValueError as exc:
@@ -194,7 +234,9 @@ async def upload_scan(request: Request, file: UploadFile = File(...), sess: str 
                 if size > cfg.max_upload_bytes:
                     raise ArchiveError("Upload exceeds the maximum allowed size.")
                 out.write(chunk)
-        safe_extract_zip(tmp, s.original, cfg)
+        rep = safe_extract_zip(tmp, s.original, cfg)
+        from .coverage import intake_reason
+        s.intake_excluded = [(x.split(" (", 1)[0], intake_reason(x.split(" (", 1)[0], x)) for x in rep.skipped]
     except ArchiveError as exc:
         store.delete(s)
         raise HTTPException(400, str(exc))
@@ -227,7 +269,8 @@ def scan_detail(scan=Depends(get_scan)):
                             "not_detected_after_fix": sum(1 for f in scan.findings if f.remediation_status.value == "not_detected_after_fix"),
                             "failed": sum(1 for f in scan.findings if f.remediation_status.value in ("functional_test_failed", "still_detected")),
                             "independently_verified": sum(1 for f in scan.findings if f.status.value == "independently_verified"),
-                            "fixable": sum(1 for f in scan.findings if f.fix_available)},
+                            "fixable": sum(1 for f in scan.findings if f.fix_available), **scan_counts(scan)},
+            "reviews": review_counts(scan),
         })
     return out
 
@@ -235,10 +278,45 @@ def scan_detail(scan=Depends(get_scan)):
 def _finding_out(scan, f) -> dict:
     d = f.model_dump()
     d["cwe_url"] = cwe_link(f.cwe)
-    d["title_ar"] = RULE_TITLES.get(f.rule_id, {}).get("ar")
+    from .explain import arabic_title
+    d["title_ar"] = arabic_title(f)
     d["defensive_test_available"] = available_test(f.rule_id, f.file, scan.source) is not None
+    v = scan.verifications.get(f.id) or {}
     d["verification"] = scan.verifications.get(f.id)
+    d["functional_test"] = functional_state(scan, f, v)
+    d["static_recheck"] = ("not_rechecked" if "rescan_ms" not in v else "still_detected" if v.get("still_detected") else "not_detected")
     return d
+
+
+def functional_state(scan, f, v: dict) -> str:
+    """not_run | passed | failed | not_available — only an executed test can pass or fail.
+    The baseline test that FAILS on the original demo code demonstrates the weakness; it is not a fix verification."""
+    t = v.get("defensive_test")
+    if t is not None and t.get("passed") is not None:
+        return "passed" if t["passed"] else "failed"
+    return "not_run" if available_test(f.rule_id, f.file, scan.source) is not None else "not_available"
+
+
+REVIEW_STATUSES = ["confirmed_issue", "intended_behavior", "false_positive", "accepted_risk", "needs_investigation"]
+
+
+def review_counts(scan) -> dict:
+    by = {k: 0 for k in REVIEW_STATUSES}
+    for f in scan.findings:
+        if f.review:
+            by[f.review["status"]] += 1
+    reviewed = sum(by.values())
+    return {"reviewed": reviewed, "pending": len(scan.findings) - reviewed, "by_status": by}
+
+
+def scan_counts(scan) -> dict:
+    fun = {"not_run": 0, "passed": 0, "failed": 0, "not_available": 0}
+    stat = {"not_rechecked": 0, "still_detected": 0, "not_detected": 0}
+    for f in scan.findings:
+        v = scan.verifications.get(f.id) or {}
+        fun[functional_state(scan, f, v)] += 1
+        stat["not_rechecked" if "rescan_ms" not in v else "still_detected" if v.get("still_detected") else "not_detected"] += 1
+    return {"functional_tests": fun, "static_recheck": stat}
 
 
 @app.delete("/api/scans/{scan_id}")
@@ -279,10 +357,25 @@ class AskBody(BaseModel):
     finding_ids: list[str] = Field(default_factory=list, max_length=5)
 
 
+def assistant_mode() -> dict:
+    """The assistant mode actually configured on this server (shown in the UI; never inferred by the client)."""
+    if cfg.ai_available:
+        return {"mode": "ai", "provider": "Anthropic Claude", "model": cfg.anthropic_model}
+    return {"mode": "rule_based", "provider": None, "model": None,
+            "reason": "no_api_key" if cfg.ai_enabled else "disabled"}
+
+
 @app.post("/api/scans/{scan_id}/assistant")
 def assistant(body: AskBody, request: Request, scan=Depends(completed_scan)):
     rate_limit(request, "ai", 15)
     known = {f.id for f in scan.findings}
+    refs = ai_mod.check_refs(body.question, scan.findings)
+    notice = ai_mod.unknown_message(refs["unknown"], refs["suggestions"], body.lang)
+    validation = {"unknown_findings": refs["unknown"], "unknown_notice": notice, "suggested_findings": refs["suggestions"]}
+    if refs["mentioned"] and not refs["valid"]:
+        # Every referenced ID is unknown in THIS scan: answer with the validation message and spend no AI call.
+        return {"mode": "validation", "fallback_reason": None, "snippets_shared": [], "answer": notice,
+                "referenced_findings": [], "confidence": "high", "limitations": "", **validation}
     provider = ai_mod.get_provider(cfg)
     fallback_reason = None
     if provider is not None:
@@ -295,17 +388,21 @@ def assistant(body: AskBody, request: Request, scan=Depends(completed_scan)):
                    "dependency_coverage": scan.coverage.dependency_coverage, "coverage_notes": scan.coverage.notes[:5]}
         snippets = {}
         if body.share_snippets:  # explicit, per-request consent
-            ids = [i for i in body.finding_ids if i in known] or [i for i in ai_mod._ID.findall(body.question.upper()) if i in known]
+            ids = [i for i in body.finding_ids if i in known] or refs["valid"]
             for fid in ids[:3]:
                 f = next(x for x in scan.findings if x.id == fid)
                 snip = ai_mod.sanitized_snippet(scan.original, f, store.secret_locs(scan))
                 if snip:
                     snippets[fid] = snip
+        question = body.question
+        if refs["unknown"]:
+            question += ("\n\n[MANA'A validation: these IDs do not exist in this scan and must not be explained or "
+                         f"substituted: {', '.join(refs['unknown'])}]")
         try:
-            ans = ai_mod.ask_ai(provider, body.question, body.lang, body.audience,
+            ans = ai_mod.ask_ai(provider, question, body.lang, body.audience,
                                 ai_mod.build_context(summary, scan.findings, snippets), known)
             return {"mode": "ai", "provider": provider.name, "model": provider.model, "snippets_shared": sorted(snippets),
-                    **ans.model_dump()}
+                    **ans.model_dump(), **validation}
         except ai_mod.ProviderError as exc:
             fallback_reason = f"AI provider unavailable ({exc})."
         except ValueError as exc:
@@ -313,7 +410,44 @@ def assistant(body: AskBody, request: Request, scan=Depends(completed_scan)):
     elif fallback_reason is None:
         fallback_reason = "AI is not configured on this deployment (no API key)." if cfg.ai_enabled else "AI is disabled by configuration."
     ans = ai_mod.rule_based_answer(body.question, scan.findings, body.lang, body.audience)
-    return {"mode": "rule_based", "fallback_reason": fallback_reason, "snippets_shared": [], **ans.model_dump()}
+    return {"mode": "rule_based", "fallback_reason": fallback_reason, "snippets_shared": [], **ans.model_dump(), **validation}
+
+
+# ---------------------------------------------------------------- human review
+class ReviewBody(BaseModel):
+    status: Literal["confirmed_issue", "intended_behavior", "false_positive", "accepted_risk", "needs_investigation"]
+    note: str = Field(min_length=1, max_length=1000)
+
+
+@app.put("/api/scans/{scan_id}/findings/{finding_id}/review")
+def set_review(finding_id: str, body: ReviewBody, scan=Depends(completed_scan)):
+    f = next((x for x in scan.findings if x.id == finding_id), None)
+    if not f:
+        raise HTTPException(404, "Finding not found.")
+    note = " ".join(body.note.split())
+    if len(note) < 10:
+        raise HTTPException(422, "Explain the decision in at least 10 characters.")
+    now = _now()
+    history = list((f.review or {}).get("history", []))
+    if f.review:
+        history.append({k: f.review[k] for k in ("status", "note", "updated_at")})
+    # A human decision is stored beside the scanner evidence; it never changes or hides the finding itself.
+    f.review = {"status": body.status, "note": note, "at": (f.review or {}).get("at", now), "updated_at": now,
+                "decided_by": "human_reviewer", "history": history[-10:]}
+    scan.events.append({"at": now, "finding_id": f.id, "status": f"review:{body.status}", "detail": "Human review decision recorded."})
+    return {"finding_id": f.id, "review": f.review, "reviews": review_counts(scan)}
+
+
+@app.delete("/api/scans/{scan_id}/findings/{finding_id}/review")
+def reset_review(finding_id: str, scan=Depends(completed_scan)):
+    f = next((x for x in scan.findings if x.id == finding_id), None)
+    if not f:
+        raise HTTPException(404, "Finding not found.")
+    if f.review:
+        scan.events.append({"at": _now(), "finding_id": f.id, "status": "review:reset",
+                            "detail": f"Human review decision ({f.review['status']}) reset to pending."})
+    f.review = None
+    return {"finding_id": f.id, "review": None, "reviews": review_counts(scan)}
 
 
 # ---------------------------------------------------------------- remediation
@@ -323,11 +457,7 @@ def remediation_proposal(finding_id: str, lang: Lang = "en", scan=Depends(comple
     if not f:
         raise HTTPException(404, "Finding not found.")
     try:
-        out = store.propose(scan, f, lang)
-        if lang == "ar" and out.get("guidance"):
-            from .i18n import ar
-            out["guidance"] = ar(out["guidance"])
-        return out
+        return store.propose(scan, f, lang)
     except RemediationError as exc:
         raise HTTPException(400, str(exc))
 
@@ -393,7 +523,9 @@ def report(scan=Depends(completed_scan)):
     for f in scan.findings:
         by_sev[f.severity.value] += 1
     return {
-        "report_type": "MANA'A Security Passport", "generated_at": __import__("datetime").datetime.now(
+        "report_type": "MANA'A Security Passport", "report_title": {
+            "en": "Security Passport — Automated Security Assessment Report", "ar": "جواز الأمان — تقرير فحص أمني آلي"},
+        "reviews": review_counts(scan), "counts": scan_counts(scan), "generated_at": __import__("datetime").datetime.now(
             __import__("datetime").timezone.utc).isoformat(timespec="seconds"),
         "project_name": scan.project_name, "scan_id": scan.id, "source": scan.source,
         "source_fingerprint_sha256": scan.fingerprint, "scan_timestamp": scan.completed_at,
@@ -402,9 +534,14 @@ def report(scan=Depends(completed_scan)):
         "coverage": scan.coverage.model_dump(), "comparison": store.comparison(scan),
         "verifications": scan.verifications, "events": scan.events,
         "references": ["https://cwe.mitre.org/", "https://owasp.org/Top10/", "https://osv.dev/"],
-        "disclaimer": ("This Security Passport summarises automated scanner evidence at a point in time. It is NOT a formal "
-                       "cybersecurity certification, audit or guarantee. Absence of findings does not mean absence of "
-                       "vulnerabilities; see coverage and limitations."),
+        "disclaimer": {
+            "en": ("This Security Passport is an automated security assessment report. It is not a formal security "
+                   "certification, audit or guarantee, and it does not guarantee the absence of vulnerabilities. It reflects "
+                   "only the assessed scope, the evidence available to the scanners and the time of the scan. Context-dependent "
+                   "findings may still need human review."),
+            "ar": ("جواز الأمان تقرير فحص أمني آلي. وهو ليس شهادة أمنية رسمية ولا تدقيقًا ولا ضمانًا، ولا يضمن خلو المشروع "
+                   "من الثغرات. ويعكس فقط النطاق الذي فُحص والأدلة المتاحة للماسحات ووقت الفحص. وقد تحتاج النتائج المعتمدة على "
+                   "السياق إلى مراجعة بشرية.")},
     }
 
 

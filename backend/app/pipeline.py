@@ -15,7 +15,9 @@ from .scanners.deps_scanner import run_osv
 from .scanners.secrets_scanner import run_secrets
 from .scanners.semgrep_scanner import run_semgrep
 from .scanners.sql_rls import run_sql_rls
-from .workspace import inventory, write_scanner_controls
+from .coverage import build_coverage
+from .scanners.sql_policy import analyze_policies
+from .workspace import inventory, iter_project_files, write_scanner_controls
 
 ProgressFn = Callable[[str], None]
 
@@ -78,13 +80,13 @@ def assign_ids(findings: list[Finding]) -> list[Finding]:
     findings.sort(key=lambda f: (SEVERITY_ORDER[f.severity.value], f.file, f.line, f.rule_id))
     for i, f in enumerate(findings, 1):
         f.id = f"F-{i:03d}"
-        if f.engine in ("semgrep", "manaa-sql"):
+        if f.engine in ("semgrep", "manaa-sql") and not f.title_ar:
             f.title = title_for(f.rule_id, f.title)
     return findings
 
 
 def run_pipeline(project_dir: Path, cfg: Settings, progress: ProgressFn | None = None,
-                 osv_post=None, osv_get=None) -> dict:
+                 osv_post=None, osv_get=None, intake_excluded: list[tuple[str, str]] | None = None) -> dict:
     progress = progress or (lambda s: None)
     t0 = time.monotonic()
     write_scanner_controls(project_dir)
@@ -104,10 +106,15 @@ def run_pipeline(project_dir: Path, cfg: Settings, progress: ProgressFn | None =
         progress("dependencies")
         dep, dep_st = fut_dep.result()
     progress("normalizing")
-    findings = assign_ids(dedupe(sem + sec + dep))
+    findings = assign_ids(analyze_policies(project_dir, dedupe(sem + sec + dep)))
     statuses: list[ScannerStatus] = [sem_st, rls_st, sec_st, dep_st]
+    build_coverage(project_dir, list(iter_project_files(project_dir)), intake_excluded or [], coverage,
+                   {"semgrep": sem_st, "manaa-sql": rls_st, "secrets": sec_st, "osv": dep_st}, cfg.max_single_file_bytes)
     if coverage.unsupported_files:
-        coverage.notes.append(f"{coverage.unsupported_files} file(s) are in formats MANA'A does not analyse (not assessed).")
+        coverage.notes.append(f"{coverage.unsupported_files} file(s) have no code rules (documentation or other text); "
+                              "they were checked by the secret scanners only.")
+    if coverage.breakdown.get("skipped"):
+        coverage.notes.append(f"{coverage.breakdown['skipped']} file(s) were skipped because of size limits or parse errors.")
     if sem_st.status not in ("completed", "partial"):
         coverage.notes.append("Static analysis did not complete; code weaknesses were NOT assessed.")
     if sec_st.status != "completed":

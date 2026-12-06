@@ -22,14 +22,22 @@ def new_workspace(cfg: Settings, scan_id: str) -> Path:
     return root
 
 
-def copy_tree_clean(src: Path, dest: Path) -> None:
-    """Copy a project tree without symlinks, dependency folders or scanner-suppression files."""
+def copy_tree_clean(src: Path, dest: Path) -> list[tuple[str, str]]:
+    """Copy a project tree without symlinks, dependency folders or scanner-suppression files.
+    Returns the files that were intentionally left out, with a reason code (see coverage.REASONS)."""
     src = src.resolve()
+    excluded: list[tuple[str, str]] = []
     for path in sorted(src.rglob("*")):
         rel = path.relative_to(src)
         if any(part in SKIP_DIRS for part in rel.parts):
+            if path.is_file() and not path.is_symlink():
+                excluded.append((rel.as_posix(), "excluded_dir"))
             continue
-        if path.is_symlink() or rel.name in SUPPRESSION_FILES:
+        if path.is_symlink():
+            excluded.append((rel.as_posix(), "excluded_symlink"))
+            continue
+        if rel.name in SUPPRESSION_FILES:
+            excluded.append((rel.as_posix(), "excluded_suppression"))
             continue
         target = dest / rel
         if path.is_dir():
@@ -37,6 +45,7 @@ def copy_tree_clean(src: Path, dest: Path) -> None:
         elif path.is_file():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
+    return excluded
 
 
 def write_scanner_controls(project_dir: Path) -> None:

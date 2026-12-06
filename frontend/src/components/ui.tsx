@@ -1,8 +1,8 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, Loader2, ShieldAlert, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDashed, Loader2, ShieldAlert, UserCheck, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
-import type { EvidenceStatus, RemediationStatus, Severity } from "../lib/types";
+import type { EvidenceStatus, FunctionalState, RemediationStatus, Review, Severity } from "../lib/types";
 
 export const SEV_HEX: Record<Severity, string> = { critical: "#EF6666", high: "#F6AA61", medium: "#E4C265", low: "#72A9EB", info: "#94A3B8" };
 
@@ -147,4 +147,27 @@ export function StatusLegend() {
       </div>
     </details>
   );
+}
+
+const RV_STYLE: Record<string, string> = {
+  confirmed_issue: "border-sev-critical/50 text-sev-critical", intended_behavior: "border-teal/50 text-teal",
+  false_positive: "border-line text-ink", accepted_risk: "border-sev-medium/50 text-sev-medium",
+  needs_investigation: "border-sev-high/50 text-sev-high",
+};
+
+/** Human review decision — visually distinct from automated statuses (person icon, "Human review decision" tooltip). */
+export function ReviewTag({ review }: { review?: Review | null }) {
+  const { t } = useI18n();
+  if (!review) return <span className="whitespace-nowrap text-xs text-muted">{t("rv.pending_review")}</span>;
+  return (
+    <span title={t("rv.by")} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-dashed px-2 py-0.5 text-xs font-medium ${RV_STYLE[review.status]}`}>
+      <UserCheck size={13} aria-hidden /><span className="sr-only">{t("rv.by")}: </span>{t(`rv.${review.status}` as never)}
+    </span>
+  );
+}
+
+export function FunctionalTag({ s }: { s: FunctionalState }) {
+  const { t } = useI18n();
+  const cls = s === "passed" ? "text-emerald" : s === "failed" ? "text-sev-critical" : "text-muted";
+  return <span className={`whitespace-nowrap text-xs ${cls}`}>{t(`ft.${s}` as never)}</span>;
 }

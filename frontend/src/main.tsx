@@ -8,10 +8,11 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./index.css";
+import { ConfigProvider } from "./components/ConfigContext";
 import { I18nProvider } from "./lib/i18n";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <I18nProvider><BrowserRouter><App /></BrowserRouter></I18nProvider>
+    <I18nProvider><ConfigProvider><BrowserRouter><App /></BrowserRouter></ConfigProvider></I18nProvider>
   </React.StrictMode>,
 );

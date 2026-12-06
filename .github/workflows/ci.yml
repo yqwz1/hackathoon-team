@@ -119,9 +119,17 @@ jobs:
         run: |
           pip install playwright && python -m playwright install --with-deps chromium
           python e2e/test_e2e.py http://127.0.0.1:8000
+      - name: UAT regression suite against the production container (scan rate limit raised for the test only)
+        run: |
+          docker run -d --name uat --memory=2g -e SCAN_RATE_LIMIT_PER_MINUTE=40 -p 8002:8000 manaa:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8002/api/health >/dev/null && break; sleep 2; done
+          python e2e/test_uat.py http://127.0.0.1:8002 uat-results.json
+      - name: Print UAT results
+        if: always()
+        run: cat uat-results.json || true
       - name: Container logs
         if: always()
         run: docker logs manaa | tail -40
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: container-screenshots, path: deliverables/screenshots/ }
+        with: { name: container-screenshots, path: "deliverables/screenshots/\ndeliverables/screenshots-uat/\nuat-results.json" }

@@ -1,0 +1,390 @@
+{
+ "generated_from": "eval/results/*/results.json (recorded runs of eval/run_eval.py; not re-run by this script)",
+ "protocol": {
+  "en": "Strict matching: the same rule on the same labelled line is a true positive; any other finding is a false positive; an unmatched label is a false negative.",
+  "ar": "مطابقة صارمة: القاعدة نفسها على السطر المُعلَّم نفسه نتيجة صحيحة؛ وأي نتيجة أخرى إنذار خاطئ؛ وأي علامة لم تُطابَق نتيجة فائتة."
+ },
+ "limitations": {
+  "en": [
+   "Both sets are small, synthetic and written by the rule author.",
+   "The held-out set was written after seeing the original misses (but before any rule change).",
+   "These numbers are not an estimate of real-world accuracy."
+  ],
+  "ar": [
+   "المجموعتان صغيرتان واصطناعيتان وكتبهما مؤلف القواعد.",
+   "كُتبت المجموعة المحجوزة بعد الاطلاع على أخطاء المجموعة الأصلية (لكن قبل أي تعديل على القواعد).",
+   "هذه الأرقام ليست تقديرًا للدقة في المشاريع الحقيقية."
+  ]
+ },
+ "headline": "heldout-revised-rules",
+ "runs": [
+  {
+   "id": "original-2026.12.0",
+   "dataset": "original",
+   "label": {
+    "en": "Original set — frozen result",
+    "ar": "مجموعة التقييم الأصلية — النتيجة المجمّدة"
+   },
+   "note": {
+    "en": "The first recorded evaluation of ruleset 2026.12.0.",
+    "ar": "أول تقييم مسجّل لمجموعة القواعد 2026.12.0."
+   },
+   "evaluated_at": "2026-12-05T17:48:20+00:00",
+   "ruleset": "2026.12.0",
+   "semgrep": "1.188.0",
+   "fixture_files": 59,
+   "labelled_positives": 38,
+   "rules_evaluated": 14,
+   "tp": 31,
+   "fp": 0,
+   "fn": 7,
+   "precision": 100.0,
+   "recall": 81.6,
+   "f1": 89.9,
+   "false_positives": [],
+   "false_negatives": [
+    {
+     "file": "cmdi/pos_spawn_shell.js",
+     "line": 3,
+     "rule": "manaa.command-injection.child-process-exec"
+    },
+    {
+     "file": "eval/pos_settimeout_string.js",
+     "line": 2,
+     "rule": "manaa.code-injection.eval-dynamic"
+    },
+    {
+     "file": "redirect/pos_next_router.js",
+     "line": 3,
+     "rule": "manaa.open-redirect.request-input"
+    },
+    {
+     "file": "sqli/pos_concat_var.ts",
+     "line": 4,
+     "rule": "manaa.sql-injection.string-built-query"
+    },
+    {
+     "file": "sqli/pos_helper_builder.js",
+     "line": 4,
+     "rule": "manaa.sql-injection.string-built-query"
+    },
+    {
+     "file": "supabase/pos_missing_rls.sql",
+     "line": 1,
+     "rule": "manaa.supabase.rls-disabled"
+    },
+    {
+     "file": "xss/pos_insert_adjacent.js",
+     "line": 2,
+     "rule": "manaa.xss.dom-inner-html-assignment"
+    }
+   ],
+   "secrets": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 1,
+    "recall": 80.0
+   },
+   "secret_values_in_evidence": 0,
+   "remediation": {
+    "attempted": 12,
+    "not_detected_after_fix": 12,
+    "still_detected": 0,
+    "introduced_new_findings": 0
+   },
+   "semgrep_median_ms": 2200
+  },
+  {
+   "id": "original-2026.12.0-rerun",
+   "dataset": "original",
+   "label": {
+    "en": "Original set — reproducibility rerun",
+    "ar": "المجموعة الأصلية — إعادة تشغيل للتحقق من التكرار"
+   },
+   "note": {
+    "en": "Same rules, same fixtures, rerun to check the result is reproducible.",
+    "ar": "القواعد والنماذج نفسها، أُعيد تشغيلها للتحقق من قابلية تكرار النتيجة."
+   },
+   "evaluated_at": "2026-12-05T18:52:17+00:00",
+   "ruleset": "2026.12.0",
+   "semgrep": "1.188.0",
+   "fixture_files": 59,
+   "labelled_positives": 38,
+   "rules_evaluated": 14,
+   "tp": 31,
+   "fp": 0,
+   "fn": 7,
+   "precision": 100.0,
+   "recall": 81.6,
+   "f1": 89.9,
+   "false_positives": [],
+   "false_negatives": [
+    {
+     "file": "cmdi/pos_spawn_shell.js",
+     "line": 3,
+     "rule": "manaa.command-injection.child-process-exec"
+    },
+    {
+     "file": "eval/pos_settimeout_string.js",
+     "line": 2,
+     "rule": "manaa.code-injection.eval-dynamic"
+    },
+    {
+     "file": "redirect/pos_next_router.js",
+     "line": 3,
+     "rule": "manaa.open-redirect.request-input"
+    },
+    {
+     "file": "sqli/pos_concat_var.ts",
+     "line": 4,
+     "rule": "manaa.sql-injection.string-built-query"
+    },
+    {
+     "file": "sqli/pos_helper_builder.js",
+     "line": 4,
+     "rule": "manaa.sql-injection.string-built-query"
+    },
+    {
+     "file": "supabase/pos_missing_rls.sql",
+     "line": 1,
+     "rule": "manaa.supabase.rls-disabled"
+    },
+    {
+     "file": "xss/pos_insert_adjacent.js",
+     "line": 2,
+     "rule": "manaa.xss.dom-inner-html-assignment"
+    }
+   ],
+   "secrets": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 1,
+    "recall": 80.0
+   },
+   "secret_values_in_evidence": 0,
+   "remediation": {
+    "attempted": 12,
+    "not_detected_after_fix": 12,
+    "still_detected": 0,
+    "introduced_new_findings": 0
+   },
+   "semgrep_median_ms": 2079
+  },
+  {
+   "id": "original-set-revised-rules",
+   "dataset": "original",
+   "label": {
+    "en": "Original set — revised rules (development set, not independent)",
+    "ar": "المجموعة الأصلية — القواعد المنقّحة (مجموعة تطوير، وليست مستقلة)"
+   },
+   "note": {
+    "en": "The rules were revised after studying these misses, so this result is not an independent estimate.",
+    "ar": "نُقّحت القواعد بعد دراسة الأخطاء في هذه المجموعة، لذا فهذه النتيجة ليست تقديرًا مستقلًا."
+   },
+   "evaluated_at": "2026-12-05T18:53:27+00:00",
+   "ruleset": "2026.12.1",
+   "semgrep": "1.188.0",
+   "fixture_files": 59,
+   "labelled_positives": 38,
+   "rules_evaluated": 14,
+   "tp": 35,
+   "fp": 2,
+   "fn": 3,
+   "precision": 94.6,
+   "recall": 92.1,
+   "f1": 93.3,
+   "false_positives": [
+    {
+     "file": "sqli/pos_helper_builder.js",
+     "line": 2,
+     "rule": "manaa.sql-injection.string-built-query"
+    },
+    {
+     "file": "supabase/pos_missing_rls.sql",
+     "line": 1,
+     "rule": "manaa.supabase.rls-not-enabled"
+    }
+   ],
+   "false_negatives": [
+    {
+     "file": "eval/pos_settimeout_string.js",
+     "line": 2,
+     "rule": "manaa.code-injection.eval-dynamic"
+    },
+    {
+     "file": "sqli/pos_helper_builder.js",
+     "line": 4,
+     "rule": "manaa.sql-injection.string-built-query"
+    },
+    {
+     "file": "supabase/pos_missing_rls.sql",
+     "line": 1,
+     "rule": "manaa.supabase.rls-disabled"
+    }
+   ],
+   "secrets": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 1,
+    "recall": 80.0
+   },
+   "secret_values_in_evidence": 0,
+   "remediation": {
+    "attempted": 12,
+    "not_detected_after_fix": 12,
+    "still_detected": 0,
+    "introduced_new_findings": 0
+   },
+   "semgrep_median_ms": 2119
+  },
+  {
+   "id": "heldout-original-rules",
+   "dataset": "heldout",
+   "label": {
+    "en": "Held-out set — original rules (baseline)",
+    "ar": "المجموعة المحجوزة — القواعد الأصلية (خط الأساس)"
+   },
+   "note": {
+    "en": "Held-out fixtures committed before any rule change, scanned with the original rules.",
+    "ar": "نماذج محجوزة حُفظت قبل أي تعديل على القواعد، وفُحصت بالقواعد الأصلية."
+   },
+   "evaluated_at": "2026-12-05T18:54:17+00:00",
+   "ruleset": "2026.12.0",
+   "semgrep": "1.188.0",
+   "fixture_files": 46,
+   "labelled_positives": 33,
+   "rules_evaluated": 15,
+   "tp": 23,
+   "fp": 1,
+   "fn": 10,
+   "precision": 95.8,
+   "recall": 69.7,
+   "f1": 80.7,
+   "false_positives": [
+    {
+     "file": "server/safe_files.js",
+     "line": 7,
+     "rule": "manaa.path-traversal.fs-request-input"
+    }
+   ],
+   "false_negatives": [
+    {
+     "file": "api/reports.js",
+     "line": 4,
+     "rule": "manaa.sql-injection.string-built-query"
+    },
+    {
+     "file": "api/search_service.ts",
+     "line": 3,
+     "rule": "manaa.sql-injection.string-built-query"
+    },
+    {
+     "file": "db/migrations/0003_audit.sql",
+     "line": 1,
+     "rule": "manaa.supabase.rls-not-enabled"
+    },
+    {
+     "file": "hard/alias_exec.js",
+     "line": 2,
+     "rule": "manaa.command-injection.child-process-exec"
+    },
+    {
+     "file": "hard/wrapped_redirect.js",
+     "line": 2,
+     "rule": "manaa.open-redirect.request-input"
+    },
+    {
+     "file": "server/lint_runner.js",
+     "line": 3,
+     "rule": "manaa.command-injection.child-process-exec"
+    },
+    {
+     "file": "server/login_redirect.ts",
+     "line": 3,
+     "rule": "manaa.open-redirect.request-input"
+    },
+    {
+     "file": "web/delayed.js",
+     "line": 2,
+     "rule": "manaa.code-injection.eval-dynamic"
+    },
+    {
+     "file": "web/widgets/legacy.js",
+     "line": 2,
+     "rule": "manaa.xss.dom-inner-html-assignment"
+    },
+    {
+     "file": "web/widgets/notify.js",
+     "line": 2,
+     "rule": "manaa.xss.dom-inner-html-assignment"
+    }
+   ],
+   "secrets": null,
+   "secret_values_in_evidence": 0,
+   "remediation": {
+    "attempted": 8,
+    "not_detected_after_fix": 8,
+    "still_detected": 0,
+    "introduced_new_findings": 0
+   },
+   "semgrep_median_ms": 2089
+  },
+  {
+   "id": "heldout-revised-rules",
+   "dataset": "heldout",
+   "label": {
+    "en": "Held-out set — revised rules (independent result)",
+    "ar": "المجموعة المحجوزة — القواعد المنقّحة (النتيجة المستقلة)"
+   },
+   "note": {
+    "en": "The headline result: rules revised on the original set, measured on fixtures they were not tuned on.",
+    "ar": "النتيجة الرئيسية: قواعد نُقّحت على المجموعة الأصلية وقيست على نماذج لم تُضبط عليها."
+   },
+   "evaluated_at": "2026-12-05T18:55:10+00:00",
+   "ruleset": "2026.12.1",
+   "semgrep": "1.188.0",
+   "fixture_files": 46,
+   "labelled_positives": 33,
+   "rules_evaluated": 15,
+   "tp": 30,
+   "fp": 1,
+   "fn": 3,
+   "precision": 96.8,
+   "recall": 90.9,
+   "f1": 93.8,
+   "false_positives": [
+    {
+     "file": "server/safe_files.js",
+     "line": 7,
+     "rule": "manaa.path-traversal.fs-request-input"
+    }
+   ],
+   "false_negatives": [
+    {
+     "file": "hard/alias_exec.js",
+     "line": 2,
+     "rule": "manaa.command-injection.child-process-exec"
+    },
+    {
+     "file": "hard/wrapped_redirect.js",
+     "line": 2,
+     "rule": "manaa.open-redirect.request-input"
+    },
+    {
+     "file": "web/widgets/legacy.js",
+     "line": 2,
+     "rule": "manaa.xss.dom-inner-html-assignment"
+    }
+   ],
+   "secrets": null,
+   "secret_values_in_evidence": 0,
+   "remediation": {
+    "attempted": 8,
+    "not_detected_after_fix": 8,
+    "still_detected": 0,
+    "introduced_new_findings": 0
+   },
+   "semgrep_median_ms": 2087
+  }
+ ]
+}

@@ -20,6 +20,19 @@ _FETCH = re.compile(r"""fetch\(\s*[`'"](/api/[\w\-/]*)""")
 _MOUNT = re.compile(r"""\.use\(\s*['"](/api/[\w\-/]*)['"]\s*,\s*(\w+)""")
 
 
+WHY_AR = {
+    "SQL / Supabase migration file": "ملف ترحيل SQL أو Supabase",
+    "Dependency manifest or lockfile": "بيان اعتماديات أو ملف قفل",
+    "Configuration file name": "اسم ملف إعدادات",
+    "Auth-related file name or imports an auth library": "اسم ملف متعلق بالمصادقة أو يستورد مكتبة مصادقة",
+    "API route path or Express router": "مسار API أو موجّه Express",
+    "Imports a database client": "يستورد عميل قاعدة بيانات",
+    "React component or client-side path": "مكوّن React أو مسار يعمل في المتصفح",
+    "Server-side path or imports Express": "مسار على الخادم أو يستورد Express",
+    "Source module": "وحدة شيفرة مصدرية",
+}
+
+
 def classify(rel: str, text: str) -> tuple[str, str]:
     p = PurePosixPath(rel)
     low = rel.lower()
@@ -82,7 +95,7 @@ def build_map(project_dir: Path, findings: list[Finding], limit: int = 80) -> di
         text = files[rel]
         kind, why = classify(rel, text)
         fs = by_file.get(rel, [])
-        nodes.append({"id": rel, "label": PurePosixPath(rel).name, "path": rel, "kind": kind, "evidence": why,
+        nodes.append({"id": rel, "label": PurePosixPath(rel).name, "path": rel, "kind": kind, "evidence": why, "evidence_ar": WHY_AR.get(why, why),
                       "findings": [f.id for f in fs],
                       "max_severity": min((f.severity.value for f in fs), key=lambda s: ["critical", "high", "medium", "low", "info"].index(s), default=None)})
         for f in fs:
@@ -92,7 +105,7 @@ def build_map(project_dir: Path, findings: list[Finding], limit: int = 80) -> di
                 target = _resolve(rel, spec, fileset)
                 if target and target != rel:
                     edges.append({"id": f"{rel}->{target}", "source": rel, "target": target, "type": "import",
-                                  "confirmed": True, "evidence": f"imports '{spec}'"})
+                                  "confirmed": True, "evidence": f"imports '{spec}'", "evidence_ar": f"يستورد '{spec}'"})
             for prefix, var in _MOUNT.findall(text):
                 mounts.append((prefix, rel, var))
 
@@ -109,7 +122,8 @@ def build_map(project_dir: Path, findings: list[Finding], limit: int = 80) -> di
             for prefix, target in route_for_prefix.items():
                 if path.startswith(prefix) and target != rel:
                     edges.append({"id": f"{rel}~>{target}", "source": rel, "target": target, "type": "inferred",
-                                  "confirmed": False, "evidence": f"client calls '{path}', route mounted at '{prefix}'"})
+                                  "confirmed": False, "evidence": f"client calls '{path}', route mounted at '{prefix}'",
+                                  "evidence_ar": f"الواجهة تستدعي '{path}'، والمسار مركّب عند '{prefix}'"})
     # Dependencies manifest is linked to files whose bare imports are declared dependencies (confirmed by both files)
     manifest = next((r for r in rels if PurePosixPath(r).name == "package.json"), None)
     if manifest:
@@ -125,7 +139,9 @@ def build_map(project_dir: Path, findings: list[Finding], limit: int = 80) -> di
                            for s in _IMPORT.findall(files[rel]) if not s.startswith(".")} & declared)
             if used:
                 edges.append({"id": f"{rel}=>{manifest}", "source": rel, "target": manifest, "type": "dependency",
-                              "confirmed": True, "evidence": "uses declared packages: " + ", ".join(used[:5])})
+                              "confirmed": True, "evidence": "uses declared packages: " + ", ".join(used[:5]),
+                              "evidence_ar": "يستخدم حزمًا معلنة: " + "، ".join(used[:5])})
     kinds = sorted({n["kind"] for n in nodes})
     return {"nodes": nodes, "edges": edges, "kinds": kinds, "truncated": len(files) > limit,
-            "method": "Static classification of file paths and import statements; no code was executed."}
+            "method": "Static classification of file paths and import statements; no code was executed.",
+            "method_ar": "تصنيف ساكن لمسارات الملفات وعبارات الاستيراد؛ ولم تُنفَّذ أي شيفرة."}

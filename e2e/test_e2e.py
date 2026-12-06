@@ -41,15 +41,20 @@ with sync_playwright() as p:
     page.goto(BASE + "/")
     expect(page.get_by_role("heading", level=1)).to_contain_text("security gaps")
     page.wait_for_timeout(2200)
-    check("landing has Start scan + demo CTAs", page.get_by_role("link", name="Start security scan").is_visible()
-          and page.get_by_role("button", name="Try interactive demo").is_visible())
+    check("landing CTAs match server config (uploads off: demo first, no upload CTA)",
+          page.get_by_role("button", name="Try interactive demo").is_visible()
+          and page.get_by_role("link", name="Choose a demo project").is_visible()
+          and page.get_by_role("link", name="Start security scan").count() == 0)
+    check("landing states the public version is a controlled demo", page.locator("[data-testid=scope-note]").inner_text().count("two bundled demonstration projects") == 1)
+    check("landing states the assistant mode", "curated knowledge base" in page.locator("[data-testid=ai-mode]").inner_text())
     check("landing lists supported rules from API", page.locator("text=SQL query built from string concatenation").count() == 1)
     shot(page, "01-landing-desktop-en")
 
-    page.get_by_role("link", name="Start security scan").click()
-    expect(page.get_by_role("heading", name="Start a scan")).to_be_visible()
+    page.get_by_role("link", name="Choose a demo project").click()
+    expect(page.get_by_role("heading", name="Choose a demo project")).to_be_visible()
     page.wait_for_selector("[data-testid=demo-nakhla-market]")
-    check("uploads disabled message shown by default", page.locator("text=Project uploads are turned off").count() == 1)
+    check("uploads disabled message shown by default", page.locator("[data-testid=upload-disabled]").count() == 1
+          and page.locator("input[type=file]").count() == 0)
     shot(page, "02-start-desktop-en")
 
     page.click("[data-testid=demo-nakhla-market]")
@@ -77,7 +82,7 @@ with sync_playwright() as p:
     shot(page, "05-findings-desktop-en")
 
     page.locator("tbody tr a", has_text="SQL query").first.click()
-    expect(page.get_by_role("heading", name="Evidence")).to_be_visible()
+    expect(page.get_by_role("heading", name="Evidence", exact=True)).to_be_visible()
     check("finding detail shows CWE-89", page.locator("text=CWE-89").count() >= 1)
     check("SQL finding is not overclaimed as verified", page.locator("text=Independently verified").count() == 0)
     page.get_by_role("button", name="Technical").click()
@@ -107,7 +112,8 @@ with sync_playwright() as p:
     shot(page, "10-remediation-verified-desktop-en")
 
     page.get_by_role("link", name="Security passport").click()
-    expect(page.get_by_text("NOT a formal cybersecurity certification")).to_be_visible()
+    expect(page.locator("[data-testid=report-title]")).to_have_text("Security Passport — Automated Security Assessment Report")
+    check("passport disclaimer lists what it is not", "not a formal security certification" in page.locator("[data-testid=report-disclaimer]").inner_text())
     shot(page, "11-passport-desktop-en")
     page.emulate_media(media="print")
     page.pdf(path=str(OUT.parent / "sample-security-passport.pdf"), format="A4", print_background=True)
@@ -185,6 +191,8 @@ with sync_playwright() as p:
 
     # keyboard: skip link is first focusable and visible on focus
     page.goto(BASE + "/start")
+    page.wait_for_selector("a[href='#main']", state="attached")
+    page.wait_for_selector("[data-testid=demo-nakhla-market]")
     page.keyboard.press("Tab")
     check("skip link focused first", page.evaluate("document.activeElement.getAttribute('href')") == "#main")
     browser.close()

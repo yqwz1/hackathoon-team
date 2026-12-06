@@ -21,6 +21,7 @@ from .remediation import (FIX_NOTES, TEMPLATE_FOLLOW_UP, Proposal, RemediationEr
                           sha256, unified_diff, validate_ai_replacement)
 from .scanners.secrets_scanner import run_secrets
 from .scanners.semgrep_scanner import run_semgrep
+from .scanners.sql_policy import analyze_policies
 from .scanners.sql_rls import run_sql_rls
 from .verification import available_test, run_defensive_test
 from .workspace import copy_tree_clean, fingerprint, new_id, remove_tree, write_scanner_controls
@@ -69,6 +70,7 @@ class Scan:
     events: list = field(default_factory=list)
     verifications: dict = field(default_factory=dict)
     rescans: list = field(default_factory=list)
+    intake_excluded: list = field(default_factory=list)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     @property
@@ -149,7 +151,7 @@ class ScanStore:
     def start_demo(self, session_hash: str, demo_id: str, osv_post=None, osv_get=None) -> Scan:
         meta = DEMO_PROJECTS[demo_id]
         scan = self.create(session_hash, meta["name"], "demo", demo_id)
-        copy_tree_clean(self.cfg.demo_dir / meta["dir"], scan.original)
+        scan.intake_excluded = copy_tree_clean(self.cfg.demo_dir / meta["dir"], scan.original)
         self._launch(scan, osv_post, osv_get)
         return scan
 
@@ -166,7 +168,7 @@ class ScanStore:
             scan.status = "running"
             progress("preparing")
             scan.fingerprint = fingerprint(scan.original)
-            res = run_pipeline(scan.original, self.cfg, progress, osv_post, osv_get)
+            res = run_pipeline(scan.original, self.cfg, progress, osv_post, osv_get, intake_excluded=scan.intake_excluded)
             scan.findings, scan.scanners, scan.coverage, scan.duration_ms = (
                 res["findings"], res["scanners"], res["coverage"], res["duration_ms"])
             progress("mapping")
@@ -218,20 +220,22 @@ class ScanStore:
 
     # ---------------------------------------------------------------- remediation
     def propose(self, scan: Scan, f: Finding, lang: str) -> dict:
-        kb = entry(f.category)
+        from .explain import explain
+        ex = explain(f, lang)
         manual = {"kind": "manual", "finding_id": f.id, "available": False,
-                  "guidance": kb["fix"][lang], "limitations": kb["limits"][lang],
+                  "guidance": ex["fix"], "steps": ex["remediation"], "verification": ex["verification"],
+                  "limitations": ex["limitations"], "context_required": ex["context_required"],
                   "defensive_test": available_test(f.rule_id, f.file, scan.source)}
         if f.engine == "osv":
-            manual["guidance"] = (f"Upgrade {f.package} from {f.version} to a fixed version"
-                                  + (f" ({', '.join(f.fixed_versions[:3])})" if f.fixed_versions else "")
-                                  + " and regenerate the lockfile. MANA'A does not run package installs.")
+            manual["steps"] = ex["remediation"] + [{"en": "MANA'A does not run package installs or edit lockfiles.",
+                                                    "ar": "لا تشغّل مناعة أوامر تثبيت الحزم ولا تعدّل ملفات القفل."}[lang]]
             return manual
         if not f.fix_available:
             return manual
         cur = self._current(scan, f)
         if cur is None:
-            return {**manual, "kind": "none", "guidance": "The original rule no longer reports this finding in the working copy."}
+            return {**manual, "kind": "none", "guidance": {"en": "The original rule no longer reports this finding in the working copy.",
+                                                           "ar": "لم تعد القاعدة الأصلية تُبلغ عن هذه النتيجة في نسخة العمل."}[lang]}
         template = {
             "manaa.crypto.weak-hash-algorithm": "weak-hash-to-sha256", "manaa.secrets.hardcoded-jwt-secret": "jwt-secret-from-env",
             "manaa.cors.wildcard-origin": "cors-allowlist-from-env", "manaa.xss.dom-inner-html-assignment": "innerhtml-to-textcontent",
@@ -306,7 +310,7 @@ class ScanStore:
                           "scanner_detail": sem_st.detail}
                 scan.events.append({"at": now_iso(), **result})
                 return result
-            scan.working_findings = dedupe(sem + run_sql_rls(scan.working)[0] + sec)
+            scan.working_findings = analyze_policies(scan.working, dedupe(sem + run_sql_rls(scan.working)[0] + sec))
             dur = int((time.monotonic() - t0) * 1000)
             still = [w for w in scan.working_findings if w.rule_id == f.rule_id and w.file == f.file
                      and (w.line in changed or finding_fingerprint(w) == finding_fingerprint(f))]

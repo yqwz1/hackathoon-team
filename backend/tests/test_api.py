@@ -93,7 +93,9 @@ def test_rate_limit(client, monkeypatch):
 def test_report_contents(client, demo_scan):
     h, d = demo_scan
     r = client.get(f"/api/scans/{d['id']}/report", headers=h).json()
-    assert "NOT a formal cybersecurity certification" in r["disclaimer"]
+    assert "not a formal security certification" in r["disclaimer"]["en"]
+    assert "ليس شهادة أمنية رسمية" in r["disclaimer"]["ar"]
+    assert r["report_title"]["ar"] == "جواز الأمان — تقرير فحص أمني آلي"
     assert len(r["source_fingerprint_sha256"]) == 64 and r["ruleset_version"]
     assert {s["engine"] for s in r["scanners"]} >= {"semgrep", "osv"}
     assert sum(r["findings_summary"].values()) == len(d["findings"])

@@ -24,6 +24,44 @@ from .models import SEVERITY_ORDER, Finding
 from .scanners.common import _LONGTOKEN, mask, read_line
 
 _ID = re.compile(r"\bF-\d{3}\b")
+# Any explicit finding reference the user typed: F-7, f-007, F‑999, F - 12, Arabic-Indic digits (F-٠٠١).
+_REF = re.compile(r"(?<![A-Za-z0-9])[Ff]\s?[-‐‑–—]\s?([0-9٠-٩]{1,4})(?![0-9٠-٩])")
+_AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+def find_refs(question: str) -> list[str]:
+    """Normalised finding IDs explicitly mentioned in a question, in order, without duplicates."""
+    out: list[str] = []
+    for m in _REF.finditer(question or ""):
+        n = int(m.group(1).translate(_AR_DIGITS))
+        fid = f"F-{n:03d}"
+        if fid not in out:
+            out.append(fid)
+    return out
+
+
+def check_refs(question: str, findings: list[Finding]) -> dict:
+    """Validate explicit finding references against THIS scan only (session-scoped by the caller)."""
+    known = [f.id for f in findings]
+    refs = find_refs(question)
+    valid = [r for r in refs if r in known]
+    unknown = [r for r in refs if r not in known]
+    ordered = sorted(findings, key=lambda f: (SEVERITY_ORDER[f.severity.value], f.id))
+    return {"mentioned": refs, "valid": valid, "unknown": unknown, "suggestions": [f.id for f in ordered[:3]]}
+
+
+def unknown_message(unknown: list[str], suggestions: list[str], lang: str) -> str | None:
+    if not unknown:
+        return None
+    if lang == "ar":
+        ids = "، ".join(unknown)
+        head = (f"النتيجة {ids} غير موجودة في الفحص الحالي." if len(unknown) == 1 else f"النتائج {ids} غير موجودة في الفحص الحالي.")
+        tail = (f" يمكنك طلب شرح إحدى النتائج التالية: {'، '.join(suggestions)}." if suggestions else " لا توجد نتائج في هذا الفحص.")
+        return head + tail
+    ids = ", ".join(unknown)
+    head = (f"Finding {ids} does not exist in the current scan." if len(unknown) == 1 else f"Findings {ids} do not exist in the current scan.")
+    tail = (f" You can ask about one of these instead: {', '.join(suggestions)}." if suggestions else " This scan has no findings.")
+    return head + tail
 
 
 class AIAnswer(BaseModel):
@@ -232,39 +270,40 @@ SEV_AR = {"critical": "حرج", "high": "مرتفع", "medium": "متوسط", "l
 
 
 def explain_finding(f: Finding, lang: str, audience: str = "simple") -> dict:
-    kb = entry(f.category)
-    key = "technical" if audience == "technical" else "simple"
-    return {
-        "finding_id": f.id, "title": title_for(f.rule_id, f.title, lang) if f.engine in ("semgrep", "manaa-sql") else f.title,
-        "summary": kb[key][lang], "impact": kb["impact"][lang], "fix": kb["fix"][lang], "limitations": kb["limits"][lang],
-        "cwe": f.cwe or kb["cwe"], "cwe_name": kb["cwe_name"], "cwe_url": cwe_link(f.cwe or kb["cwe"]),
-        "owasp": f.owasp or kb["owasp"], "evidence_status": STATUS_TEXT[lang][f.status.value],
-        "secret_notice": ({"en": "If this is a real credential, revoke or rotate it at the provider — removing it from code is not enough.",
-                           "ar": "إذا كان هذا اعتمادًا حقيقيًا فقم بإلغائه أو تدويره لدى المزوّد — حذفه من الشيفرة لا يكفي."}[lang]
-                          if f.is_secret else None),
-    }
+    from .explain import explain
+    return explain(f, lang, audience, STATUS_TEXT[lang][f.status.value])
 
 
 def rule_based_answer(question: str, findings: list[Finding], lang: str, audience: str) -> AIAnswer:
-    ids = [i for i in _ID.findall(question.upper()) if any(f.id == i for f in findings)]
-    q = question.lower()
+    refs = check_refs(question, findings)
+    ids = refs["valid"]
     L = lang
+    if refs["mentioned"] and not ids:
+        # Only nonexistent IDs were asked about: say so (the caller adds the localized notice); never substitute another finding.
+        return AIAnswer(answer=unknown_message(refs["unknown"], refs["suggestions"], L) or "", referenced_findings=[],
+                        confidence="high", limitations={"en": "Finding references are checked against the current scan before answering.",
+                                                        "ar": "يُتحقق من معرّفات النتائج مقابل الفحص الحالي قبل الإجابة."}[L])
     if ids:
         parts = []
         for fid in ids[:5]:
             f = next(x for x in findings if x.id == fid)
             e = explain_finding(f, L, audience)
             loc = f"{f.file}:{f.line}" if f.line else f.file
+            steps = "\n".join(f"- {x}" for x in e["remediation"])
             if L == "ar":
-                parts.append(f"**{f.id} — {e['title']}** ({SEV_AR[f.severity.value]}، {e['cwe']}) في `{loc}`\n{e['summary']}\n"
-                             f"الأثر: {e['impact']}\nالإصلاح: {e['fix']}\nحالة الدليل: {e['evidence_status']}." +
+                parts.append(f"**{f.id} — {e['title']}** ({SEV_AR[f.severity.value]}، {e['cwe']}) في `{loc}`\n"
+                             f"ما الذي رُصد: {e['detected']}\nلماذا: {e['why']}\nالأثر المدعوم بالدليل: {e['impact']}\n"
+                             f"خطوات الإصلاح:\n{steps}\nحالة الدليل: {e['evidence_status']}." +
+                             (f"\nيتطلب قرارًا بشريًا: {e['context_question']}" if e["context_required"] and e["context_question"] else "") +
                              (f"\n{e['secret_notice']}" if e["secret_notice"] else ""))
             else:
-                parts.append(f"**{f.id} — {e['title']}** ({f.severity.value}, {e['cwe']}) in `{loc}`\n{e['summary']}\n"
-                             f"Impact: {e['impact']}\nFix: {e['fix']}\nEvidence status: {e['evidence_status']}." +
+                parts.append(f"**{f.id} — {e['title']}** ({f.severity.value}, {e['cwe']}) in `{loc}`\n"
+                             f"What was detected: {e['detected']}\nWhy: {e['why']}\nImpact supported by the evidence: {e['impact']}\n"
+                             f"Remediation:\n{steps}\nEvidence status: {e['evidence_status']}." +
+                             (f"\nNeeds a human decision: {e['context_question']}" if e["context_required"] and e["context_question"] else "") +
                              (f"\n{e['secret_notice']}" if e["secret_notice"] else ""))
         text = "\n\n".join(parts)
-        refs = ids[:5]
+        refs_out = ids[:5]
     else:
         open_f = [f for f in findings if f.remediation_status.value not in ("functional_test_passed", "not_detected_after_fix")]
         ordered = sorted(open_f, key=lambda f: (SEVERITY_ORDER[f.severity.value], 0 if f.status.value in ("independently_verified", "corroborated", "scanner_reported") else 1))
@@ -277,14 +316,14 @@ def rule_based_answer(question: str, findings: list[Finding], lang: str, audienc
                     "ar": f"توجد {len(open_f)} نتيجة مفتوحة. الترتيب المقترح، الأعلى خطورة والأقوى دليلًا أولًا:"}[L]
             lines = []
             for i, f in enumerate(top, 1):
-                t = title_for(f.rule_id, f.title, L) if f.engine in ("semgrep", "manaa-sql") else f.title
+                from .explain import display_title
+                t = display_title(f, L)
                 sev = SEV_AR[f.severity.value] if L == "ar" else f.severity.value
                 lines.append(f"{i}. **{f.id}** — {t} ({sev}) — `{f.file}`")
             tail = {"en": "Ask about a specific ID (for example “Explain F-001”) for impact and remediation details.",
                     "ar": "اسأل عن معرّف محدد (مثل «اشرح F-001») لمعرفة الأثر وطريقة الإصلاح."}[L]
             text = head + "\n" + "\n".join(lines) + "\n\n" + tail
-        refs = [f.id for f in top] if findings else []
-        _ = q
+        refs_out = [f.id for f in top] if findings else []
     lim = {"en": "Rule-based explanation generated from MANA'A's curated knowledge base (CWE / OWASP) — not generative AI.",
            "ar": "شرح قائم على القواعد من قاعدة معرفة مناعة (CWE / OWASP) — وليس ذكاءً اصطناعيًا توليديًا."}[L]
-    return AIAnswer(answer=text, referenced_findings=refs, confidence="medium", limitations=lim)
+    return AIAnswer(answer=text, referenced_findings=refs_out, confidence="medium", limitations=lim)

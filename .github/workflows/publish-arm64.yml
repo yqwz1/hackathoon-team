@@ -33,6 +33,15 @@ jobs:
           E2E_SCAN_TIMEOUT_S=300 python e2e/test_e2e.py http://127.0.0.1:8000
           echo "OOM killed: $(docker inspect -f '{{.State.OOMKilled}}' manaa)"; test "$(docker inspect -f '{{.State.OOMKilled}}' manaa)" = "false"
           echo "Peak memory samples (top 5):"; sort -h mem.txt | tail -5
+      - name: UAT regression suite under the same 512 MB / 0.25 vCPU limits
+        run: |
+          docker run -d --name uat --memory=512m --memory-swap=512m --cpus=0.25 -e SCAN_RATE_LIMIT_PER_MINUTE=40 -p 8002:8000 manaa:arm64
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8002/api/health >/dev/null && break; sleep 2; done
+          ( while docker inspect uat >/dev/null 2>&1; do docker stats --no-stream --format '{{.MemUsage}}' uat >> mem-uat.txt; sleep 1; done ) &
+          E2E_SCAN_TIMEOUT_S=300 python e2e/test_uat.py http://127.0.0.1:8002 uat-results.json
+          echo "UAT OOM killed: $(docker inspect -f '{{.State.OOMKilled}}' uat)"; test "$(docker inspect -f '{{.State.OOMKilled}}' uat)" = "false"
+          echo "UAT peak memory samples (top 5):"; sort -h mem-uat.txt | tail -5
+          docker rm -f uat
       - name: Container logs
         if: always()
         run: docker logs manaa 2>&1 | tail -40
