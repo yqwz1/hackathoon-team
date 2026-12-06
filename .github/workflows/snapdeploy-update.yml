@@ -58,7 +58,9 @@ jobs:
           docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:${{ inputs.image_tag }}" | tee digest.txt
           docker save "$IMAGE:${{ inputs.image_tag }}" | gzip -1 > app.tar.gz
           SIZE=$(stat -c %s app.tar.gz); echo "size=$SIZE"
-          curl -fsS "${H[@]}" "$API/deploy/image-upload-url?filename=app.tar.gz&size=$SIZE" > up.json
+          curl -sS "${H[@]}" "$API/deploy/image-upload-limits" | jq . || true
+          code=$(curl -sS -o up.json -w '%{http_code}' "${H[@]}" "$API/deploy/image-upload-url?filename=app.tar.gz&size=$SIZE")
+          echo "upload-url HTTP $code"; test "$code" -lt 300 || { jq 'del(.uploadUrl,.url,.presignedUrl)' up.json || head -c 400 up.json; exit 1; }
           URL=$(jq -r '.uploadUrl // .url // .presignedUrl' up.json); KEY=$(jq -r '.s3Key' up.json)
           echo "::add-mask::$URL"
           curl -fsS -X PUT -H "Content-Type: application/gzip" --upload-file app.tar.gz "$URL" -o /dev/null
@@ -71,6 +73,7 @@ jobs:
       - name: Restart via API
         if: inputs.mode == 'restart'
         run: |
+          curl -sS -H "X-API-Key: $TOKEN" "$API/containers/$CID" | jq '{rollingRestart, actionLocks, lastDeployedAt, deploymentCount}' || true
           code=$(curl -sS -o rs.json -w '%{http_code}' -X POST -H "X-API-Key: $TOKEN" -H "X-SnapDeploy-Client: mcp/ci" "$API/containers/$CID/restart")
           echo "HTTP $code"; cat rs.json; test "$code" -lt 300
           DID=$(jq -r '.deploymentId // empty' rs.json); echo "DID=$DID" >> "$GITHUB_ENV"
