@@ -13,7 +13,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-SHOTS = ROOT / "deliverables" / "screenshots"
+SHOTS = ROOT / "deliverables" / "deck" / "img"   # viewport captures of the real app (e2e/deck_shots.py)
 OUT = Path(__file__).resolve().parent
 TMP = OUT / "frames"
 TMP.mkdir(exist_ok=True)
@@ -61,11 +61,12 @@ CARDS = {
                   "<p style='color:#31D9AD;font-size:40px' dir='rtl'>ابنِ بالذكاء، وأطلق بثقة.</p></div>"),
 }
 CAPS = {
-    "cap_scan": ("Real engines: Semgrep · secret detection · OSV", "Nothing pre-recorded — the controlled demo runs the real pipeline"),
+    "cap_demo": ("Public version: a controlled interactive demo", "Two bundled projects · external uploads disabled for security"),
+    "cap_scan": ("Real engines: Semgrep · Gitleaks · OSV", "Nothing pre-recorded — then it opens the results on its own"),
     "cap_dash": ("Counts, coverage and engine status", "No fake security score"),
-    "cap_find": ("Every finding has a file, a line and a CWE", "With an honest evidence level"),
-    "cap_ai": ("Explanations grounded in the real findings", "Rule-based without an API key · Claude when configured"),
-    "cap_prop": ("Review the fix. Approve. Rescan.", "Changes go to an isolated copy — never your original files"),
+    "cap_find": ("Explanations follow the exact evidence", "A public SELECT policy is read-only — not called a write risk"),
+    "cap_review": ("Human review where context decides", "Decision + reason, labelled human — scanner evidence unchanged"),
+    "cap_ai": ("Knowledge-base assistant, clearly labelled", "Unknown IDs like F-999 are reported — never substituted"),
     "cap_ver": ("Functional test passed — and what is still to do", "Honest levels: suggested · no longer detected · test passed"),
     "cap_ar": ("Full Arabic, right-to-left", "واجهة عربية كاملة"),
 }
@@ -102,19 +103,19 @@ def main():
     cap = {k: Image.open(TMP / f"{k}.png").convert("RGBA") for k in CAPS}
     # (seconds, frame function) — totals exactly 30 s
     scenes = [
-        (1.8, lambda t: card["problem1"]),
-        (2.7, lambda t: card["problem2"]),
-        (1.8, lambda t: card["intro"]),
-        (2.2, lambda t: shot_frame("01-landing-desktop-en", 1280 * 9 // 16 + 60, t, 256)),
-        (2.0, lambda t: (shot_frame("03-progress-desktop-en", 666, t, 256), "cap_scan")),
-        (2.3, lambda t: (shot_frame("04-dashboard-desktop-en", 666, t, 256), "cap_dash")),
-        (2.2, lambda t: (shot_frame("06-finding-detail-desktop-en", 666, t, 256), "cap_find")),
-        (2.8, lambda t: (shot_frame("08-assistant-desktop-en", 666, t, 256), "cap_ai")),
-        (2.7, lambda t: (shot_frame("09-remediation-proposal-desktop-en", 900, t, 256), "cap_prop")),
-        (3.0, lambda t: (shot_frame("10-remediation-verified-desktop-en", 900, t, 256), "cap_ver")),
-        (2.3, lambda t: card["results"]),
-        (1.6, lambda t: (shot_frame("14-dashboard-desktop-ar", 666, t, 0), "cap_ar")),
-        (2.6, lambda t: card["outro"]),
+        (1.6, lambda t: card["problem1"]),
+        (2.4, lambda t: card["problem2"]),
+        (1.6, lambda t: card["intro"]),
+        (2.4, lambda t: (shot_frame("v2-landing-en", 666, t, 256), "cap_demo")),
+        (1.8, lambda t: (shot_frame("v2-progress-en", 666, t, 256), "cap_scan")),
+        (2.0, lambda t: (shot_frame("v2-dashboard-en", 666, t, 256), "cap_dash")),
+        (3.0, lambda t: (shot_frame("v2-select-policy-en", 666, t, 256), "cap_find")),
+        (3.0, lambda t: (shot_frame("v2-review-en", 666, t, 256), "cap_review")),
+        (2.8, lambda t: (shot_frame("v2-assistant-en", 666, t, 256), "cap_ai")),
+        (2.8, lambda t: (shot_frame("v2-remediation-verified-en", 666, t, 256), "cap_ver")),
+        (2.2, lambda t: card["results"]),
+        (1.6, lambda t: (shot_frame("v2-select-policy-ar", 666, t, 0), "cap_ar")),
+        (2.8, lambda t: card["outro"]),
     ]
     assert abs(sum(d for d, _ in scenes) - 30.0) < 1e-6
     enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),

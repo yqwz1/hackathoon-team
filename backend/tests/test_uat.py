@@ -307,3 +307,12 @@ def test_uat07_backend_text_is_localised(client, demo_scan, fixed_scan):
                 assert re.search(r"[\u0600-\u06FF]", s["detail_ar"]), s["detail"]
         for f in d["findings"]:
             assert f["title_ar"] and re.search(r"[\u0600-\u06FF]", f["title_ar"]), f["id"]
+
+
+def test_uat07_long_scanner_descriptions_stay_out_of_arabic_text():
+    from app.explain import arabic_title
+    f = Finding(id="F-001", engine="gitleaks", rule_id="gitleaks.generic-api-key", category="exposed-secret",
+                title="Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+                severity=Severity.high, file="src/server/config.js", line=4, is_secret=True)
+    for text in (arabic_title(f), explain(f, "ar")["detected"], explain(f, "ar")["why"]):
+        assert not re.search(r"[A-Za-z]+(?:[ ,]+[A-Za-z]+){5,}", text), text

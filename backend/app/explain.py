@@ -235,15 +235,16 @@ def _profile(f: Finding) -> dict:
     if f.category == "exposed-secret" or (f.is_secret and f.engine in ("gitleaks", "detect-secrets")):
         where = "env" if _env_file(f.file) else "client" if _client_side(f.file) else "code"
         kind = f.title
+        kind_ar = secret_kind(f)
         entropy = "entropy" in f.rule_id
         return {
             "detected": T(f"A value that looks like a credential ({kind}) is stored in {f.file}.",
-                          f"قيمة تشبه بيانات اعتماد ({kind}) مخزّنة في {f.file}."),
+                          f"قيمة تشبه بيانات اعتماد ({kind_ar}) مخزّنة في {f.file}."),
             "why": T(("detect-secrets flagged a high-randomness string; this is a statistical signal, not a known provider format."
                       if entropy else f"The secret scanner matched the pattern for {kind}.") +
                      (f" Confirmed by: {', '.join(f.corroborated_by)}." if f.corroborated_by else ""),
                      ("رصد detect-secrets نصًا عالي العشوائية؛ وهذه إشارة إحصائية وليست صيغة معروفة لمزوّد خدمة."
-                      if entropy else f"طابق ماسح الأسرار نمط {kind}.") +
+                      if entropy else f"طابق ماسح الأسرار نمط {kind_ar}.") +
                      (f" وأكده أيضًا: {', '.join(f.corroborated_by)}." if f.corroborated_by else "")),
             "evidence": [T(f"Location: {loc} (value redacted — MANA'A never shows or sends it)",
                            f"الموقع: {loc} (القيمة محجوبة — لا تعرضها مناعة ولا ترسلها أبدًا)"),
@@ -416,6 +417,12 @@ def _profile(f: Finding) -> dict:
     return {"evidence": code, "context_required": False, "context_question": None, **p}
 
 
+def secret_kind(f: Finding) -> str:
+    """Short, stable identifier of the secret type (e.g. generic-api-key) — scanner descriptions can be long English prose."""
+    kinds = [f.rule_id.split(".", 1)[-1]]
+    return kinds[0] if len(f.title) > 40 else f.title
+
+
 def arabic_title(f: Finding) -> str | None:
     """Arabic title for any finding. External scanner names (secret types, advisory text) stay as recognised technical
     names inside an Arabic sentence rather than being machine-translated."""
@@ -426,7 +433,7 @@ def arabic_title(f: Finding) -> str | None:
     if f.engine == "osv":
         return f"ثغرة منشورة في الحزمة {f.package} {f.version}"
     if f.category == "exposed-secret":
-        return f"قيمة تشبه بيانات اعتماد مكشوفة ({f.title})"
+        return f"قيمة تشبه بيانات اعتماد مكشوفة ({secret_kind(f)})"
     return None
 
 

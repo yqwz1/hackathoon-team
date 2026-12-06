@@ -8,6 +8,7 @@ const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js
 const RES = (d) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../eval/results", d, "results.json"), "utf8"));
 const R0 = RES("original-2026.12.0"), HB = RES("heldout-original-rules"), HR = RES("heldout-revised-rules");
 const IMG = (n) => path.join(__dirname, "img", n);
+const pngSize = (n) => { const b = fs.readFileSync(IMG(n)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const APP_URL = process.env.APP_URL || "";
 const SIZES = {
   "01-landing-desktop-en.png": [1184, 820], "04-dashboard-desktop-en.png": [1184, 820], "06-finding-detail-desktop-en.png": [1184, 900],
@@ -47,7 +48,7 @@ const HEX = THEME.colors;
   });
 
   const img = (s, name, x, y, maxW, maxH, extra = {}) => {
-    const [pw, ph] = SIZES[name];
+    const [pw, ph] = SIZES[name] || pngSize(name);
     let w = maxW, h = (maxW * ph) / pw;
     if (h > maxH) { h = maxH; w = (maxH * pw) / ph; }
     s.addImage({ path: IMG(name), x, y, w, h, altText: extra.alt || name, objectName: extra.name || name });
@@ -66,7 +67,7 @@ const HEX = THEME.colors;
   txt(s, "Build with AI. Launch with Confidence.", { x: 0.8, y: 4.05, w: 8.5, h: 0.5, fontSize: 24, color: EM });
   txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.6, w: 8.5, h: 0.5, fontSize: 22, color: INK, rtlMode: false });
   txt(s, "AI-powered code security platform · NAMKKEN AI Hackathon 2026", { x: 0.8, y: 5.6, w: 8.5, h: 0.4, fontSize: 14, color: MUTED });
-  img(s, "01-landing-desktop-en.png", 8.2, 1.3, 4.6, 4.9, { alt: "MANA'A landing page screenshot" });
+  img(s, "c2-landing-en.png", 8.2, 1.3, 4.6, 4.9, { alt: "MANA'A landing page: controlled interactive demo" });
   s.addNotes("Introduce MANA'A: an evidence-based security assistant for people who build apps with AI.");
 
   // 2 — Context
@@ -96,7 +97,7 @@ const HEX = THEME.colors;
     txt(s, h, { x: 0.6, y, w: 2.6, h: 1.2, fontSize: 30, bold: true, color: [CRIT, HIGH, MED][i] });
     txt(s, b, { x: 3.3, y: y + 0.08, w: 5.2, h: 1.3, fontSize: 17 });
   });
-  img(s, "06-finding-detail-desktop-en.png", 8.9, 1.7, 3.9, 4.9, { alt: "Finding detail screenshot" });
+  img(s, "c2-select-policy-en.png", 8.9, 1.7, 3.9, 4.9, { alt: "Evidence-specific finding explanation" });
 
   // 4 — Evidence
   s = content("The evidence: the risk is measurable and real", "Problem");
@@ -154,8 +155,10 @@ const HEX = THEME.colors;
   txt(s, [
     { text: "For AI-assisted builders who need to launch safely, MANA'A turns scanner evidence into plain-language priorities and fixes they can verify.", options: { breakLine: true } },
     { text: " ", options: { breakLine: true } },
-    { text: "Two engines agreeing is “corroborated”, never “verified”. Only a reviewed functional test can mark a weakness independently verified — and only on the internal demo, because uploaded code is never run.", options: { color: MUTED } },
-  ], { x: 7.9, y: 1.9, w: 4.8, h: 4.0, fontSize: 19 });
+    { text: "Two engines agreeing is “corroborated”, never “verified”. Only a reviewed functional test can mark a weakness independently verified — and only on the internal demo, because uploaded code is never run.", options: { color: MUTED, breakLine: true } },
+    { text: " ", options: { breakLine: true } },
+    { text: "Where context decides — a catalogue that is public on purpose — a person records the decision and the reason. It is labelled a human decision and never hides the evidence.", options: { color: EM } },
+  ], { x: 7.9, y: 1.6, w: 4.8, h: 5.0, fontSize: 16 });
 
   // 8 — Differentiation
   s = content("Where MANA'A fits", "Solution");
@@ -178,16 +181,16 @@ const HEX = THEME.colors;
     { text: "File, line, CWE, OWASP, evidence level, redacted secrets; scanner status and what was not assessed", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Explainable intelligence", options: { bold: true, color: TEAL, breakLine: true } },
-    { text: "Plain and technical modes, EN/AR; assistant with consent-gated snippets and rule-based fallback", options: { breakLine: true } },
+    { text: "Evidence-specific detected / why / impact / fix / verify / limits, EN/AR; assistant that rejects unknown finding IDs", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
-    { text: "Fix and verify", options: { bold: true, color: LOW, breakLine: true } },
-    { text: "Diff → approve → isolated copy → rescan → functional test (demo) → follow-ups, patch, Security Passport" },
+    { text: "Fix, verify and review", options: { bold: true, color: LOW, breakLine: true } },
+    { text: "Diff → approve → isolated copy → static re-check → functional test (demo) → human review decision → Security Passport" },
   ], { x: 0.6, y: 1.7, w: 5.0, h: 4.9, fontSize: 16 });
-  img(s, "04-dashboard-desktop-en.png", 6.0, 1.6, 6.7, 5.2, { alt: "Security overview dashboard screenshot" });
+  img(s, "c2-dashboard-en.png", 6.0, 1.6, 6.7, 5.2, { alt: "Security overview dashboard screenshot" });
 
   // 10 — User journey
   s = content("A first-time user can finish without instructions", "Product");
-  const steps = ["Try demo", "Real scan", "Overview", "Finding detail", "Fix & verify", "Passport"];
+  const steps = ["Try demo", "Real scan", "Overview", "Finding detail", "Review & fix", "Passport"];
   steps.forEach((t, i) => {
     const x = 0.6 + i * 2.05;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 2.3, w: 1.75, h: 1.1, rectRadius: 0.08, fill: { color: SURF }, line: { color: i === 4 ? EM : "1E2E45", width: 1.5 }, objectName: `step-${i}` });
@@ -197,14 +200,18 @@ const HEX = THEME.colors;
   });
   txt(s, [
     { text: "Verified by automation: ", options: { bold: true } },
-    { text: "a Playwright journey drives this path in English and Arabic, desktop and mobile — 41 of 41 checks passed locally, and the same journey runs in CI against the production Docker container." },
-  ], { x: 0.6, y: 4.1, w: 12.1, h: 0.9, fontSize: 17 });
-  txt(s, "The overview opens with one plain sentence: how many issues, how many critical, how many can be fixed and re-checked — and a single next step.", { x: 0.6, y: 5.2, w: 12.1, h: 0.6, fontSize: 16, color: MUTED });
+    { text: process.env.TEST_LINE || "[test results — filled from CI]" },
+  ], { x: 0.6, y: 4.0, w: 12.1, h: 1.1, fontSize: 16 });
+  txt(s, [
+    { text: "Public demo, stated plainly: ", options: { bold: true, color: INK } },
+    { text: "two bundled projects; external uploads disabled for security; assistant in knowledge-base mode until a model provider is activated." },
+  ], { x: 0.6, y: 5.25, w: 12.1, h: 0.7, fontSize: 15, color: MUTED });
+  txt(s, "When a scan finishes the results open on their own; if the network stalls, MANA'A shows the last real status and a way to continue.", { x: 0.6, y: 6.0, w: 12.1, h: 0.6, fontSize: 14, color: MUTED });
 
   // 11 — Screenshots
   s = content("The application", "Product");
-  const shots = [["07-architecture-map-desktop-en.png", "Evidence-based architecture map"], ["10-remediation-verified-desktop-en.png", "Functional test passed, follow-up still listed"],
-                 ["14-dashboard-desktop-ar.png", "Full Arabic RTL interface"], ["11-passport-desktop-en.png", "Printable Security Passport"]];
+  const shots = [["c2-review-en.png", "Human review: decision + reason, labelled human"], ["c2-remediation-verified-en.png", "Functional test passed, follow-up still listed"],
+                 ["c2-select-policy-ar.png", "Full Arabic RTL, same technical meaning"], ["c2-passport-en.png", "Security Passport — automated assessment report"]];
   shots.forEach(([f, cap], i) => {
     const x = 0.6 + (i % 2) * 6.15, y = 1.5 + Math.floor(i / 2) * 2.75;
     const d = img(s, f, x, y, 5.9, 2.2, { alt: cap });
@@ -213,7 +220,7 @@ const HEX = THEME.colors;
 
   // 12 — AI assistant
   s = content("Why AI, and how it is kept honest", "Product");
-  img(s, "08-assistant-desktop-en.png", 0.6, 1.6, 5.9, 4.6, { alt: "Assistant screenshot" });
+  img(s, "c2-assistant-en.png", 0.6, 1.6, 5.9, 4.6, { alt: "Assistant screenshot: knowledge-base mode and unknown-ID notice" });
   txt(s, "Beyond what a scanner gives", { x: 6.9, y: 1.6, w: 5.8, h: 0.45, fontSize: 18, bold: true, color: EM });
   txt(s, [
     { text: "Answers follow-up questions about this scan, in Arabic or English", options: { bullet: true, breakLine: true } },
@@ -223,11 +230,11 @@ const HEX = THEME.colors;
   txt(s, "Guardrails", { x: 6.9, y: 3.85, w: 5.8, h: 0.45, fontSize: 18, bold: true, color: TEAL });
   txt(s, [
     { text: "Code treated as untrusted data; schema-validated output", options: { bullet: true, breakLine: true } },
-    { text: "Cites a finding that does not exist → answer rejected", options: { bullet: true, breakLine: true } },
+    { text: "Asked about F-999? It says so and suggests real IDs — both modes", options: { bullet: true, breakLine: true } },
     { text: "Snippets only with consent; secrets never sent", options: { bullet: true, breakLine: true } },
     { text: "No key → rule-based answers labelled “not generative AI”", options: { bullet: true } },
   ], { x: 6.9, y: 4.35, w: 5.8, h: 1.9, fontSize: 15, paraSpaceAfter: 6 });
-  txt(s, "Status: Claude paths tested with stubs; live tests are ready in CI and run once the owner adds an API key.", { x: 0.6, y: 6.35, w: 12, h: 0.4, fontSize: 12, color: MED });
+  txt(s, "Public demo today: knowledge-base assistant, labelled as such. Claude integration is tested with stubs; live tests run once the owner adds an API key.", { x: 0.6, y: 6.35, w: 12, h: 0.4, fontSize: 12, color: MED });
 
   // 13 — Visual identity
   s = content("Visual identity", "Product");
@@ -265,7 +272,8 @@ const HEX = THEME.colors;
 
   // 15 — Results & limitations
   s = content("Measured results and limitations", "Evidence");
-  const pc = (r) => [r.code_rules.precision * 100, r.code_rules.recall * 100, r.code_rules.f1 * 100];
+  const hu = (n, d) => Math.round((n * 1000) / d) / 10;   // exact half-up to one decimal from integer counts
+  const pc = (r) => { const { tp, fp, fn } = r.code_rules; return [hu(tp, tp + fp), hu(tp, tp + fn), hu(2 * tp, 2 * tp + fp + fn)]; };
   s.addChart(pres.charts.BAR, [
     { name: `Original rules ${HB.environment.ruleset}`, labels: ["Precision", "Recall", "F1"], values: pc(HB) },
     { name: `Revised rules ${HR.environment.ruleset}`, labels: ["Precision", "Recall", "F1"], values: pc(HR) },
@@ -281,7 +289,7 @@ const HEX = THEME.colors;
     { text: `Original benchmark preserved: ${R0.code_rules.tp}/${R0.code_rules.tp + R0.code_rules.fn} found, 0 false positives (reproduced exactly)`, options: { bullet: true, breakLine: true } },
     { text: `Template fixes: ${HR.remediation.not_detected_after_fix}/${HR.remediation.attempted} cleared on rescan; demo scan ≈ ${(HR.latency_ms.demo_full_pipeline_median / 1000).toFixed(1)} s`, options: { bullet: true, breakLine: true } },
     { text: "Still missed: aliasing, wrapper functions, document.write", options: { bullet: true, breakLine: true } },
-    { text: "Live in CI: Gitleaks 8.21.2, OSV API, and the Docker image passing the full journey", options: { bullet: true, breakLine: true } },
+    { text: "Live in CI: Gitleaks 8.21.2, OSV API, and the container passing the full journey and the UAT suite", options: { bullet: true, breakLine: true } },
     { text: "Small synthetic sets by the rule author — not real-world accuracy", options: { bullet: true, color: MED } },
   ], { x: 7.2, y: 1.5, w: 5.5, h: 5.2, fontSize: 14, paraSpaceAfter: 6 });
   s.addNotes(`Sources: eval/results/SUMMARY.md; heldout-revised-rules generated ${HR.generated_at}.`);
