@@ -84,7 +84,16 @@ jobs:
       - name: Restart via API
         if: inputs.mode == 'restart'
         run: |
-          curl -sS -H "X-API-Key: $TOKEN" "$API/containers/$CID" | jq '{rollingRestart, actionLocks, lastDeployedAt, deploymentCount}' || true
+          st=$(curl -sS -H "X-API-Key: $TOKEN" "$API/containers/$CID" | jq -r .status); echo "status=$st"
+          if [ "$st" != "RUNNING" ]; then
+            curl -sS -X POST -H "X-API-Key: $TOKEN" -H "X-SnapDeploy-Client: mcp/ci" "$API/containers/$CID/start" | jq -c '{status, message}' || true
+            for i in $(seq 1 30); do
+              st=$(curl -sS -H "X-API-Key: $TOKEN" "$API/containers/$CID" | jq -r .status); echo "status=$st"
+              [ "$st" = "RUNNING" ] && break; sleep 10
+            done
+            sleep 20
+          fi
+          curl -sS -H "X-API-Key: $TOKEN" "$API/containers/$CID" | jq '{status, rollingRestart, restartable: .actionLocks.restartable, lastDeployedAt, deploymentCount}' || true
           code=$(curl -sS -o rs.json -w '%{http_code}' -X POST -H "X-API-Key: $TOKEN" -H "X-SnapDeploy-Client: mcp/ci" "$API/containers/$CID/restart")
           echo "HTTP $code"; cat rs.json; test "$code" -lt 300
           DID=$(jq -r '.deploymentId // empty' rs.json); echo "DID=$DID" >> "$GITHUB_ENV"
