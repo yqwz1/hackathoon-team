@@ -43,7 +43,7 @@ Users can delete a scan from its overview (`DELETE /api/scans/{id}`). All data i
 How it was deployed (no GitHub access granted to the host):
 1. `publish-arm64.yml` builds `Dockerfile.arm64` (official `semgrep/semgrep:1.188.0` base, Gitleaks 8.21.2 checksum-verified, non-root uid 10001) on an ARM64 runner, runs the full browser E2E inside a container limited to 512 MB / 0.25 vCPU, checks OOMKilled=false, then pushes the public image `ghcr.io/yqwz1/hackathoon-team:latest-arm64` (and an immutable `arm64-<sha7>` tag).
 2. SnapDeploy → Deploy → **Run a Docker image** → image `ghcr.io/yqwz1/hackathoon-team`, tag `latest-arm64`, container `manaa`, port `8000`, size **Small (free)**.
-3. Environment: `FORWARDED_ALLOW_IPS=*` (behind the platform proxy, so rate limits see the client IP) and `SCAN_TIMEOUT_SECONDS=240`. The image itself sets `PUBLIC_UPLOADS_ENABLED=false`, `SCAN_SEQUENTIAL=true`.
+3. Environment: `FORWARDED_ALLOW_IPS=*` (behind the platform proxy, so rate limits see the client IP) and `SCAN_TIMEOUT_SECONDS=240`. The image itself sets `PUBLIC_UPLOADS_ENABLED=false`, `SCAN_SEQUENTIAL=true` and `MAX_CONCURRENT_SCANS=1` (one Semgrep-backed scan or fix rescan at a time; others wait as “queued”). The limit was added after the UAT suite showed that overlapping scans could trigger the out-of-memory killer at 512 MB.
 4. To ship a new version: push to `feature/manaa-mvp`, wait for `publish-arm64` to go green, then **Redeploy** the container in SnapDeploy (counts as one of the 5 free deploys per 12 h).
 
 Acceptable use: SnapDeploy's terms prohibit network abuse and unauthorised port scanning; MANA'A only performs static analysis of its own bundled demo code (uploads disabled) plus HTTPS lookups to the OSV API, which is permitted outbound traffic.

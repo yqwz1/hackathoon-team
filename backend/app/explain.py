@@ -55,9 +55,9 @@ def _policy(f: Finding) -> dict:
     if d["access"] == "read":
         return {
             "detected": T(f"A SELECT-only policy lets {who_en} read every row of the {t} table.",
-                          f"سياسة قراءة فقط (SELECT) تسمح لـ{who_ar} بقراءة جميع صفوف الجدول {t}."),
+                          f"سياسة قراءة فقط من نوع SELECT تسمح لـ{who_ar} بقراءة جميع صفوف الجدول {t}."),
             "why": T("The policy condition is always true (USING (true)), so no row is filtered out for these roles.",
-                     "شرط السياسة صحيح دائمًا (USING (true))، لذا لا يُستبعد أي صف لهذه الأدوار."),
+                     "شرط السياسة صحيح دائمًا، وهو USING (true)؛ لذا لا يُستبعد أي صف لهذه الأدوار."),
             "evidence": ev,
             "impact": T(f"Read access only: this policy does not grant INSERT, UPDATE or DELETE on {t}. If {t} is meant to be public "
                         "(for example a product catalogue), this is intended behaviour. If any column holds private or sensitive "
@@ -71,7 +71,7 @@ def _policy(f: Finding) -> dict:
                 T(f"List the columns of {t} and confirm none are private (costs, supplier data, personal data, internal flags).",
                   f"راجع أعمدة {t} وتأكد من عدم وجود أعمدة خاصة (التكاليف، بيانات الموردين، البيانات الشخصية، الحقول الداخلية)."),
                 T("If some rows or columns must stay private: restrict the policy (e.g. USING (is_published)), move private columns to a separate table, or expose a view with only public columns.",
-                  "إذا وجب إبقاء بعض الصفوف أو الأعمدة خاصة: قيّد السياسة (مثل USING (is_published))، أو انقل الأعمدة الخاصة إلى جدول منفصل، أو اعرض واجهة (view) بالأعمدة العامة فقط."),
+                  "إذا وجب إبقاء بعض الصفوف أو الأعمدة خاصة: قيّد السياسة، مثل: USING (is_published)، أو انقل الأعمدة الخاصة إلى جدول منفصل، أو اعرض عرضًا (view) بالأعمدة العامة فقط."),
                 T("If only signed-in users should read it, change the policy to TO authenticated.",
                   "إذا كان يجب أن يقرأه المستخدمون المسجّلون فقط، فغيّر السياسة إلى TO authenticated."),
             ],
@@ -107,9 +107,9 @@ def _policy(f: Finding) -> dict:
                     " قد تقيّد صلاحيات الجدول الممنوحة في مكان آخر ذلك؛ ولم يُعثر على أي منها في ملفات SQL المفحوصة."),
         "remediation": [
             T("Replace the always-true condition with an ownership check, e.g. USING (auth.uid() = author_id) and the same expression in WITH CHECK.",
-              "استبدل الشرط الصحيح دائمًا بفحص ملكية، مثل USING (auth.uid() = author_id) والتعبير نفسه في WITH CHECK."),
+              "استبدل الشرط الصحيح دائمًا بفحص ملكية، مثل: USING (auth.uid() = author_id) والتعبير نفسه في WITH CHECK."),
             T("Limit the policy to the roles that need it (TO authenticated rather than PUBLIC).",
-              "اقصر السياسة على الأدوار التي تحتاجها (TO authenticated بدلًا من PUBLIC)."),
+              "اقصر السياسة على الأدوار التي تحتاجها: استخدم TO authenticated بدلًا من PUBLIC."),
             T(f"If writes to {t} should only come from your server, remove this policy and perform writes server-side.",
               f"إذا كان يجب أن تأتي عمليات الكتابة على {t} من خادمك فقط، فاحذف هذه السياسة ونفّذ الكتابة على الخادم."),
         ],
@@ -187,7 +187,7 @@ def _profile(f: Finding) -> dict:
                         "ما لم تُسحب صلاحيات الجدول من الدورين anon وauthenticated (ولم يُعثر على ذلك في ملفات SQL المفحوصة)، "
                         "يستطيع حاملو مفتاح anon العام قراءة صفوف هذا الجدول وتغييرها عبر الواجهة البرمجية."),
             "remediation": [
-                T("Enable RLS on the table (ALTER TABLE … ENABLE ROW LEVEL SECURITY).", "فعّل RLS على الجدول (ALTER TABLE … ENABLE ROW LEVEL SECURITY)."),
+                T("Enable RLS on the table (ALTER TABLE … ENABLE ROW LEVEL SECURITY).", "فعّل RLS على الجدول باستخدام: ALTER TABLE … ENABLE ROW LEVEL SECURITY"),
                 T("Add least-privilege policies per command, e.g. SELECT/UPDATE only where auth.uid() matches the row owner.",
                   "أضف سياسات بأقل الصلاحيات لكل أمر، مثل السماح بـ SELECT/UPDATE فقط عندما يطابق auth.uid() مالك الصف."),
                 T("If the table is only used by your server, also revoke the anon/authenticated privileges on it.",
@@ -345,7 +345,7 @@ def _profile(f: Finding) -> dict:
             impact=T("Anyone who can read the source can create valid tokens for any user ID and be accepted as that user.",
                      "يستطيع أي شخص يقرأ الشيفرة إنشاء رموز صالحة لأي معرّف مستخدم وقبوله بصفته ذلك المستخدم."),
             remediation=[T("Read the key from a server-side environment variable (process.env.JWT_SECRET) — MANA'A offers a reviewed template.",
-                           "اقرأ المفتاح من متغير بيئة على الخادم (process.env.JWT_SECRET) — توفر مناعة قالبًا مُراجعًا."),
+                           "اقرأ المفتاح من متغير بيئة على الخادم، مثل process.env.JWT_SECRET — توفر مناعة قالبًا مُراجعًا."),
                          T("Generate a new random key; the exposed one must be treated as public, and existing sessions should be invalidated.",
                            "أنشئ مفتاحًا عشوائيًا جديدًا؛ إذ يجب اعتبار المفتاح المكشوف عامًا، وإبطال الجلسات الحالية.")],
             verification=[T("Confirm the server refuses to start without JWT_SECRET and that tokens signed with the old key are rejected.",

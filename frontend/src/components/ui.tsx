@@ -171,3 +171,21 @@ export function FunctionalTag({ s }: { s: FunctionalState }) {
   const cls = s === "passed" ? "text-emerald" : s === "failed" ? "text-sev-critical" : "text-muted";
   return <span className={`whitespace-nowrap text-xs ${cls}`}>{t(`ft.${s}` as never)}</span>;
 }
+
+// Latin/code runs inside Arabic sentences (e.g. "USING (true)", "auth.uid() = author_id") are isolated as LTR so their
+// parentheses and punctuation do not get re-ordered by the bidi algorithm.
+const W = String.raw`[A-Za-z_$](?:[\w$\-/:@']|\.(?=[\w$]))*(?:\s*\((?:[^()]|\([^()]*\))*\))?`;   // a dot only inside a word, never a sentence's full stop
+const LATIN_RUN = new RegExp(`${W}(?:\\s*(?:=|,)?\\s*${W})*`, "g");
+export function Bidi({ text }: { text: string }) {
+  const { lang } = useI18n();
+  if (lang !== "ar") return <>{text}</>;
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(LATIN_RUN)) {
+    if (m.index! > last) out.push(text.slice(last, m.index));
+    out.push(<bdi key={m.index} dir="ltr">{m[0]}</bdi>);
+    last = m.index! + m[0].length;
+  }
+  out.push(text.slice(last));
+  return <>{out}</>;
+}

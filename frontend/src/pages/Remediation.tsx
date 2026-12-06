@@ -2,7 +2,7 @@ import { CheckCircle2, Download, FlaskConical, Loader2, Sparkles, XCircle } from
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useScan } from "../components/ScanContext";
-import { DiffView, Empty, PageHead, RemediationTag, SEV_HEX, SeverityTag } from "../components/ui";
+import { Bidi, DiffView, Empty, PageHead, RemediationTag, SEV_HEX, SeverityTag } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 import { get, post } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -139,10 +139,10 @@ export default function Remediation() {
                     {prop.context_required && !done && <p className="mt-2 rounded-md border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm">{t("rv.contextHint")}</p>}
                     {prop.steps && prop.steps.length > 0 && !done ? (<>
                       <h4 className="mt-3 text-sm font-semibold">{t("rem.steps")}</h4>
-                      <ol className="mt-1 list-decimal space-y-1 ps-5 text-sm" data-testid="rem-steps">{prop.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                      <ol className="mt-1 list-decimal space-y-1 ps-5 text-sm" data-testid="rem-steps">{prop.steps.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ol>
                       {prop.verification && prop.verification.length > 0 && (<>
                         <h4 className="mt-3 text-sm font-semibold">{t("rem.verify")}</h4>
-                        <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">{prop.verification.map((x, i) => <li key={i}>{x}</li>)}</ul></>)}
+                        <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">{prop.verification.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ul></>)}
                     </>) : <p className="mt-2 text-sm">{prop.guidance}</p>}
                     {prop.limitations && <p className="mt-3 text-xs text-muted">{prop.limitations}</p>}
                   </div>

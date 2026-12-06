@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useScan } from "../components/ScanContext";
 import { ReviewPanel } from "../components/ReviewPanel";
-import { ErrorState, EvidenceLines, EvidenceTag, FunctionalTag, Loading, RemediationTag, ReviewTag, SecretNote, SeverityTag } from "../components/ui";
+import { Bidi, ErrorState, EvidenceLines, EvidenceTag, FunctionalTag, Loading, RemediationTag, ReviewTag, SecretNote, SeverityTag } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 import { get } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -58,21 +58,21 @@ export default function FindingDetail() {
                 ))}
               </div>
             </div>
-            <h3 className="mt-5 text-sm font-semibold">{t("ex.detected")}</h3><p className="mt-1 leading-7" data-testid="ex-detected">{e.detected}</p>
-            <h3 className="mt-5 text-sm font-semibold">{t("ex.why")}</h3><p className="mt-1 text-muted">{e.why}</p>
+            <h3 className="mt-5 text-sm font-semibold">{t("ex.detected")}</h3><p className="mt-1 leading-7" data-testid="ex-detected"><Bidi text={e.detected} /></p>
+            <h3 className="mt-5 text-sm font-semibold">{t("ex.why")}</h3><p className="mt-1 text-muted"><Bidi text={e.why} /></p>
             {aud === "technical" && e.evidence.length > 0 && (<>
               <h3 className="mt-5 text-sm font-semibold">{t("ex.evidence")}</h3>
-              <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">{e.evidence.map((x, i) => <li key={i}>{x}</li>)}</ul></>)}
-            <h3 className="mt-5 text-sm font-semibold">{t("ex.impact")}</h3><p className="mt-1 text-muted" data-testid="ex-impact">{e.impact}</p>
+              <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">{e.evidence.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ul></>)}
+            <h3 className="mt-5 text-sm font-semibold">{t("ex.impact")}</h3><p className="mt-1 text-muted" data-testid="ex-impact"><Bidi text={e.impact} /></p>
             {e.context_required && e.context_question && (
               <div className="mt-5 rounded-md border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm" data-testid="ex-context">
-                <div className="font-semibold text-sev-medium">{t("ex.context")}</div><p className="mt-1">{e.context_question}</p></div>)}
+                <div className="font-semibold text-sev-medium">{t("ex.context")}</div><p className="mt-1"><Bidi text={e.context_question} /></p></div>)}
             <h3 className="mt-5 text-sm font-semibold">{t("ex.remediation")}</h3>
-            <ol className="mt-1 list-decimal space-y-1 ps-5 text-muted" data-testid="ex-remediation">{e.remediation.map((x, i) => <li key={i}>{x}</li>)}</ol>
+            <ol className="mt-1 list-decimal space-y-1 ps-5 text-muted" data-testid="ex-remediation">{e.remediation.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ol>
             <h3 className="mt-5 text-sm font-semibold">{t("ex.verification")}</h3>
-            <ul className="mt-1 list-disc space-y-1 ps-5 text-muted">{e.verification.map((x, i) => <li key={i}>{x}</li>)}</ul>
+            <ul className="mt-1 list-disc space-y-1 ps-5 text-muted">{e.verification.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ul>
             <h3 className="mt-5 text-sm font-semibold">{t("ex.limits")}</h3>
-            <ul className="mt-1 list-disc space-y-1 ps-5 text-muted">{e.limitations_list.map((x, i) => <li key={i}>{x}</li>)}</ul>
+            <ul className="mt-1 list-disc space-y-1 ps-5 text-muted">{e.limitations_list.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ul>
             {e.secret_notice && <div className="mt-5"><SecretNote>{e.secret_notice}</SecretNote></div>}
             {f.verification?.baseline_test && (
               <div className="mt-5 rounded-md border border-line bg-navy p-3 text-sm">
