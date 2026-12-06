@@ -12,7 +12,7 @@ Success metrics (MVP): (a) demo journey completed end-to-end without help — ve
 
 ## 4. Three main MVP features
 1. **Real security scanning** — Semgrep CE + MANA'A rules, Gitleaks/detect-secrets, OSV; coverage and scanner status always shown.
-2. **Explainable AI security intelligence** — bilingual explanations grounded in CWE/OWASP; Claude assistant with validation and consent; rule-based fallback.
+2. **Explainable AI security intelligence** — bilingual explanations grounded in CWE/OWASP; live Google Gemini assistant (free tier, demo data only) with grounding, validation and consent; Anthropic Claude optional; labelled knowledge-based fallback.
 3. **Safe remediation and verification** — diff, approval, isolated copy, rescan, defensive tests, before/after, patch, Security Passport.
 
 ## 5. User flow
@@ -22,5 +22,5 @@ Landing → Start scan / Try demo → Progress → Overview → Findings → Fin
 Languages beyond JS/TS/React/Node/Next/Supabase SQL; runtime or penetration testing; accounts and teams; Git provider integrations; writing to user repositories; pnpm lockfiles; cross-file taint analysis; formal certification.
 
 ## 7. Tools and constraints
-Tools: React, TypeScript, Vite, Tailwind, React Flow, Recharts, FastAPI, Pydantic, Semgrep CE, Gitleaks, detect-secrets, OSV API, Anthropic Claude SDK, Docker, GitHub Actions, Playwright.
+Tools: React, TypeScript, Vite, Tailwind, React Flow, Recharts, FastAPI, Pydantic, Semgrep CE, Gitleaks, detect-secrets, OSV API, Google Gemini API (REST), Anthropic Claude SDK (optional), Docker, GitHub Actions, Playwright.
 Constraints: never execute uploaded code; no secrets to AI; uploads off by default on public deployments; no paid services required (AI optional); hackathon timeline; static analysis limits are stated in-product.

@@ -66,7 +66,7 @@ CAPS = {
     "cap_dash": ("Counts, coverage and engine status", "No fake security score"),
     "cap_find": ("Explanations follow the exact evidence", "A public SELECT policy is read-only — not called a write risk"),
     "cap_review": ("Human review where context decides", "Decision + reason, labelled human — scanner evidence unchanged"),
-    "cap_ai": ("Knowledge-base assistant, clearly labelled", "Unknown IDs like F-999 are reported — never substituted"),
+    "cap_ai": ("Live generative AI: Google Gemini, grounded in this scan", "Evidence, risks and unknowns kept apart; invented IDs rejected"),
     "cap_ver": ("Functional test passed — and what is still to do", "Honest levels: suggested · no longer detected · test passed"),
     "cap_ar": ("Full Arabic, right-to-left", "واجهة عربية كاملة"),
 }
@@ -111,7 +111,7 @@ def main():
         (2.0, lambda t: (shot_frame("v2-dashboard-en", 666, t, 256), "cap_dash")),
         (3.0, lambda t: (shot_frame("v2-select-policy-en", 666, t, 256), "cap_find")),
         (3.0, lambda t: (shot_frame("v2-review-en", 666, t, 256), "cap_review")),
-        (2.8, lambda t: (shot_frame("v2-assistant-en", 666, t, 256), "cap_ai")),
+        (2.8, lambda t: (shot_frame("v3-ai-live-en", 620, t, 300), "cap_ai")),
         (2.8, lambda t: (shot_frame("v2-remediation-verified-en", 666, t, 256, 150), "cap_ver")),
         (2.2, lambda t: card["results"]),
         (1.6, lambda t: (shot_frame("v2-select-policy-ar", 666, t, 0), "cap_ar")),

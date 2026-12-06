@@ -2,6 +2,20 @@
 
 All results below come from actual executions on 5 Dec 2026, either in the build environment (Linux, Python 3.13.18, Node 22, Semgrep 1.188.0, detect-secrets 1.5.0, Chromium via Playwright) or in GitHub Actions (`yqwz1/hackathoon-team`, branch `feature/manaa-mvp`). Nothing is marked passed without being executed; skipped tests are reported as skipped.
 
+## Update — live generative AI release (7 Dec 2026)
+Live and mocked AI results are listed separately; details in `docs/19_GEMINI_INTEGRATION_REPORT.md`.
+
+| Suite | Where | Result |
+|---|---|---|
+| Backend tests (incl. 23 **mocked** Gemini tests) | local + CI `backend` | **123 passed**, 21 skipped (live tests without `LIVE_TESTS=1`) |
+| **Live** Gemini integration (real API, demo data) | CI `live-integrations`, run 47707049123 (commit 7ca99f5) | **12/12 Gemini tests passed**; Gitleaks/OSV live tests passed; 5 Claude tests skipped (not configured) |
+| Live Gemini — earlier failure kept on record | CI run 47706693063 (commit 0ff066c) | 1 failed: valid-but-ungrounded citation `CWE-798, OWASP-A07:2021` rejected → fixed in 7ca99f5 |
+| Mocked AI UI (EN/AR) | local, `e2e/test_ai_ui.py … mock` | 16/16 (mock) |
+| Journey + UAT on the deployed ARM64 image, 512 MB / 0.25 vCPU | CI `publish-arm64` run 47707049116 (commit 7ca99f5) | **56/56** journey, **33/33** UAT, peak 259 MiB, OOMKilled=false |
+| Production API checks | CI `Verify production` run 47706693100 | 26/26 API checks pass (health, engines, headers, uploads off, isolation, full demo scan 34 s wall / 15.2 s server) |
+| Production browser checks | real Chrome, 7 Dec 2026 | live Gemini answers in English and Arabic; F-999 rejected without an AI call; prompt injection refused; UAT spot checks: auto-navigation to results, landing scope/AI mode, no upload CTA, filters + URL state (8 of 27 for High + "F-01"), F-027 SELECT-only explanation with human decision, F-001 all explanation sections, human review saved/labelled/resettable and shown in the Arabic passport, map table view (18 rows), Arabic RTL methodology with downloadable evaluation |
+| Headless browser suites against the public host | CI `Verify production` | informational only: the host's Cloudflare edge blocks datacenter headless Chrome (`/start` never renders); the identical image passes them in CI |
+
 ## Summary
 | Suite | Where | Command | Result |
 |---|---|---|---|

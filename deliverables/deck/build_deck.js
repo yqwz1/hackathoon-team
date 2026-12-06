@@ -132,7 +132,7 @@ const HEX = THEME.colors;
   pres.addSection({ title: "Solution" });
   s = content("Find it, understand it, fix it — with evidence", "Solution");
   const sol = [["Real security scanning", "Semgrep CE with 14 tested MANA'A rules, an SQL access-control check, Gitleaks secrets and OSV dependency advisories.", EM],
-               ["Explainable intelligence", "CWE/OWASP knowledge base in English and Arabic, plus a Claude assistant that can only cite findings that exist.", TEAL],
+               ["Explainable intelligence", "CWE/OWASP knowledge base in English and Arabic, plus a live Gemini assistant that can only cite findings that exist.", TEAL],
                ["Safe fix and verify", "Review a diff, approve, apply to an isolated copy, rescan, run a defensive test, export a patch.", LOW]];
   sol.forEach(([h, b, col], i) => {
     const x = 0.6 + i * 4.1;
@@ -181,7 +181,7 @@ const HEX = THEME.colors;
     { text: "File, line, CWE, OWASP, evidence level, redacted secrets; scanner status and what was not assessed", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Explainable intelligence", options: { bold: true, color: TEAL, breakLine: true } },
-    { text: "Evidence-specific detected / why / impact / fix / verify / limits, EN/AR; assistant that rejects unknown finding IDs", options: { breakLine: true } },
+    { text: "Evidence-specific detected / why / impact / fix / verify / limits, EN/AR; live Gemini assistant that rejects unknown finding IDs", options: { breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Fix, verify and review", options: { bold: true, color: LOW, breakLine: true } },
     { text: "Diff → approve → isolated copy → static re-check → functional test (demo) → human review decision → Security Passport" },
@@ -204,7 +204,7 @@ const HEX = THEME.colors;
   ], { x: 0.6, y: 4.0, w: 12.1, h: 1.1, fontSize: 16 });
   txt(s, [
     { text: "Public demo, stated plainly: ", options: { bold: true, color: INK } },
-    { text: "two bundled projects; external uploads disabled for security; assistant in knowledge-base mode until a model provider is activated." },
+    { text: "two bundled projects; external uploads disabled for security; live Gemini assistant on demo data only, with consent and usage limits." },
   ], { x: 0.6, y: 5.25, w: 12.1, h: 0.7, fontSize: 15, color: MUTED });
   txt(s, "When a scan finishes the results open on their own; if the network stalls, MANA'A shows the last real status and a way to continue.", { x: 0.6, y: 6.0, w: 12.1, h: 0.6, fontSize: 14, color: MUTED });
 
@@ -219,22 +219,26 @@ const HEX = THEME.colors;
   });
 
   // 12 — AI assistant
-  s = content("Why AI, and how it is kept honest", "Product");
-  img(s, "c2-assistant-en.png", 0.6, 1.6, 5.9, 4.6, { alt: "Assistant screenshot: knowledge-base mode and unknown-ID notice" });
-  txt(s, "Beyond what a scanner gives", { x: 6.9, y: 1.6, w: 5.8, h: 0.45, fontSize: 18, bold: true, color: EM });
+  s = content("Live generative AI, kept honest", "Product");
+  const dEn = img(s, "c3-ai-live-en.png", 0.6, 1.45, 6.2, 2.45, { alt: "Production screenshot: live Gemini answer in English about F-017, with evidence, risks and unknowns" });
+  txt(s, "English — real production answer", { x: 0.6, y: 1.5 + dEn.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
+  const dAr = img(s, "c3-ai-live-ar.png", 0.6, 4.3, 6.2, 2.4, { alt: "Production screenshot: live Gemini answer in Arabic about F-001" });
+  txt(s, "Arabic — real production answer", { x: 0.6, y: 4.3 + dAr.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
+  txt(s, "Google Gemini · gemini-3.1-flash-lite · free tier", { x: 7.1, y: 1.5, w: 5.6, h: 0.45, fontSize: 17, bold: true, color: EM });
   txt(s, [
-    { text: "Answers follow-up questions about this scan, in Arabic or English", options: { bullet: true, breakLine: true } },
-    { text: "Prioritises in context and adapts depth: plain or technical", options: { bullet: true, breakLine: true } },
-    { text: "Drafts fixes where no reviewed template exists", options: { bullet: true } },
-  ], { x: 6.9, y: 2.1, w: 5.8, h: 1.6, fontSize: 15, paraSpaceAfter: 6 });
-  txt(s, "Guardrails", { x: 6.9, y: 3.85, w: 5.8, h: 0.45, fontSize: 18, bold: true, color: TEAL });
+    { text: "Grounded in this scan's findings and the CWE/OWASP knowledge base", options: { bullet: true, breakLine: true } },
+    { text: "Separates evidence, risks and what cannot be known", options: { bullet: true, breakLine: true } },
+    { text: "Explains and prioritises; detection stays with the scanners", options: { bullet: true } },
+  ], { x: 7.1, y: 2.0, w: 5.6, h: 1.5, fontSize: 14, paraSpaceAfter: 5 });
+  txt(s, "Guardrails", { x: 7.1, y: 3.55, w: 5.6, h: 0.4, fontSize: 17, bold: true, color: TEAL });
   txt(s, [
-    { text: "Code treated as untrusted data; schema-validated output", options: { bullet: true, breakLine: true } },
-    { text: "Asked about F-999? It says so and suggests real IDs — both modes", options: { bullet: true, breakLine: true } },
-    { text: "Snippets only with consent; secrets never sent", options: { bullet: true, breakLine: true } },
-    { text: "No key → rule-based answers labelled “not generative AI”", options: { bullet: true } },
-  ], { x: 6.9, y: 4.35, w: 5.8, h: 1.9, fontSize: 15, paraSpaceAfter: 6 });
-  txt(s, "Public demo today: knowledge-base assistant, labelled as such. Claude integration is tested with stubs; live tests run once the owner adds an API key.", { x: 0.6, y: 6.35, w: 12, h: 0.4, fontSize: 12, color: MED });
+    { text: "Unknown IDs (F-999) or invented sources: answer rejected", options: { bullet: true, breakLine: true } },
+    { text: "Consent first; demo data only; secrets and keys never sent", options: { bullet: true, breakLine: true } },
+    { text: "Prompt injection refused; severity and reviews never changed", options: { bullet: true, breakLine: true } },
+    { text: "200/day, 8/min, 25 per session; fallback labelled “not generative AI”", options: { bullet: true } },
+  ], { x: 7.1, y: 4.0, w: 5.6, h: 2.0, fontSize: 14, paraSpaceAfter: 5 });
+  txt(s, process.env.AI_LINE || "12/12 live Gemini integration tests pass in CI; 22 mocked tests reported separately.", { x: 7.1, y: 6.15, w: 5.6, h: 0.6, fontSize: 12, color: MED });
+  s.addNotes("Both screenshots are genuine answers from the public deployment (Google Gemini, free tier), captured 7 Dec 2026 on synthetic demo data. The model explains scanner evidence; it does not test or verify vulnerabilities.");
 
   // 13 — Visual identity
   s = content("Visual identity", "Product");
@@ -257,7 +261,7 @@ const HEX = THEME.colors;
     ["Secret detection", "Gitleaks (verified live in CI); values always redacted", EM],
     ["Dependency intelligence", "OSV.dev advisories for exact lockfile versions (verified live in CI)", EM],
     ["Security knowledge base", "Curated CWE / OWASP explanations in Arabic and English", TEAL],
-    ["Pretrained LLM (Claude)", "Explains, prioritises, drafts fixes — never adds findings", LOW],
+    ["Pretrained LLM (Gemini)", "gemini-3.1-flash-lite, free tier: explains and prioritises — never adds findings", LOW],
     ["Evidence-based remediation", "Isolated copy, rescan, functional tests, honest status", MED],
   ];
   layers.forEach(([h, b, col], i) => {

@@ -2,7 +2,7 @@
 
 **Live demo:** https://manaa-d9d9e.containers.snapdeploy.app (free tier — the first visit after 15 idle minutes shows a 60–90 s wake page).
 
-**Public demo scope:** two bundled demonstration projects; external uploads are disabled on the public deployment for security; the assistant runs in knowledge-base mode until a model provider key is added. Context-dependent findings can be reviewed by a person (decision + reason, labelled as a human decision).
+**Public demo scope:** two bundled demonstration projects; external uploads are disabled on the public deployment for security; the assistant is live generative AI (Google Gemini `gemini-3.1-flash-lite`, free tier) on demo data only, with consent and usage limits. Context-dependent findings can be reviewed by a person (decision + reason, labelled as a human decision).
 
 **Build with AI. Launch with Confidence.** — ابنِ بالذكاء، وأطلق بثقة.
 
@@ -17,7 +17,7 @@ Built for the NAMKKEN AI Hackathon 2026.
 | Capability | How it works |
 |---|---|
 | Real security scanning | Semgrep CE with a pinned MANA'A ruleset (14 rules, JS/TS/React/Node/Next + Supabase SQL); Gitleaks for secrets (detect-secrets fallback); OSV.dev for exact lockfile versions |
-| Explainable intelligence | Curated CWE/OWASP knowledge base in EN/AR; optional Claude assistant with schema-validated output that is rejected if it references nonexistent findings; labelled rule-based fallback without an API key |
+| Explainable intelligence | Curated CWE/OWASP knowledge base in EN/AR; live Gemini assistant (free tier; Anthropic Claude optional) with schema-validated, grounded output that is rejected if it references nonexistent findings or invented sources; labelled knowledge-based fallback when the model is unavailable — see `docs/19_GEMINI_INTEGRATION_REPORT.md` |
 | Safe remediation and verification | Reviewed fix templates (and optional AI proposals) shown as diffs, applied only after approval to an isolated working copy, rescanned, and — in the controlled demo — checked by specific defensive tests |
 
 Twelve screens: landing, start/upload, progress, overview, findings, finding detail, architecture map, MANA'A Intelligence, fix & verify, security passport (print to PDF), methodology, privacy.

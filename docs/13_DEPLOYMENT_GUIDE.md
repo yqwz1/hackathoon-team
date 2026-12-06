@@ -44,7 +44,9 @@ How it was deployed (no GitHub access granted to the host):
 1. `publish-arm64.yml` builds `Dockerfile.arm64` (official `semgrep/semgrep:1.188.0` base, Gitleaks 8.21.2 checksum-verified, non-root uid 10001) on an ARM64 runner, runs the full browser E2E inside a container limited to 512 MB / 0.25 vCPU, checks OOMKilled=false, then pushes the public image `ghcr.io/yqwz1/hackathoon-team:latest-arm64` (and an immutable `arm64-<sha7>` tag).
 2. SnapDeploy → Deploy → **Run a Docker image** → image `ghcr.io/yqwz1/hackathoon-team`, tag `latest-arm64`, container `manaa`, port `8000`, size **Small (free)**.
 3. Environment: `FORWARDED_ALLOW_IPS=*` (behind the platform proxy, so rate limits see the client IP) and `SCAN_TIMEOUT_SECONDS=240`. The image itself sets `PUBLIC_UPLOADS_ENABLED=false`, `SCAN_SEQUENTIAL=true` and `MAX_CONCURRENT_SCANS=1` (one Semgrep-backed scan or fix rescan at a time; others wait as “queued”). The limit was added after the UAT suite showed that overlapping scans could trigger the out-of-memory killer at 512 MB.
-4. To ship a new version: push to `feature/manaa-mvp`, wait for `publish-arm64` to go green, then **Redeploy** the container in SnapDeploy (counts as one of the 5 free deploys per 12 h).
+4. To ship a new version: push to `feature/manaa-mvp`, wait for `publish-arm64` to go green, then run the **SnapDeploy update (non-destructive)** workflow (`.github/workflows/snapdeploy-update.yml`) with `mode=restart`. It uses the repository secret `SNAPDEPLOY_TOKEN` (a SnapDeploy personal access token with the *deploy* scope; such tokens cannot delete anything) to start the container if it is asleep and call `POST /api/mobile/containers/{id}/restart`, which re-pulls `latest-arm64`, then prints `/api/health` and `/api/ai/status` from the public URL. A restart counts as one of the 5 free deploys per 12 h.
+   - What does **not** update an image-name container (verified 6–7 Dec 2026): dashboard *Wake Up*, *Stop/Start*, env-var saves (all restart the previously pulled image); deploying again under the same name ("Name already in use"); and `POST /api/mobile/deploy/image/new-version` (409 `NOT_AN_UPLOAD_CONTAINER` — only for containers created from an uploaded file). `mode=inspect` is read-only.
+   - **Rollback:** every build also has an immutable tag. Retag the known-good image as `latest-arm64` (e.g. `docker buildx imagetools create -t ghcr.io/yqwz1/hackathoon-team:latest-arm64 ghcr.io/yqwz1/hackathoon-team:arm64-7810697`, or re-run `publish-arm64` on that commit) and run the workflow with `mode=restart`. Image before the Gemini release: `arm64-d715115`; first Gemini release in production: `arm64-7810697`; current: `latest-arm64` built from the head of `feature/manaa-mvp`.
 
 Acceptable use: SnapDeploy's terms prohibit network abuse and unauthorised port scanning; MANA'A only performs static analysis of its own bundled demo code (uploads disabled) plus HTTPS lookups to the OSV API, which is permitted outbound traffic.
 
@@ -57,8 +59,8 @@ Verification: `python e2e/verify_production.py <URL>` (also the `Verify producti
 Where the key may be entered (and nowhere else — never in chat, code, Git, Dockerfiles or screenshots):
 1. **Create the key:** https://aistudio.google.com/api-keys → *Create API key* → project **manaa-hackathon** (AI Studio shows
    *Free tier*; do **not** click *Set up billing*).
-2. **Production:** https://snapdeploy.dev → Containers → `manaa` → Settings → Environment variables:
-   `GEMINI_API_KEY` = the key, `AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-3.1-flash-lite` → Save (restarts the container).
+2. **Production:** https://snapdeploy.dev → Containers → `manaa-d9d9e` → Settings → Environment variables:
+   `GEMINI_API_KEY` = the key, `AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-3.1-flash-lite`, `AI_ENABLED=true`, `AI_DEMO_ONLY=true` → Save.
 3. **CI live tests:** https://github.com/yqwz1/hackathoon-team/settings/secrets/actions/new → Name `GEMINI_API_KEY`.
    The `live-integrations` job then runs `backend/tests/live/test_live_gemini.py` and prints the recorded evidence (never the key).
 4. Limits (env): `AI_SESSION_REQUEST_LIMIT=25`, `AI_RPM_LIMIT=8`, `AI_DAILY_REQUEST_LIMIT=200`, `AI_CONCURRENCY=2`,
@@ -68,7 +70,7 @@ Where the key may be entered (and nowhere else — never in chat, code, Git, Doc
 Anthropic Claude remains supported: `AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` (same locations).
 
 ## Status in this submission
-- **Public deployment:** live on SnapDeploy free tier (above). Production checks 26/26 (see `docs/11_TEST_REPORT.md`).
+- **Public deployment:** live on SnapDeploy free tier (above). Production checks 26/26 (see `docs/11_TEST_REPORT.md`); live Gemini verified in English and Arabic on 7 Dec 2026 (`docs/19_GEMINI_INTEGRATION_REPORT.md`).
 - **Memory:** idle 84 MB of 512 MB on SnapDeploy; peak 252 MiB during the full browser suite in the 512 MB / 0.25 vCPU CI container; OOMKilled=false.
 - **Cold start:** the free tier sleeps after 15 idle minutes; the first visitor sees SnapDeploy's wake page for 60–90 s. Open the URL a couple of minutes before a live demo.
-- **Claude:** not active until the owner adds `ANTHROPIC_API_KEY`; the assistant answers with the labelled rule-based fallback meanwhile.
+- **Generative AI:** live — Google Gemini `gemini-3.1-flash-lite`, free tier, billing not enabled; demo data only, consent required, 8/min · 200/day · 25 per session. Anthropic Claude is optional and not configured.
