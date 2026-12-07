@@ -38,13 +38,13 @@ export function ReviewPanel({ scanId, finding, contextRequired, onChange }:
   return (
     <section aria-labelledby="rv-h" className="panel p-6" data-testid="review-panel">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="rv-h" className="h-sec flex items-center gap-2"><UserCheck size={18} className="text-teal" aria-hidden />{t("rv.h")}</h2>
+        <h2 id="rv-h" className="h-sec flex items-center gap-2"><UserCheck size={18} className="text-cyan" aria-hidden />{t("rv.h")}</h2>
         <ReviewTag review={cur} />
       </div>
       <p className="mt-2 text-sm text-muted">{t("rv.lead")}</p>
-      {contextRequired && !cur && <p className="mt-3 rounded-md border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm">{t("rv.contextHint")}</p>}
+      {contextRequired && !cur && <p className="mt-3 rounded-[6px] border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm">{t("rv.contextHint")}</p>}
       {cur && (
-        <div className="mt-4 rounded-md border border-dashed border-line p-3 text-sm">
+        <div className="mt-4 rounded-[6px] border border-dashed border-line p-3 text-sm">
           <p className="text-xs text-muted">{t("rv.by")} · {t("rv.recorded", { t: fmt(cur.at) })}{cur.updated_at !== cur.at ? ` · ${t("rv.updated", { t: fmt(cur.updated_at) })}` : ""}</p>
           <p className="mt-1">{cur.note}</p>
           <p className="mt-1 text-xs text-muted">{t("rv.notVerification")}</p>
@@ -67,7 +67,7 @@ export function ReviewPanel({ scanId, finding, contextRequired, onChange }:
           <button className="btn-primary" disabled={busy || !status} data-testid="review-save"><Save size={16} aria-hidden />{cur ? t("rv.update") : t("rv.save")}</button>
           {cur && <button type="button" className="btn-quiet" disabled={busy} onClick={reset} data-testid="review-reset"><RotateCcw size={16} aria-hidden />{t("rv.reset")}</button>}
         </div>
-        {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-emerald" : "text-sev-critical"}`}>{msg.text}</p>}
+        {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-success" : "text-sev-critical"}`}>{msg.text}</p>}
       </form>
       {cur && cur.history.length > 0 && (
         <details className="mt-4 text-sm">

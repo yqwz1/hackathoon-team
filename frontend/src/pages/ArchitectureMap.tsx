@@ -49,7 +49,7 @@ function ArchTable({ nodes, edges, scanId, onSelect, selected }: { nodes: ArchNo
         </select>
       </div>
       <p role="status" className="mb-2 text-sm tabular-nums">{t("map.showing", { n: list.length, total: nodes.length })}</p>
-      <div className="overflow-x-auto rounded-[10px] border border-line">
+      <div className="overflow-x-auto rounded-[6px] border border-line">
         <table className="w-full min-w-[860px] text-sm">
           <caption className="sr-only">{t("map.h")}</caption>
           <thead className="bg-surface text-muted"><tr>
@@ -59,7 +59,7 @@ function ArchTable({ nodes, edges, scanId, onSelect, selected }: { nodes: ArchNo
           </tr></thead>
           <tbody>{list.map(({ n, rel, confirmed, inferred }) => (
             <tr key={n.id} className={`border-t border-line align-top ${selected === n.id ? "bg-raised/60" : "hover:bg-surface/60"}`}>
-              <td className="px-3 py-2"><button className="text-start font-mono text-xs hover:text-emerald" dir="ltr" onClick={() => onSelect(n.id)}>{n.path}</button></td>
+              <td className="px-3 py-2"><button className="text-start font-mono text-xs hover:text-lavender" dir="ltr" onClick={() => onSelect(n.id)}>{n.path}</button></td>
               <td className="px-3 py-2">{KIND_LABEL[n.kind]?.[lang] ?? n.kind}</td>
               <td className="px-3 py-2 text-xs text-muted">{rel.length === 0 ? "—" : (
                 <ul className="space-y-0.5" dir="ltr">{rel.slice(0, 4).map((e) => <li key={e.id} className="font-mono">{e.source === n.id ? "→" : "←"} {label(e.source === n.id ? e.target : e.source)}{e.confirmed ? "" : " ┄"}</li>)}
@@ -97,12 +97,12 @@ export default function ArchitectureMap() {
     const LANE_H = 64, X0 = 150, W = 200;
     const nodes: Node[] = data.nodes.map((n) => {
       const r = lanes.indexOf(n.kind); const c = (colIdx[n.kind] = (colIdx[n.kind] ?? -1) + 1);
-      const color = n.max_severity ? SEV_HEX[n.max_severity] : "#1E2E45";
+      const color = n.max_severity ? SEV_HEX[n.max_severity] : "#2C3656";
       return {
         id: n.id, position: { x: X0 + c * W, y: r * LANE_H }, data: { label: `${n.label}${n.findings.length ? `  •  ${n.findings.length}` : ""}` },
         ariaLabel: `${n.path}, ${n.findings.length} findings`,
-        style: { background: "#111E30", color: "#F1F5F9", border: `1.5px solid ${sel === n.id ? "#31D9AD" : color}`, borderRadius: 8,
-                 fontSize: 12, fontFamily: '"JetBrains Mono", ui-monospace, monospace', width: 180, padding: 8, boxShadow: sel === n.id ? "0 0 0 3px #31D9AD33" : "none" },
+        style: { background: "#111827", color: "#F8FAFC", border: `1.5px solid ${sel === n.id ? "#A78BFA" : color}`, borderRadius: 6,
+                 fontSize: 12, fontFamily: '"JetBrains Mono", ui-monospace, monospace', width: 180, padding: 8, boxShadow: sel === n.id ? "0 0 0 3px #8B5CF655" : "none" },
       };
     });
     const headers: Node[] = lanes.map((k, i) => ({ id: `h-${k}`, position: { x: 0, y: i * LANE_H + 8 }, data: { label: KIND_LABEL[k]?.[lang] ?? k },
@@ -110,8 +110,8 @@ export default function ArchitectureMap() {
       style: { background: "transparent", border: "none", color: "#94A3B8", fontSize: 13, width: 130, padding: 0, textAlign: "start" as const } }));
     const edges: Edge[] = data.edges.map((e) => ({
       id: e.id, source: e.source, target: e.target, animated: false,
-      style: { stroke: e.type === "inferred" ? "#E4C265" : e.type === "dependency" ? "#334155" : "#0EA5A5", strokeDasharray: e.confirmed ? undefined : "6 4", strokeWidth: 1.4 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: e.type === "inferred" ? "#E4C265" : "#0EA5A5", width: 14, height: 14 },
+      style: { stroke: e.type === "inferred" ? "#E4C265" : e.type === "dependency" ? "#3A4566" : "#22D3EE", strokeDasharray: e.confirmed ? undefined : "6 4", strokeWidth: 1.4 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: e.type === "inferred" ? "#E4C265" : "#22D3EE", width: 14, height: 14 },
       hidden: e.type === "dependency" && !!sel && e.source !== sel && e.target !== sel,
     }));
     return { nodes: [...headers, ...nodes], edges };
@@ -126,21 +126,21 @@ export default function ArchitectureMap() {
   return (
     <div>
       <PageHead title={t("map.h")} lead={t("map.lead")} actions={
-        <div role="group" aria-label={t("map.h")} className="flex rounded-md border border-line p-0.5 text-sm">
+        <div role="group" aria-label={t("map.h")} className="flex rounded-[6px] border border-line p-0.5 text-sm">
           <button aria-pressed={view === "graph"} onClick={() => setView("graph")} className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 ${view === "graph" ? "bg-raised text-ink" : "text-muted"}`}><Network size={15} aria-hidden />{t("map.view.graph")}</button>
           <button aria-pressed={view === "table"} onClick={() => setView("table")} className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 ${view === "table" ? "bg-raised text-ink" : "text-muted"}`} data-testid="view-table"><Table2 size={15} aria-hidden />{t("map.view.table")}</button>
         </div>} />
       <div className="mb-3 flex flex-wrap gap-5 text-xs text-muted">
-        <span className="flex items-center gap-2"><span className="h-0.5 w-6 bg-teal" aria-hidden />{t("map.confirmed")}</span>
+        <span className="flex items-center gap-2"><span className="h-0.5 w-6 bg-cyan" aria-hidden />{t("map.confirmed")}</span>
         <span className="flex items-center gap-2"><span className="h-0 w-6 border-t-2 border-dashed border-sev-medium" aria-hidden />{t("map.inferred")}</span>
         <span className="flex items-center gap-2"><span className="h-0.5 w-6 bg-slate-700" aria-hidden />{t("map.dependency")}</span>
       </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
         {view === "table" ? <ArchTable nodes={data.nodes} edges={data.edges} scanId={scan.id} onSelect={setSel} selected={sel} /> :
-        <div className="h-[520px] overflow-hidden rounded-[10px] border border-line bg-navy" dir="ltr">
+        <div className="panel-accent h-[540px] overflow-hidden" dir="ltr" style={{ background: "linear-gradient(#090D18,#090D18) padding-box, linear-gradient(135deg, rgba(167,139,250,.6), rgba(139,92,246,.25) 45%, rgba(34,211,238,.5)) border-box" }}>
           <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: 0.08 }} minZoom={0.3}
             onNodeClick={(_, n) => !n.id.startsWith("h-") && setSel(n.id)} onPaneClick={() => setSel(null)} nodesConnectable={false}>
-            <Background color="#1E2E45" gap={24} />
+            <Background color="#2C3656" gap={22} size={1.2} />
             <Controls position="top-right" showInteractive={false} />
           </ReactFlow>
         </div>}
@@ -151,7 +151,7 @@ export default function ArchitectureMap() {
               <div><h3 className="font-semibold">{t("map.why")}</h3><p className="mt-1 text-muted">{lang === "ar" && node.evidence_ar ? node.evidence_ar : node.evidence}</p></div>
               <div><h3 className="font-semibold">{t("map.findings")}</h3>
                 {findings.length ? <ul className="mt-2 flex flex-col gap-2">{findings.map((f) => (
-                  <li key={f.id}><Link className="flex items-start justify-between gap-2 hover:text-emerald" to={`/scan/${scan.id}/findings/${f.id}`}>
+                  <li key={f.id}><Link className="flex items-start justify-between gap-2 hover:text-lavender" to={`/scan/${scan.id}/findings/${f.id}`}>
                     <span><span className="font-mono text-muted">{f.id}</span> {lang === "ar" && f.title_ar ? f.title_ar : f.title}</span><SeverityTag sev={f.severity} /></Link></li>))}</ul>
                   : <p className="mt-1 text-muted">{t("map.none")}</p>}
               </div>

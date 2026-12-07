@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useScan } from "../components/ScanContext";
 import { ReviewPanel } from "../components/ReviewPanel";
-import { Bidi, ErrorState, EvidenceLines, EvidenceTag, FunctionalTag, Loading, RemediationTag, ReviewTag, SecretNote, SeverityTag } from "../components/ui";
+import { Bidi, CodeWindow, ErrorState, EvidenceLines, EvidenceTag, FunctionalTag, Loading, RemediationTag, ReviewTag, SecretNote, SeverityTag } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 import { get } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -35,8 +35,10 @@ export default function FindingDetail() {
         <div className="flex min-w-0 flex-col gap-6">
           <section aria-labelledby="ev-h">
             <h2 id="ev-h" className="h-sec mb-3">{t("detail.evidence")}</h2>
-            {context.length ? <EvidenceLines lines={context} sev={f.severity} /> :
-              <p className="rounded-md border border-line bg-navy p-4 font-mono text-sm" dir="ltr">{f.evidence}</p>}
+            <CodeWindow file={`${f.file}${f.line ? `:${f.line}` : ""}`} badge={f.cwe ? <span className="chip border-violet/40 text-lavender" dir="ltr">{f.cwe}</span> : undefined}>
+              {context.length ? <EvidenceLines lines={context} sev={f.severity} /> :
+                <p className="rounded-[6px] border border-line bg-[#0A0E1A] p-4 font-mono text-sm" dir="ltr">{f.evidence}</p>}
+            </CodeWindow>
             {f.message && (<p className="mt-3 text-sm text-muted">
               <span className="me-1 text-xs">{t("detail.ruleMsg")}:</span>
               <span lang="en" dir="ltr" className="[unicode-bidi:isolate]">{f.message}</span></p>)}
@@ -47,10 +49,10 @@ export default function FindingDetail() {
               </dl>
             )}
           </section>
-          <section aria-labelledby="ex-h" className="panel p-6" data-testid="explanation">
+          <section aria-labelledby="ex-h" className="panel-accent p-6" data-testid="explanation">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="ex-h" className="h-sec">{t("nav.assistant")}</h2>
-              <div role="group" className="flex rounded-md border border-line p-0.5 text-sm">
+              <div role="group" className="flex rounded-[6px] border border-line p-0.5 text-sm">
                 {(["simple", "technical"] as const).map((a) => (
                   <button key={a} aria-pressed={aud === a} onClick={() => setAud(a)} className={`rounded px-3 py-1 ${aud === a ? "bg-raised text-ink" : "text-muted"}`}>
                     {t(a === "simple" ? "detail.simple" : "detail.technical")}
@@ -65,7 +67,7 @@ export default function FindingDetail() {
               <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">{e.evidence.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ul></>)}
             <h3 className="mt-5 text-sm font-semibold">{t("ex.impact")}</h3><p className="mt-1 text-muted" data-testid="ex-impact"><Bidi text={e.impact} /></p>
             {e.context_required && e.context_question && (
-              <div className="mt-5 rounded-md border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm" data-testid="ex-context">
+              <div className="mt-5 rounded-[6px] border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm" data-testid="ex-context">
                 <div className="font-semibold text-sev-medium">{t("ex.context")}</div><p className="mt-1"><Bidi text={e.context_question} /></p></div>)}
             <h3 className="mt-5 text-sm font-semibold">{t("ex.remediation")}</h3>
             <ol className="mt-1 list-decimal space-y-1 ps-5 text-muted" data-testid="ex-remediation">{e.remediation.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ol>
@@ -75,7 +77,7 @@ export default function FindingDetail() {
             <ul className="mt-1 list-disc space-y-1 ps-5 text-muted">{e.limitations_list.map((x, i) => <li key={i}><Bidi text={x} /></li>)}</ul>
             {e.secret_notice && <div className="mt-5"><SecretNote>{e.secret_notice}</SecretNote></div>}
             {f.verification?.baseline_test && (
-              <div className="mt-5 rounded-md border border-line bg-navy p-3 text-sm">
+              <div className="mt-5 rounded-[6px] border border-line bg-navy p-3 text-sm">
                 <div className="font-medium">{t("es.independently_verified")}</div>
                 <p className="mt-1 text-muted">{f.verification.baseline_test.description[lang]}</p>
                 <p className="mt-1 font-mono text-xs text-muted" dir="ltr">{f.verification.baseline_test.detail}</p>

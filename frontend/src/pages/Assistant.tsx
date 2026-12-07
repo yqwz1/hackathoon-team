@@ -48,15 +48,31 @@ function suggestions(findings: Finding[], lang: "en" | "ar"): string[] {
   return out.slice(0, 4);
 }
 
+/** Assistant avatar: the neural part of the MANA'A mark; violet/cyan when the live model answered. */
+function NeuralBadge({ live }: { live?: boolean }) {
+  return (
+    <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-[6px] border ${live ? "border-violet/60 bg-gradient-to-br from-[#2A1B5C] to-[#0E2233]" : "border-line bg-navy"}`}>
+      <svg viewBox="0 0 24 24" width="18" height="18">
+        <g stroke={live ? "#A78BFA" : "#5B6785"} strokeWidth="1.2" strokeLinecap="round">
+          <line x1="6" y1="6" x2="9" y2="12" /><line x1="12" y1="5" x2="9" y2="12" /><line x1="12" y1="5" x2="15" y2="12" /><line x1="18" y1="6" x2="15" y2="12" />
+          <line x1="9" y1="12" x2="12" y2="18" stroke={live ? "#22D3EE" : "#5B6785"} /><line x1="15" y1="12" x2="12" y2="18" stroke={live ? "#22D3EE" : "#5B6785"} />
+        </g>
+        {[[6, 6], [12, 5], [18, 6], [9, 12], [15, 12]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.9" fill={live ? "#A78BFA" : "#5B6785"} />)}
+        <circle cx="12" cy="18" r="2.4" fill={live ? "#22D3EE" : "#9AA6BD"} />
+      </svg>
+    </span>
+  );
+}
+
 function ModeBadge({ a }: { a: AssistantAnswer }) {
   const { t } = useI18n();
   const live = a.mode === "ai";
   const temp = a.ai_status === "temporarily_unavailable";
-  const cls = live ? "border-emerald/60 bg-emerald/10 text-emerald" : temp ? "border-sev-high/60 text-sev-high" : "border-line text-muted";
+  const cls = live ? "border-violet/60 bg-violet/10 text-lavender" : temp ? "border-sev-high/60 text-sev-high" : "border-line text-muted";
   const label = live ? t("ai.mode.live", { provider: a.provider ?? "AI", model: a.model ?? "" })
     : a.mode === "validation" ? t("ai.mode.validation") : temp ? t("ai.mode.unavailable") : t("ai.mode.rule");
   return (
-    <p className={`mb-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${cls}`} data-testid="answer-mode" data-mode={live ? "live" : temp ? "unavailable" : a.mode}>
+    <p className={`chip mb-2.5 ${cls}`} data-testid="answer-mode" data-mode={live ? "live" : temp ? "unavailable" : a.mode}>
       {live ? <Sparkles size={13} aria-hidden /> : temp ? <CloudOff size={13} aria-hidden /> : <BookOpen size={13} aria-hidden />}{label}
     </p>
   );
@@ -101,39 +117,46 @@ export default function Assistant() {
       <PageHead title={t("ai.h")} lead={t("ai.lead")} />
       {cfg.state !== "loading" && (
         <div className="mb-5 flex flex-col gap-3">
-          <p className={`flex items-start gap-2 rounded-md border p-3 text-sm ${aiOn ? "border-emerald/40 bg-emerald/5 text-ink" : "border-line bg-surface text-muted"}`} data-testid="assistant-mode">
-            {aiOn ? <Sparkles size={16} className="mt-0.5 shrink-0 text-emerald" aria-hidden /> : <Bot size={16} className="mt-0.5 shrink-0" aria-hidden />}
+          <p className={`flex items-start gap-2.5 rounded-[6px] border p-3.5 text-sm leading-6 ${aiOn ? "border-violet/40 bg-violet-soft text-ink" : "border-line bg-surface text-muted"}`} data-testid="assistant-mode">
+            {aiOn ? <Sparkles size={16} className="mt-0.5 shrink-0 text-lavender" aria-hidden /> : <Bot size={16} className="mt-0.5 shrink-0" aria-hidden />}
             {aiOn ? t("ai.banner.ai", { provider: cfg.config?.ai_provider ?? "AI", model: cfg.config?.ai_model ?? "" }) : t("ai.banner.rule")}
           </p>
           {aiOn && !demoBlocked && (
-            <div className="rounded-md border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm" data-testid="ai-consent">
+            <div className="rounded-[6px] border border-cyan/30 bg-cyan-soft p-3.5 text-sm" data-testid="ai-consent">
               <p className="font-semibold">{t("ai.consent.title")}</p>
               <p className="mt-1 text-muted">{mode?.free_tier ? t("ai.consent.bodyFree", { provider: cfg.config?.ai_provider ?? "" }) : t("ai.consent.body", { provider: cfg.config?.ai_provider ?? "" })}</p>
-              <label className="mt-2 flex items-start gap-2"><input type="checkbox" className="mt-1 accent-emerald" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="ai-consent-box" />
+              <label className="mt-2 flex items-start gap-2"><input type="checkbox" className="mt-1 accent-violet" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="ai-consent-box" />
                 <span>{t("ai.consent.label", { provider: cfg.config?.ai_provider ?? "" })}</span></label>
             </div>)}
-          {aiOn && demoBlocked && <p className="rounded-md border border-line p-3 text-sm text-muted">{t("ai.demoOnly")}</p>}
+          {aiOn && demoBlocked && <p className="rounded-[6px] border border-line p-3 text-sm text-muted">{t("ai.demoOnly")}</p>}
         </div>)}
-      <div className="panel flex min-h-[420px] flex-col">
-        <div className="flex-1 space-y-6 p-5" aria-live="polite">
+      <div className="panel-accent flex min-h-[460px] flex-col overflow-hidden">
+        <div className="flex items-center gap-3 border-b border-line bg-[#0D1324] px-5 py-3">
+          <NeuralBadge live={aiOn} />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{t("ai.h")}</p>
+            <p className="truncate text-xs text-muted" dir="ltr">{aiOn ? `${cfg.config?.ai_provider ?? ""} · ${cfg.config?.ai_model ?? ""}` : "MANAA-KB · CWE / OWASP"}</p>
+          </div>
+        </div>
+        <div className="flex-1 space-y-7 p-5 sm:p-6" aria-live="polite">
           {msgs.length === 0 && (
             <div className="flex flex-wrap gap-2" data-testid="suggestions">
               {sugg.map((s) => (
-                <button key={s} className="rounded-full border border-line px-3 py-1.5 text-start text-sm text-muted hover:border-teal hover:text-ink" onClick={() => ask(s)}>{s}</button>
+                <button key={s} className="inline-flex items-center gap-2 rounded-[6px] border border-line bg-navy/60 px-3 py-2 text-start text-sm text-muted transition-colors hover:border-lavender/60 hover:text-ink" onClick={() => ask(s)}><Sparkles size={14} className="shrink-0 text-lavender" aria-hidden />{s}</button>
               ))}
             </div>
           )}
           {msgs.map((m, i) => m.role === "user" ? (
-            <div key={i} className="flex gap-3"><User size={18} className="mt-1 shrink-0 text-muted" aria-hidden /><p className="font-medium">{m.text}</p></div>
+            <div key={i} className="flex gap-3"><span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-[6px] border border-line bg-navy text-muted"><User size={16} /></span><p className="pt-1 font-medium">{m.text}</p></div>
           ) : m.role === "err" ? (
             <p key={i} role="alert" className="text-sm text-sev-critical">{m.text}</p>
           ) : (
             <div key={i} className="flex gap-3">
-              <Bot size={18} className={`mt-1 shrink-0 ${m.a.mode === "ai" ? "text-emerald" : "text-muted"}`} aria-hidden />
-              <div className="min-w-0 flex-1">
+              <NeuralBadge live={m.a.mode === "ai"} />
+              <div className={`min-w-0 flex-1 rounded-[6px] border p-4 ${m.a.mode === "ai" ? "border-violet/30 bg-violet/[0.04]" : "border-line bg-navy/40"}`}>
                 <ModeBadge a={m.a} />
                 {m.a.unknown_notice && (
-                  <div role="note" className="mb-3 rounded-md border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm" data-testid="unknown-notice">
+                  <div role="note" className="mb-3 rounded-[6px] border border-sev-medium/40 bg-sev-medium/5 p-3 text-sm" data-testid="unknown-notice">
                     <div className="font-semibold text-sev-medium">{t("ai.unknownTitle")}</div><Rich text={m.a.unknown_notice} scanId={scan.id} known={known} />
                   </div>)}
                 {m.a.ai_status === "temporarily_unavailable" && <p className="mb-2 text-xs text-sev-high">{t("ai.unavailableWhy")}</p>}
@@ -167,12 +190,12 @@ export default function Assistant() {
             <button className="btn-primary" disabled={busy || !q.trim()}><Send size={16} className="rtl:-scale-x-100" aria-hidden />{t("ai.send")}</button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
-            <div role="group" className="flex rounded-md border border-line p-0.5">
+            <div role="group" className="flex rounded-[6px] border border-line p-0.5">
               {(["simple", "technical"] as const).map((a) => (
-                <button type="button" key={a} aria-pressed={aud === a} onClick={() => setAud(a)} className={`rounded px-3 py-1 ${aud === a ? "bg-raised text-ink" : ""}`}>{t(`ai.audience.${a}`)}</button>
+                <button type="button" key={a} aria-pressed={aud === a} onClick={() => setAud(a)} className={`rounded-[4px] px-3 py-1.5 ${aud === a ? "bg-violet-soft text-lavender" : ""}`}>{t(`ai.audience.${a}`)}</button>
               ))}
             </div>
-            {aiOn && consent && !demoBlocked && <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-emerald" checked={share} onChange={(e) => setShare(e.target.checked)} />{t("ai.consent")}</label>}
+            {aiOn && consent && !demoBlocked && <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-violet" checked={share} onChange={(e) => setShare(e.target.checked)} />{t("ai.consent")}</label>}
           </div>
         </form>
       </div>

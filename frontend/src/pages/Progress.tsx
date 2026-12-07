@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, Circle, Loader2, RefreshCw, XCircle } from
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ErrorState, PageHead } from "../components/ui";
+import { ScanVisual } from "../components/ScanVisual";
 import { api, ApiError } from "../lib/api";
 import { prefetchResults } from "../lib/chunks";
 import { useI18n } from "../lib/i18n";
@@ -95,21 +96,26 @@ export default function Progress() {
   const title = failed ? t("progress.hFailed") : completed ? t("progress.hDone") : t("progress.h", { name: scan?.project_name ?? "…" });
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-5xl">
       <PageHead title={title} lead={scan ? scan.project_name : undefined} />
-      {reused && <p className="mb-5 rounded-md border border-teal/40 bg-teal/5 p-3 text-sm">{t("progress.reused")}</p>}
+      {reused && <p className="mb-5 rounded-[6px] border border-cyan/40 bg-cyan-soft p-3 text-sm">{t("progress.reused")}</p>}
+      <div className="grid items-start gap-8 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+      <div className="panel-accent grid place-items-center p-6">
+        <ScanVisual total={stages.length} done={Math.max(idx, 0)} running={!!scan && scan.stage !== "queued" && !completed && !failed} failed={failed} completed={completed} />
+      </div>
+      <div className="panel p-5 sm:p-6">
       <ol className="flex flex-col" aria-live="polite" aria-busy={!completed && !failed}>
         {!scan || scan.stage === "queued" ? (
-          <li className="flex items-center gap-3 py-3 text-muted"><Loader2 size={20} className="animate-spin text-teal" aria-hidden />{t("progress.queued")}</li>
+          <li className="flex items-center gap-3 py-3 text-muted"><Loader2 size={20} className="animate-spin text-cyan" aria-hidden />{t("progress.queued")}</li>
         ) : stages.map((s, i) => {
           const done = i < idx; const cur = i === idx && !failed && !completed;
           return (
             <li key={s} className="flex items-center gap-4 border-s border-line py-3 ps-5" aria-current={cur ? "step" : undefined}>
-              <span className="-ms-[1.95rem] bg-navy">
-                {done ? <CheckCircle2 size={22} className="text-emerald" aria-hidden /> : cur ? <Loader2 size={22} className="animate-spin text-teal" aria-hidden />
+              <span className="-ms-[1.95rem] bg-surface">
+                {done ? <CheckCircle2 size={22} className="text-success" aria-hidden /> : cur ? <Loader2 size={22} className="animate-spin text-cyan" aria-hidden />
                   : failed && i === idx ? <XCircle size={22} className="text-sev-critical" aria-hidden /> : <Circle size={22} className="text-line" aria-hidden />}
               </span>
-              <span className={done ? "text-ink" : cur ? "font-medium text-ink" : "text-muted"}>{t(`progress.${s}` as never)}</span>
+              <span className={done ? "text-ink" : cur ? "font-medium text-cyan" : "text-muted"}>{t(`progress.${s}` as never)}</span>
             </li>
           );
         })}
@@ -120,9 +126,11 @@ export default function Progress() {
         {lastOk && <span>{t("progress.lastUpdate", { t: fmtTime(lastOk) })}</span>}
       </div>
       <p className="mt-1 text-xs text-muted">{t("progress.noPercent")}</p>
+      </div>
+      </div>
 
       {failures > 0 && !completed && (
-        <div role="status" className="mt-5 flex flex-wrap items-center gap-3 rounded-md border border-sev-high/40 bg-sev-high/5 p-3 text-sm">
+        <div role="status" className="mt-5 flex flex-wrap items-center gap-3 rounded-[6px] border border-sev-high/40 bg-sev-high/5 p-3 text-sm">
           <AlertTriangle size={16} className="shrink-0 text-sev-high" aria-hidden />
           <span className="flex-1">{t("progress.retrying", { n: failures })}</span>
           <button className="btn-quiet py-1.5" onClick={checkNow}><RefreshCw size={14} aria-hidden />{t("progress.checkNow")}</button>

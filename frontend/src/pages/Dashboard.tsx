@@ -1,5 +1,5 @@
-import { Trash2 } from "lucide-react";
-import { Fragment, useState } from "react";
+import { FileCode2, ShieldAlert, Trash2, UserCheck, Wrench } from "lucide-react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useScan } from "../components/ScanContext";
@@ -9,11 +9,15 @@ import { del } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { SEV_ORDER } from "../lib/types";
 
-function Stat({ value, label, accent }: { value: string | number; label: string; accent?: string }) {
+function Stat({ value, label, accent, icon }: { value: string | number; label: string; accent?: string; icon: ReactNode }) {
   return (
-    <div className="border-s-2 ps-4" style={{ borderColor: accent ?? "#1E2E45" }}>
-      <div className="text-2xl font-semibold tabular-nums">{value}</div>
-      <div className="meta mt-1">{label}</div>
+    <div className="panel overflow-hidden p-5">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-[2px]" style={{ background: `linear-gradient(90deg, ${accent ?? "#8B5CF6"}, transparent)` }} />
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-[1.9rem] font-semibold leading-none tabular-nums" dir="ltr">{value}</div>
+        <span aria-hidden className="grid h-9 w-9 place-items-center rounded-[6px] border border-line bg-navy" style={{ color: accent ?? "#A78BFA" }}>{icon}</span>
+      </div>
+      <div className="meta mt-3">{label}</div>
     </div>
   );
 }
@@ -42,22 +46,32 @@ export default function Dashboard() {
     <div className="flex flex-col gap-10">
       <PageHead title={scan.project_name} lead={`${t("dash.timestamp")}: ${fmt(scan.completed_at)} · ${t("dash.duration")}: ${((scan.duration_ms ?? 0) / 1000).toFixed(1)}s`}
         actions={<>
-          {scan.source === "demo" && <span className="self-center rounded-full border border-teal/50 px-2.5 py-1 text-xs text-teal">{t("common.demo")}</span>}
+          {scan.source === "demo" && <span className="chip self-center border-cyan/50 text-cyan">{t("common.demo")}</span>}
           <button className="btn-ghost" onClick={remove} disabled={deleting}><Trash2 size={16} aria-hidden />{t("dash.delete")}</button>
         </>} />
 
-      <section aria-label={t("dash.h")} className="-mt-4 max-w-3xl">
-        <p className="text-lg leading-8">{f.length
-          ? t("dash.summary", { n: f.length, files: cov.files_analyzed, crit, fix: rem.fixable })
-          : t("dash.summary0", { files: cov.files_analyzed })}</p>
-        {top[0] && <Link to={`/scan/${scan.id}/findings/${top[0].id}`} className="btn-primary mt-4">{t("dash.next", { id: top[0].id })}</Link>}
+      <section aria-label={t("dash.h")} className="panel-accent -mt-2 grid gap-6 overflow-hidden p-6 sm:p-7 md:grid-cols-[1fr_auto] md:items-center">
+        <span aria-hidden className="pointer-events-none absolute -end-16 -top-24 h-64 w-64 rounded-full bg-violet/15 blur-3xl" />
+        <div className="relative max-w-3xl">
+          <p className="text-lg leading-8">{f.length
+            ? t("dash.summary", { n: f.length, files: cov.files_analyzed, crit, fix: rem.fixable })
+            : t("dash.summary0", { files: cov.files_analyzed })}</p>
+          {top[0] && <Link to={`/scan/${scan.id}/findings/${top[0].id}`} className="btn-primary mt-5">{t("dash.next", { id: top[0].id })}</Link>}
+        </div>
+        <div className="relative flex flex-wrap gap-2 md:flex-col md:items-end">
+          {(scan.scanners ?? []).map((s) => (
+            <span key={s.engine} className={`chip ${s.status === "completed" ? "border-violet/40 text-lavender" : "border-sev-high/40 text-sev-high"}`}>
+              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${s.status === "completed" ? "bg-cyan" : "bg-sev-high"}`} />{tk(`eng.${s.engine}`, s.name)}
+            </span>
+          ))}
+        </div>
       </section>
 
-      <section aria-label={t("dash.h")} className="grid grid-cols-2 gap-6 md:grid-cols-4">
-        <Stat value={cov.files_analyzed} label={t("dash.files")} />
-        <Stat value={f.length} label={t("dash.findings")} accent={f.length ? SEV_HEX.high : undefined} />
-        <Stat value={rem.fixable} label={t("dash.fixable")} accent="#0EA5A5" />
-        <Stat value={`${scan.reviews?.reviewed ?? 0} / ${f.length}`} label={t("rv.counts", { r: scan.reviews?.reviewed ?? 0, p: scan.reviews?.pending ?? f.length })} accent="#31D9AD" />
+      <section aria-label={t("dash.h")} className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <Stat value={cov.files_analyzed} label={t("dash.files")} icon={<FileCode2 size={18} />} accent="#A78BFA" />
+        <Stat value={f.length} label={t("dash.findings")} accent={f.length ? SEV_HEX.high : undefined} icon={<ShieldAlert size={18} />} />
+        <Stat value={rem.fixable} label={t("dash.fixable")} accent="#22D3EE" icon={<Wrench size={18} />} />
+        <Stat value={`${scan.reviews?.reviewed ?? 0} / ${f.length}`} label={t("rv.counts", { r: scan.reviews?.reviewed ?? 0, p: scan.reviews?.pending ?? f.length })} accent="#8B5CF6" icon={<UserCheck size={18} />} />
       </section>
 
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
@@ -66,10 +80,10 @@ export default function Dashboard() {
           <div className="mt-4 h-56 w-full min-w-0 overflow-hidden" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24 }}>
-                <XAxis type="number" allowDecimals={false} stroke="#94A3B8" fontSize={12} tickLine={false} axisLine={{ stroke: "#1E2E45" }} />
-                <YAxis type="category" dataKey="label" width={80} stroke="#94A3B8" fontSize={13} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: "#16263C" }} formatter={(v) => [v as number, t("dash.findings")]} contentStyle={{ background: "#111E30", border: "1px solid #1E2E45", borderRadius: 8 }} labelStyle={{ color: "#F1F5F9" }} itemStyle={{ color: "#F1F5F9" }} />
-                <Bar dataKey="n" radius={[0, 4, 4, 0]} barSize={22} isAnimationActive={false}>
+                <XAxis type="number" allowDecimals={false} stroke="#9AA6BD" fontSize={12} tickLine={false} axisLine={{ stroke: "#232C47" }} />
+                <YAxis type="category" dataKey="label" width={80} stroke="#9AA6BD" fontSize={13} tickLine={false} axisLine={false} />
+                <Tooltip cursor={{ fill: "#8B5CF614" }} formatter={(v) => [v as number, t("dash.findings")]} contentStyle={{ background: "#111827", border: "1px solid #8B5CF655", borderRadius: 6 }} labelStyle={{ color: "#F8FAFC" }} itemStyle={{ color: "#F8FAFC" }} />
+                <Bar dataKey="n" radius={[0, 3, 3, 0]} barSize={20} isAnimationActive={false} background={{ fill: "#172036" }}>
                   {data.map((d) => <Cell key={d.sev} fill={SEV_HEX[d.sev]} />)}
                 </Bar>
               </BarChart>
@@ -111,7 +125,7 @@ export default function Dashboard() {
                     {s.detail && <div className="mt-1 text-xs text-muted">{lang === "ar" && s.detail_ar ? s.detail_ar : s.detail}</div>}
                   </td>
                   <td className="w-28 py-3 text-end [overflow-wrap:normal]">
-                    <span className={`whitespace-nowrap ${s.status === "completed" ? "text-emerald" : s.status === "skipped" ? "text-muted" : "text-sev-high"}`}>{t(`st.${s.status}` as never)}</span>
+                    <span className={`whitespace-nowrap ${s.status === "completed" ? "text-success" : s.status === "skipped" ? "text-muted" : "text-sev-high"}`}>{t(`st.${s.status}` as never)}</span>
                     <div className="whitespace-nowrap text-xs text-muted tabular-nums">{t("dash.findings")}: {s.findings}</div><div className="whitespace-nowrap text-xs text-muted tabular-nums" dir="ltr">{s.duration_ms} ms</div>
                   </td>
                 </tr>
@@ -131,7 +145,7 @@ export default function Dashboard() {
           <h3 className="mt-6 text-sm font-semibold">{t("dash.limits")}</h3>
           <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted">
             {(lang === "ar" && cov.notes_ar ? cov.notes_ar : cov.notes).map((n, i) => <li key={i}>{n}</li>)}
-            <li>{lang === "ar" ? "تحليل ساكن فقط: لم يُشغَّل التطبيق ولم تُختبر قابلية الاستغلال." : "Static analysis only: the application was not run and exploitability was not tested."}</li>
+            <li>{lang === "ar" ? "تحليل ثابت فقط: لم يُشغَّل التطبيق ولم تُختبر قابلية الاستغلال." : "Static analysis only: the application was not run and exploitability was not tested."}</li>
           </ul>
         </section>
       </div>

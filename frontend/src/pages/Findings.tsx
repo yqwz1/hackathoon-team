@@ -2,7 +2,7 @@ import { RotateCcw, Search } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useScan } from "../components/ScanContext";
-import { Empty, EvidenceTag, PageHead, RemediationTag, ReviewTag, SeverityTag } from "../components/ui";
+import { Empty, EvidenceTag, PageHead, RemediationTag, ReviewTag, SeverityTag, SEV_HEX } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 import { REVIEW_STATUSES, SEV_ORDER, type Finding, type Severity } from "../lib/types";
 
@@ -59,7 +59,7 @@ export default function Findings() {
           <div role="group" aria-label={t("find.col.sev")} className="flex flex-wrap gap-1">
             {(["all", ...SEV_ORDER.filter((s) => all.some((f) => f.severity === s))] as const).map((s) => (
               <button key={s} aria-pressed={sev === s} onClick={() => update("sev", s)}
-                className={`rounded-md border px-3 py-1.5 text-sm ${sev === s ? "border-teal bg-raised text-ink" : "border-line text-muted hover:text-ink"}`}>
+                className={`min-h-[2.25rem] rounded-[6px] border px-3 py-1.5 text-sm ${sev === s ? "border-lavender/70 bg-violet-soft text-ink" : "border-line text-muted hover:text-ink"}`}>
                 {s === "all" ? t("find.all") : t(`sev.${s}` as never)}
               </button>
             ))}
@@ -83,10 +83,10 @@ export default function Findings() {
         {list.length === 0 ? (
           <Empty><p>{t("find.empty")}</p><button className="btn-quiet mt-3" onClick={reset}>{t("find.reset")}</button></Empty>
         ) : (
-          <div className="overflow-x-auto rounded-[10px] border border-line">
+          <div className="panel-accent overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <caption className="sr-only">{t("find.showing", { n: list.length, total: all.length })}</caption>
-              <thead className="bg-surface text-start text-muted">
+              <thead className="bg-[#0D1324] text-start text-muted">
                 <tr>
                   <th scope="col" className="px-4 py-3 text-start font-medium">{t("find.col.sev")}</th>
                   <th scope="col" className="px-4 py-3 text-start font-medium">{t("find.col.finding")}</th>
@@ -97,10 +97,10 @@ export default function Findings() {
               </thead>
               <tbody>
                 {list.map((f) => (
-                  <tr key={f.id} className="border-t border-line hover:bg-surface/60">
-                    <td className="px-4 py-3 align-top"><SeverityTag sev={f.severity} /></td>
+                  <tr key={f.id} className="border-t border-line transition-colors hover:bg-violet/[0.05]">
+                    <td className="border-s-2 px-4 py-3 align-top" style={{ borderInlineStartColor: SEV_HEX[f.severity] }}><SeverityTag sev={f.severity} /></td>
                     <td className="px-4 py-3 align-top">
-                      <Link to={`/scan/${scan.id}/findings/${f.id}`} className="font-medium hover:text-emerald">
+                      <Link to={`/scan/${scan.id}/findings/${f.id}`} className="font-medium hover:text-lavender">
                         <span className="font-mono text-muted">{f.id}</span> {lang === "ar" && f.title_ar ? f.title_ar : f.title}
                       </Link>
                       <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted"><span>{f.cwe}</span><EvidenceTag s={f.status} /><span>{tk(`eng.${f.engine}`, f.engine)}</span></div>

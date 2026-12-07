@@ -32,7 +32,7 @@ export function CoverageBreakdown({ cov, print }: { cov: Coverage; print?: boole
       )}
       {cov.entries && cov.entries.length > 0 && (
         <details open={print}>
-          <summary className="cursor-pointer text-teal">{t("cov.details")}</summary>
+          <summary className="cursor-pointer text-cyan">{t("cov.details")}</summary>
           <div className="mt-2 overflow-x-auto"><table className="w-full min-w-[520px] text-xs">
             <thead><tr className="text-muted"><th className="py-1 pe-3 text-start font-medium">{t("cov.file")}</th><th className="py-1 text-start font-medium">{t("cov.reason")}</th></tr></thead>
             <tbody>{cov.entries.map((e) => (

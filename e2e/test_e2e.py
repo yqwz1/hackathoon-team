@@ -66,7 +66,7 @@ with sync_playwright() as p:
     sid = page.url.rstrip("/").split("/")[-1]
     expect(page.get_by_role("heading", name="Scanner status")).to_be_visible()
     check("dashboard shows semgrep completed", page.locator("text=semgrep 1.").count() >= 1)
-    check("dashboard shows OSV status honestly", page.locator("text=Dependency intelligence").count() == 1)
+    check("dashboard shows OSV status honestly", page.locator("#eng-h ~ table").get_by_text("Dependency intelligence").count() == 1)
     check("plain-language summary for first-time users", page.locator("text=possible issues in").count() == 1)
     page.get_by_text("What do these labels mean?").click()
     check("status legend explains independent verification", page.locator("text=Uploaded code is never run").count() >= 1)
@@ -78,7 +78,11 @@ with sync_playwright() as p:
     n_rows = page.locator("tbody tr").count()
     check(f"findings table has rows ({n_rows})", n_rows >= 10)
     page.get_by_placeholder("Search by file, rule or ID").fill("hash.js")
-    check("search filters", page.locator("tbody tr").count() == 1)
+    try:
+        expect(page.locator("tbody tr")).to_have_count(1, timeout=5000); ok_search = True
+    except AssertionError:
+        ok_search = False
+    check("search filters", ok_search)
     page.get_by_placeholder("Search by file, rule or ID").fill("")
     shot(page, "05-findings-desktop-en")
 

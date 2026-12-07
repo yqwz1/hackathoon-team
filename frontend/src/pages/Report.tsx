@@ -1,7 +1,7 @@
 import { Printer } from "lucide-react";
 import { useScan } from "../components/ScanContext";
 import { LogoMark } from "../components/Logo";
-import { ErrorState, EvidenceTag, Loading, RemediationTag, ReviewTag, SeverityTag } from "../components/ui";
+import { ErrorState, EvidenceTag, Loading, RemediationTag, ReviewTag, SeverityTag, SEV_HEX } from "../components/ui";
 import { useAsync } from "../components/useAsync";
 import { get } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -34,14 +34,24 @@ export default function ReportPage() {
   return (
     <div>
       <div className="no-print mb-6 flex justify-end"><button className="btn-primary" onClick={() => window.print()}><Printer size={16} aria-hidden />{t("rep.print")}</button></div>
-      <article className="print-sheet panel mx-auto max-w-4xl overflow-hidden p-5 sm:p-10">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
-          <div className="flex items-center gap-4"><LogoMark size={48} />
-            <div><h1 className="text-2xl font-semibold" data-testid="report-title">{r.report_title[lang]}</h1><p className="meta">MANA'A · مناعة · {r.app_version}</p></div></div>
-          <p className="text-sm text-muted">{t("rep.generated")}: {fmt(r.generated_at)}</p>
+      <article className="print-sheet panel-accent mx-auto max-w-4xl overflow-hidden">
+        <header className="relative flex flex-wrap items-center justify-between gap-6 overflow-hidden border-b border-line bg-gradient-to-br from-[#1B1340] via-surface to-[#0B1A26] px-5 py-8 sm:px-10">
+          {/* passport seal: concentric rings with traces; identity only, it certifies nothing */}
+          <svg aria-hidden viewBox="0 0 200 200" className="no-print pointer-events-none absolute -end-10 -top-10 h-56 w-56 opacity-60">
+            <circle cx="100" cy="100" r="90" fill="none" stroke="#8B5CF6" strokeOpacity=".35" strokeDasharray="2 7" />
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#22D3EE" strokeOpacity=".25" />
+            <circle cx="100" cy="100" r="50" fill="none" stroke="#A78BFA" strokeOpacity=".25" strokeDasharray="14 6" />
+            <path d="M10 100h30l10-10h20M190 100h-30l-10 10h-20M100 10v30l10 10" fill="none" stroke="#A78BFA" strokeOpacity=".3" />
+          </svg>
+          <div className="relative flex items-center gap-5">
+            <span className="grid h-16 w-16 place-items-center rounded-[8px] border border-violet/40 bg-navy/70"><LogoMark size={44} /></span>
+            <div><h1 className="text-xl font-semibold sm:text-2xl" data-testid="report-title">{r.report_title[lang]}</h1><p className="meta mt-1">MANA'A · <span lang="ar">مناعة</span> · {r.app_version}</p></div>
+          </div>
+          <p className="relative text-sm text-muted">{t("rep.generated")}: {fmt(r.generated_at)}</p>
         </header>
+        <div className="p-5 sm:p-10">
 
-        <section className="mt-6 border-s-2 border-sev-medium ps-4 text-sm" aria-labelledby="disc-h" data-testid="report-disclaimer">
+        <section className="rounded-[6px] border border-sev-medium/35 bg-sev-medium/5 p-4 text-sm" aria-labelledby="disc-h" data-testid="report-disclaimer">
           <h2 id="disc-h" className="font-semibold">{t("rep.what")}</h2>
           <ul className="mt-1 list-disc space-y-0.5 ps-5">
             <li>{t("rep.p1")}</li><li>{t("rep.p2")}</li><li>{t("rep.p3")}</li><li>{t("rep.p4")}</li>
@@ -65,13 +75,17 @@ export default function ReportPage() {
         </tbody></table>
 
         <h2 className="mt-10 h-sec">{t("rep.summary")}</h2>
-        <div className="mt-3 flex flex-wrap gap-6">
-          {SEV_ORDER.filter((s) => s !== "info").map((s) => (<div key={s} className="flex items-center gap-2"><SeverityTag sev={s} /><span className="text-lg font-semibold tabular-nums">{r.findings_summary[s]}</span></div>))}
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {SEV_ORDER.filter((s) => s !== "info").map((s) => (
+            <div key={s} className="break-inside-avoid rounded-[6px] border border-line bg-navy/50 p-4" style={{ borderTopColor: SEV_HEX[s], borderTopWidth: 2 }}>
+              <span className="text-2xl font-semibold tabular-nums">{r.findings_summary[s]}</span>
+              <div className="mt-1"><SeverityTag sev={s} /></div>
+            </div>))}
         </div>
 
         <h2 className="mt-10 h-sec">{t("rep.remediation")}</h2>
         <p className="mt-2 text-sm">{lang === "ar"
-          ? `قبل: ${r.comparison.before.total} نتيجة شيفرة · بعد نسخة العمل: ${r.comparison.after.total} · نجح الاختبار الوظيفي: ${verified} · لم تعد مرصودة (ساكن فقط): ${notDet} · نقاط ضعف مُتحقق منها بشكل مستقل: ${indep}`
+          ? `قبل: ${r.comparison.before.total} نتيجة في الكود · بعد نسخة العمل: ${r.comparison.after.total} · نجح الاختبار الوظيفي: ${verified} · لم تعد مرصودة (تحليل ثابت فقط): ${notDet} · نقاط ضعف تم التحقق منها بشكل مستقل: ${indep}`
           : `Before: ${r.comparison.before.total} code findings · After (working copy): ${r.comparison.after.total} · Functional test passed: ${verified} · No longer detected (static only): ${notDet} · Independently verified weaknesses: ${indep}`}</p>
         {follow.length > 0 && (<>
           <h3 className="mt-4 text-sm font-semibold">{t("rem.followup")}</h3>
@@ -117,6 +131,7 @@ export default function ReportPage() {
 
         <h2 className="mt-10 h-sec">{t("rep.refs")}</h2>
         <ul className="mt-2 text-sm">{r.references.map((x) => <li key={x}><a className="link" href={x} target="_blank" rel="noreferrer noopener">{x}</a></li>)}</ul>
+        </div>
       </article>
     </div>
   );

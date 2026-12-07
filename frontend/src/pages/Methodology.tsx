@@ -27,8 +27,15 @@ function Evaluation() {
   return (
     <section aria-labelledby="ev-h" className="flex flex-col gap-6" data-testid="evaluation">
       <div><h2 id="ev-h" className="h-sec">{t("ev.h")}</h2><p className="mt-2 leading-7 text-muted">{t("ev.lead")}</p></div>
-      <div className="panel p-5">
+      <div className="panel-accent p-6">
         <h3 className="font-semibold">{t("ev.headline")}</h3>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3" aria-hidden>
+          {([["ev.precision", head.precision, "#8B5CF6"], ["ev.recall", head.recall, "#A78BFA"], ["ev.f1", head.f1, "#22D3EE"]] as const).map(([k, v, c]) => (
+            <div key={k}>
+              <div className="flex items-baseline justify-between text-sm"><span className="text-muted">{t(k)}</span><span className="font-mono text-lg tabular-nums" style={{ color: c }}>{pct(v)}</span></div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-navy"><div className="h-full rounded-full" style={{ width: `${v ?? 0}%`, background: c }} /></div>
+            </div>))}
+        </div>
         <dl className="mt-3 grid grid-cols-3 gap-4 sm:grid-cols-6">
           {([["ev.precision", pct(head.precision)], ["ev.recall", pct(head.recall)], ["ev.f1", pct(head.f1)],
             ["ev.tp", `${head.tp}/${head.labelled_positives}`], ["ev.fp", head.fp], ["ev.fn", head.fn]] as const).map(([k, v]) => (
@@ -36,15 +43,15 @@ function Evaluation() {
         </dl>
         <p className="mt-3 text-sm text-muted">{head.note[lang]} {t("ev.files")}: {head.fixture_files} · {t("ev.ruleset")}: <span dir="ltr">{head.ruleset}</span> · Semgrep <span dir="ltr">{head.semgrep}</span> · {t("ev.date")}: {date(head.evaluated_at)}</p>
       </div>
-      <div className="overflow-x-auto rounded-[10px] border border-line">
+      <div className="panel overflow-x-auto">
         <table className="w-full min-w-[860px] text-sm">
           <caption className="sr-only">{t("ev.h")}</caption>
-          <thead className="bg-surface text-muted"><tr>
+          <thead className="bg-[#0D1324] text-muted"><tr>
             {(["ev.run", "ev.ruleset", "ev.files", "ev.positives", "ev.tp", "ev.fp", "ev.fn", "ev.precision", "ev.recall", "ev.f1", "ev.date"] as const).map((k) =>
               <th key={k} scope="col" className="px-3 py-2 text-start font-medium">{t(k)}</th>)}
           </tr></thead>
           <tbody>{data.runs.map((r) => (
-            <tr key={r.id} className={`border-t border-line align-top ${r.id === data.headline ? "bg-raised/50" : ""}`}>
+            <tr key={r.id} className={`border-t border-line align-top ${r.id === data.headline ? "bg-violet/[0.07]" : ""}`}>
               <th scope="row" className="px-3 py-2 text-start font-normal"><div>{r.label[lang]}</div><div className="text-xs text-muted">{t(`ev.set.${r.dataset}`)}</div></th>
               <td className="px-3 py-2 font-mono text-xs" dir="ltr">{r.ruleset}</td>
               <td className="px-3 py-2 tabular-nums">{r.fixture_files}</td><td className="px-3 py-2 tabular-nums">{r.labelled_positives}</td>

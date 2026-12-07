@@ -3,15 +3,25 @@
 @tailwind utilities;
 
 @layer base {
-  html { color-scheme: dark; }
+  html { color-scheme: dark; background: #070A12; }
+  /* Page backdrop: a faint circuit-board grid (traces + vias) under two soft violet / cyan light fields.
+     Fixed and static (no animation), drawn once by the browser. */
+  body {
+    background-color: #070A12;
+    background-image:
+      radial-gradient(1100px 560px at 12% -8%, rgba(139, 92, 246, 0.16), transparent 62%),
+      radial-gradient(900px 520px at 100% 0%, rgba(34, 211, 238, 0.07), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23A78BFA' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M0 30h38l12 12h30M120 90H84l-12-12H40M30 0v22l10 10M90 120V96l-12-12'/%3E%3C/g%3E%3Cg fill='%23A78BFA' fill-opacity='0.09'%3E%3Ccircle cx='80' cy='42' r='2'/%3E%3Ccircle cx='40' cy='78' r='2'/%3E%3Ccircle cx='40' cy='32' r='1.6'/%3E%3Ccircle cx='78' cy='84' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed, fixed, fixed;
+  }
   body { @apply bg-navy text-ink font-sans antialiased; font-feature-settings: "kern", "cv11"; letter-spacing: -0.005em; }
   /* Arabic interface: IBM Plex Sans Arabic, no negative tracking (it breaks joined letters), a little more leading. */
   html[lang="ar"] body { @apply font-arabic; letter-spacing: 0; font-feature-settings: "kern"; line-height: 1.75; }
   html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { letter-spacing: 0; line-height: 1.45; }
   html[lang="ar"] .tracking-tight { letter-spacing: 0; }
   code, pre, kbd, samp { @apply font-mono; font-size: 0.92em; font-variant-ligatures: none; }
-  :focus-visible { outline: 2px solid #31D9AD; outline-offset: 2px; border-radius: 4px; }
-  ::selection { background: #31D9AD44; }
+  :focus-visible { outline: 2px solid #22D3EE; outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: #8B5CF655; }
   .recharts-wrapper *:focus, .recharts-surface:focus { outline: none; }
   h1, h2, h3 { text-wrap: balance; }
   main p, main dd, main td, main li { overflow-wrap: anywhere; }
@@ -20,15 +30,23 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-emerald text-navy hover:bg-[#5ee4c0]; }
-  .btn-quiet { @apply btn border border-line bg-surface text-ink hover:border-teal hover:text-white; }
+  .btn { @apply inline-flex min-h-[2.5rem] items-center justify-center gap-2 rounded-[6px] px-4 py-2.5 text-sm font-medium transition-[background,border-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
+  /* Primary: AI Violet with a faint cyan rim on hover. */
+  .btn-primary { @apply btn text-white; background: linear-gradient(180deg, #9468F8 0%, #7C4DEB 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px rgba(139,92,246,.55), 0 8px 24px -12px rgba(139,92,246,.7); }
+  .btn-primary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 0 1px rgba(34,211,238,.55), 0 10px 28px -12px rgba(139,92,246,.85); }
+  .btn-quiet { @apply btn border border-line bg-surface/80 text-ink hover:border-lavender/60 hover:bg-raised; }
   .btn-ghost { @apply btn px-2.5 text-muted hover:text-ink; }
-  .panel { @apply min-w-0 rounded-[10px] border border-line bg-surface; }
-  .link { @apply text-teal underline-offset-4 hover:underline; }
-  .field { @apply rounded-md border border-line bg-navy px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:outline-none; }
-  .h-page { @apply text-2xl font-semibold tracking-tight; }
+  .panel { @apply relative min-w-0 rounded-[6px] border border-line bg-surface/85; box-shadow: inset 0 1px 0 rgba(255,255,255,.035); }
+  /* Accent frame: a hairline violet to cyan border, used for the few elements that carry the identity. */
+  .panel-accent { @apply relative min-w-0 rounded-[6px]; background: linear-gradient(#111827, #111827) padding-box, linear-gradient(135deg, rgba(167,139,250,.75), rgba(139,92,246,.35) 45%, rgba(34,211,238,.6)) border-box; border: 1px solid transparent; }
+  .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-xs font-medium; }
+  .link { @apply text-cyan underline-offset-4 hover:underline; }
+  .field { @apply rounded-[6px] border border-line bg-navy px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-lavender focus:outline-none; }
+  .h-page { @apply text-2xl font-semibold tracking-tight sm:text-[1.85rem]; }
   .h-sec { @apply text-lg font-semibold; }
+  /* Signature divider: a circuit trace fading out. */
+  .trace { height: 1px; background: linear-gradient(90deg, rgba(139,92,246,.7), rgba(34,211,238,.45) 60%, transparent); }
+  [dir="rtl"] .trace { background: linear-gradient(270deg, rgba(139,92,246,.7), rgba(34,211,238,.45) 60%, transparent); }
   .meta { @apply text-sm text-muted; }
 }
 
@@ -41,6 +59,14 @@
 .anim-sweep { transform-origin: left; animation: evidence-sweep 900ms cubic-bezier(.2,.7,.2,1) both; }
 [dir="rtl"] .anim-sweep { transform-origin: right; }
 .anim-fade { animation: fade-in 500ms ease-out both; }
+/* Neural pulse: nodes light up in sequence (used by the hero and the scan visual). */
+@keyframes node-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.node-pulse { animation: node-pulse 3.2s ease-in-out infinite; }
+/* One scan line passing over the hero code panel and the live scan visual. */
+@keyframes scan-pass { 0% { transform: translateY(-10%); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .9; } 100% { transform: translateY(110%); opacity: 0; } }
+.scan-pass { animation: scan-pass 3.6s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+.ring-spin { animation: ring-spin 14s linear infinite; transform-origin: center; transform-box: fill-box; }
 
 @media print {
   body { background: #fff !important; color: #0b1220 !important; }

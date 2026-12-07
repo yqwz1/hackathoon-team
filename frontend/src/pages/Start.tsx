@@ -1,4 +1,4 @@
-import { FileArchive, Loader2, Lock, Play, Upload } from "lucide-react";
+import { FileArchive, Loader2, Lock, Play, ShieldAlert, ShieldCheck, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageHead } from "../components/ui";
@@ -37,18 +37,21 @@ export default function Start() {
     <div>
       <PageHead title={uploadsEnabled ? t("start.h") : t("start.h.demo")} />
       <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <section aria-labelledby="demo-h" className="panel p-6">
+        <section aria-labelledby="demo-h" className="panel-accent p-6">
           <div className="flex items-center gap-2">
             <h2 id="demo-h" className="h-sec">{t("start.demo.h")}</h2>
-            <span className="rounded-full border border-teal/50 px-2 py-0.5 text-xs text-teal">{t("common.demo")}</span>
+            <span className="chip border-cyan/50 text-cyan">{t("common.demo")}</span>
           </div>
           <p className="mt-2 text-muted">{t("start.demo.lead2")}</p>
           <div className="mt-6 flex flex-col gap-4">
-            {!demos.data && demos.loading && [0, 1].map((i) => <div key={i} className="h-28 animate-pulse rounded-md border border-line bg-navy/60" />)}
+            {!demos.data && demos.loading && [0, 1].map((i) => <div key={i} className="h-28 animate-pulse rounded-[6px] border border-line bg-navy/60" />)}
           {(demos.data ?? []).map((d) => (
-              <div key={d.id} className="rounded-md border border-line bg-navy/60 p-4">
+              <div key={d.id} className="rounded-[6px] border border-line bg-navy/60 p-4 transition-colors hover:border-lavender/40">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
+                  <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-[6px] border ${d.id === "nakhla-market" ? "border-sev-high/40 text-sev-high" : "border-success/40 text-success"}`}>
+                    {d.id === "nakhla-market" ? <ShieldAlert size={20} /> : <ShieldCheck size={20} />}
+                  </span>
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-medium">{d.name}</h3>
                     <p className="mt-1 text-sm text-muted">{d.description[lang]}</p>
                     <p className="mt-2 text-xs text-muted">{d.files.length} {t("start.files")}</p>
@@ -70,7 +73,7 @@ export default function Start() {
           {cs.state === "loading" ? (
             <div role="status" className="mt-4 flex flex-col gap-3" data-testid="upload-loading">
               <span className="sr-only">{t("config.loading")}</span>
-              <span className="h-4 w-3/4 animate-pulse rounded bg-raised" /><span className="h-16 w-full animate-pulse rounded-md bg-raised" />
+              <span className="h-4 w-3/4 animate-pulse rounded bg-raised" /><span className="h-16 w-full animate-pulse rounded-[6px] bg-raised" />
             </div>
           ) : !uploadsEnabled ? (
             <div className="mt-4 flex flex-col gap-2 text-sm text-muted" data-testid="upload-disabled">
@@ -82,7 +85,7 @@ export default function Start() {
             <>
               <p className="mt-2 text-sm text-muted">{t("start.upload.lead", { m: c?.retention_minutes ?? 60 })}</p>
               <input ref={input} type="file" accept=".zip,application/zip" className="sr-only" id="zip" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              <label htmlFor="zip" className="mt-5 flex cursor-pointer items-center gap-3 rounded-md border border-dashed border-line p-5 text-sm text-muted hover:border-teal focus-within:border-teal">
+              <label htmlFor="zip" className="mt-5 flex cursor-pointer items-center gap-3 rounded-[6px] border border-dashed border-line p-5 text-sm text-muted hover:border-cyan focus-within:border-cyan">
                 <FileArchive size={20} aria-hidden />{file ? <span className="text-ink" dir="ltr">{file.name}</span> : t("start.upload.choose")}
               </label>
               <p className="mt-2 text-xs text-muted">{t("start.upload.limits", { mb: c?.limits.max_upload_mb ?? 10, n: c?.limits.max_files ?? 2000 })}</p>

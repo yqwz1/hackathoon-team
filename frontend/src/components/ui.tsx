@@ -17,9 +17,9 @@ export function SeverityTag({ sev }: { sev: Severity }) {
 }
 
 const RS_STYLE: Record<RemediationStatus, string> = {
-  none: "text-muted border-line", fix_suggested: "text-teal border-teal/40", fix_applied: "text-ink border-line",
-  still_detected: "text-sev-critical border-sev-critical/50", not_detected_after_fix: "text-emerald border-emerald/40",
-  functional_test_passed: "text-navy bg-emerald border-emerald", functional_test_failed: "text-sev-critical border-sev-critical/50",
+  none: "text-muted border-line", fix_suggested: "text-lavender border-lavender/45 bg-violet-soft", fix_applied: "text-ink border-line",
+  still_detected: "text-sev-critical border-sev-critical/50", not_detected_after_fix: "text-success border-success/40",
+  functional_test_passed: "text-navy bg-success border-success", functional_test_failed: "text-sev-critical border-sev-critical/50",
   manual_verification_required: "text-muted border-line",
 };
 
@@ -27,7 +27,7 @@ export function RemediationTag({ s }: { s: RemediationStatus }) {
   const { t } = useI18n();
   const Icon = s === "functional_test_passed" || s === "not_detected_after_fix" ? CheckCircle2 : s === "functional_test_failed" || s === "still_detected" ? XCircle : null;
   return (
-    <span title={t(`rsd.${s}` as never)} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium ${RS_STYLE[s]}`}>
+    <span title={t(`rsd.${s}` as never)} className={`chip gap-1 ${RS_STYLE[s]}`}>
       {Icon && <Icon size={13} aria-hidden />}
       {t(`rs.${s}` as never)}
     </span>
@@ -67,7 +67,7 @@ export function ErrorState({ message, onRetry, notFound }: { message: string; on
 
 export function Empty({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-[10px] border border-dashed border-line p-8 text-muted">
+    <div className="flex flex-col items-start gap-3 rounded-[6px] border border-dashed border-line bg-surface/40 p-8 text-muted">
       {icon ?? <CircleDashed size={22} aria-hidden />}
       <div className="max-w-prose">{children}</div>
     </div>
@@ -76,20 +76,23 @@ export function Empty({ icon, children }: { icon?: ReactNode; children: ReactNod
 
 export function PageHead({ title, lead, actions }: { title: string; lead?: string; actions?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-9 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl">
-        <h1 className="h-page">{title}</h1>
-        {lead && <p className="mt-2 text-muted">{lead}</p>}
+        <div className="flex items-center gap-3">
+          <span aria-hidden className="h-7 w-[3px] shrink-0 rounded-full bg-gradient-to-b from-lavender to-cyan" />
+          <h1 className="h-page">{title}</h1>
+        </div>
+        {lead && <p className="mt-2 ps-[15px] text-muted">{lead}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
   );
 }
 
-/** Source lines with the flagged line marked by a severity bar — the product's signature "evidence line". */
+/** Source lines with the flagged line marked by a severity bar: the product's signature "evidence line". */
 export function EvidenceLines({ lines, sev, animate }: { lines: { line: number; text: string; highlight?: boolean }[]; sev: Severity; animate?: boolean }) {
   return (
-    <pre dir="ltr" className="overflow-x-auto rounded-md border border-line bg-navy py-3 font-mono text-[0.82rem] leading-6">
+    <pre dir="ltr" className="overflow-x-auto rounded-[6px] border border-line bg-[#0A0E1A] py-3 font-mono text-[0.82rem] leading-6">
       {lines.map((l) => (
         <div key={l.line} className="relative flex pe-4">
           {l.highlight && (
@@ -107,10 +110,10 @@ export function EvidenceLines({ lines, sev, animate }: { lines: { line: number; 
 export function DiffView({ diff }: { diff: string }) {
   const rows = diff.replace(/\n$/, "").split("\n");
   return (
-    <pre dir="ltr" aria-label="Code diff" className="overflow-x-auto rounded-md border border-line bg-navy py-3 font-mono text-[0.82rem] leading-6">
+    <pre dir="ltr" aria-label="Code diff" className="overflow-x-auto rounded-[6px] border border-line bg-[#0A0E1A] py-3 font-mono text-[0.82rem] leading-6">
       {rows.map((r, i) => {
-        const cls = r.startsWith("+++") || r.startsWith("---") ? "text-muted" : r.startsWith("@@") ? "text-teal"
-          : r.startsWith("+") ? "bg-emerald/10 text-emerald" : r.startsWith("-") ? "bg-sev-critical/10 text-sev-critical" : "text-ink/80";
+        const cls = r.startsWith("+++") || r.startsWith("---") ? "text-muted" : r.startsWith("@@") ? "text-cyan"
+          : r.startsWith("+") ? "bg-success/10 text-success" : r.startsWith("-") ? "bg-sev-critical/10 text-sev-critical" : "text-ink/80";
         return <div key={i} className={`whitespace-pre px-4 ${cls}`}>{r || " "}</div>;
       })}
     </pre>
@@ -119,7 +122,7 @@ export function DiffView({ diff }: { diff: string }) {
 
 export function SecretNote({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 rounded-md border border-sev-high/40 bg-sev-high/5 p-3 text-sm text-ink">
+    <p className="flex items-start gap-2 rounded-[6px] border border-sev-high/40 bg-sev-high/5 p-3 text-sm text-ink">
       <ShieldAlert size={18} className="mt-0.5 shrink-0 text-sev-high" aria-hidden /> {children}
     </p>
   );
@@ -132,7 +135,7 @@ export function StatusLegend() {
   const rs: RemediationStatus[] = ["fix_suggested", "fix_applied", "not_detected_after_fix", "functional_test_passed", "still_detected", "functional_test_failed", "manual_verification_required"];
   return (
     <details className="panel group p-5 text-sm">
-      <summary className="cursor-pointer select-none font-medium marker:text-teal">{t("legend.h")}</summary>
+      <summary className="cursor-pointer select-none font-medium marker:text-cyan">{t("legend.h")}</summary>
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <div>
           <h3 className="font-semibold">{t("legend.evidence")}</h3>
@@ -150,7 +153,7 @@ export function StatusLegend() {
 }
 
 const RV_STYLE: Record<string, string> = {
-  confirmed_issue: "border-sev-critical/50 text-sev-critical", intended_behavior: "border-teal/50 text-teal",
+  confirmed_issue: "border-sev-critical/50 text-sev-critical", intended_behavior: "border-cyan/50 text-cyan",
   false_positive: "border-line text-ink", accepted_risk: "border-sev-medium/50 text-sev-medium",
   needs_investigation: "border-sev-high/50 text-sev-high",
 };
@@ -160,7 +163,7 @@ export function ReviewTag({ review }: { review?: Review | null }) {
   const { t } = useI18n();
   if (!review) return <span className="whitespace-nowrap text-xs text-muted">{t("rv.pending_review")}</span>;
   return (
-    <span title={t("rv.by")} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-dashed px-2 py-0.5 text-xs font-medium ${RV_STYLE[review.status]}`}>
+    <span title={t("rv.by")} className={`chip gap-1 border-dashed ${RV_STYLE[review.status]}`}>
       <UserCheck size={13} aria-hidden /><span className="sr-only">{t("rv.by")}: </span>{t(`rv.${review.status}` as never)}
     </span>
   );
@@ -168,7 +171,7 @@ export function ReviewTag({ review }: { review?: Review | null }) {
 
 export function FunctionalTag({ s }: { s: FunctionalState }) {
   const { t } = useI18n();
-  const cls = s === "passed" ? "text-emerald" : s === "failed" ? "text-sev-critical" : "text-muted";
+  const cls = s === "passed" ? "text-success" : s === "failed" ? "text-sev-critical" : "text-muted";
   return <span className={`whitespace-nowrap text-xs ${cls}`}>{t(`ft.${s}` as never)}</span>;
 }
 
@@ -188,4 +191,23 @@ export function Bidi({ text }: { text: string }) {
   }
   out.push(text.slice(last));
   return <>{out}</>;
+}
+
+/** Editor-style frame for real source excerpts: file tab, optional badge, and the code below. */
+export function CodeWindow({ file, badge, children, scanning }: { file: string; badge?: ReactNode; children: ReactNode; scanning?: boolean }) {
+  return (
+    <div className="panel-accent overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-line bg-[#0D1324] px-4 py-2.5">
+        <span className="flex min-w-0 items-center gap-2 font-mono text-xs text-muted" dir="ltr">
+          <span aria-hidden className="h-2 w-2 shrink-0 rotate-45 border border-lavender/80" />
+          <span className="truncate">{file}</span>
+        </span>
+        {badge}
+      </div>
+      <div className="relative p-3 sm:p-4">
+        {scanning && <span aria-hidden className="scan-pass pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-cyan/10 to-transparent motion-reduce:hidden" />}
+        {children}
+      </div>
+    </div>
+  );
 }

@@ -4,14 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: "#080F1C",
-        surface: "#111E30",
-        raised: "#16263C",
-        line: "#1E2E45",
-        emerald: { DEFAULT: "#31D9AD", deep: "#1FA985" },
-        teal: "#0EA5A5",
-        ink: "#F1F5F9",
-        muted: "#94A3B8",
+        // MANA'A AI × Cybersecurity palette: Cyber Black / Dark Navy surfaces, AI Violet primary, Cyber Cyan secondary.
+        navy: "#070A12",          // Cyber Black (page background)
+        deep: "#0B1020",          // section band
+        surface: "#111827",       // Dark Navy (panels)
+        raised: "#172036",
+        line: "#232C47",
+        violet: { DEFAULT: "#8B5CF6", deep: "#6D3FE0", soft: "#8B5CF61f" },
+        lavender: "#A78BFA",
+        cyan: { DEFAULT: "#22D3EE", soft: "#22D3EE1a" },
+        success: "#34D399",       // only for verified / passed states
+        ink: "#F8FAFC",
+        muted: "#9AA6BD",
         sev: { critical: "#EF6666", high: "#F6AA61", medium: "#E4C265", low: "#72A9EB", info: "#94A3B8" },
       },
       fontFamily: {
