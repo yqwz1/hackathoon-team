@@ -18,8 +18,12 @@ OUT = Path(__file__).resolve().parent
 TMP = OUT / "frames"
 TMP.mkdir(exist_ok=True)
 W, H, FPS = 1280, 720, 30
+BAND = 132   # caption band height: captions never cover the footage
 FONTS = ROOT / "frontend" / "node_modules" / "@fontsource"
 LOGO = (ROOT / "frontend" / "public" / "favicon.svg").read_text()
+import os
+AI_SHOT = os.environ.get("AI_SHOT", "v5-ai-live-en")   # genuine production Gemini answer
+AI_Y0 = int(os.environ.get("AI_Y0", "0"))
 R = json.loads((ROOT / "eval" / "results" / "heldout-revised-rules" / "results.json").read_text())
 
 CSS = f"""
@@ -27,15 +31,15 @@ CSS = f"""
 @font-face {{ font-family: UI; src: url('{(FONTS / 'inter/files/inter-latin-600-normal.woff2').as_uri()}'); font-weight: 600; }}
 @font-face {{ font-family: UI; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2').as_uri()}'); font-weight: 400; unicode-range: U+0600-06FF, U+FB50-FEFF; }}
 @font-face {{ font-family: UI; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2').as_uri()}'); font-weight: 600; unicode-range: U+0600-06FF, U+FB50-FEFF; }}
-html, body {{ margin: 0; width: {W}px; height: {H}px; font-family: UI, sans-serif; color: #F1F5F9; }}
-.card {{ background: #080F1C; width: 100%; height: 100%; box-sizing: border-box; padding: 0 110px; display: flex; flex-direction: column; justify-content: center; }}
+html, body {{ margin: 0; width: {W}px; height: {H}px; font-family: UI, sans-serif; color: #F8FAFC; }}
+.card {{ background: #070A12 url('{(ROOT / 'deliverables' / 'deck' / 'img' / 'backdrop.png').as_uri()}') center/cover; width: 100%; height: 100%; box-sizing: border-box; padding: 0 110px; display: flex; flex-direction: column; justify-content: center; }}
 h1 {{ font-size: 62px; line-height: 1.12; margin: 0; font-weight: 600; letter-spacing: -0.5px; }}
-p {{ font-size: 30px; line-height: 1.4; color: #94A3B8; margin: 22px 0 0; max-width: 1000px; }}
-.em {{ color: #31D9AD; }} .src {{ font-size: 18px; color: #64748B; margin-top: 30px; }}
-.cap {{ position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 56px 30px; background: linear-gradient(transparent, rgba(8,15,28,.94) 34%); }}
-.cap b {{ display: block; font-size: 38px; font-weight: 600; }} .cap span {{ display: block; font-size: 24px; color: #31D9AD; margin-top: 6px; }}
-.stat {{ display: flex; gap: 80px; margin-top: 34px; }} .stat div {{ font-size: 76px; font-weight: 600; color: #31D9AD; line-height: 1; }}
-.stat small {{ display: block; font-size: 22px; color: #94A3B8; margin-top: 10px; font-weight: 400; }}
+p {{ font-size: 30px; line-height: 1.4; color: #9AA6BD; margin: 22px 0 0; max-width: 1000px; }}
+.em {{ color: #A78BFA; }} .src {{ font-size: 18px; color: #6B7794; margin-top: 30px; }}
+.cap {{ position: absolute; left: 0; right: 0; bottom: 0; height: {BAND}px; box-sizing: border-box; padding: 24px 56px 0; background: #070A12; border-top: 2px solid; border-image: linear-gradient(90deg, #8B5CF6, #A78BFA 55%, #22D3EE) 1; }}
+.cap b {{ display: block; font-size: 34px; font-weight: 600; }} .cap span {{ display: block; font-size: 22px; color: #A78BFA; margin-top: 8px; }}
+.stat {{ display: flex; gap: 80px; margin-top: 34px; }} .stat div {{ font-size: 76px; font-weight: 600; color: #A78BFA; line-height: 1; }}
+.stat small {{ display: block; font-size: 22px; color: #9AA6BD; margin-top: 10px; font-weight: 400; }}
 .logo svg {{ width: 120px; height: 120px; }}
 """
 
@@ -58,16 +62,16 @@ CARDS = {
                     f"<div class='src'>Held-out synthetic set: {R['dataset']['expected_code_positives']} labelled cases, {R['dataset']['fixture_files']} files. Not a real-world accuracy claim.</div></div>"),
     "outro": page(f"<div class='card' style='align-items:center;text-align:center'><div class='logo'>{LOGO}</div>"
                   "<h1 style='margin-top:28px'>Build with AI. Launch with Confidence.</h1>"
-                  "<p style='color:#31D9AD;font-size:40px' dir='rtl'>ابنِ بالذكاء، وأطلق بثقة.</p></div>"),
+                  "<p style='color:#A78BFA;font-size:40px' dir='rtl'>ابنِ بالذكاء، وأطلق بثقة.</p></div>"),
 }
 CAPS = {
     "cap_demo": ("Public version: a controlled interactive demo", "Two bundled projects, with external uploads disabled for security"),
     "cap_scan": ("Real engines: Semgrep, Gitleaks and OSV", "Nothing pre-recorded, and the results open on their own"),
     "cap_dash": ("Counts, coverage and engine status", "No fake security score"),
-    "cap_find": ("Explanations follow the exact evidence", "A public SELECT policy is read-only, not called a write risk"),
+    "cap_find": ("Explanations follow the exact evidence", "Real code, CWE and OWASP, explained in plain language"),
     "cap_review": ("Human review where context decides", "Decision and reason, labelled human; scanner evidence unchanged"),
     "cap_ai": ("Live generative AI: Google Gemini, grounded in this scan", "Evidence, risks and unknowns kept apart; invented IDs rejected"),
-    "cap_ver": ("Functional test passed, and what is still to do", "Honest levels: suggested, no longer detected, test passed"),
+    "cap_ver": ("Fix, rescan, verify: the functional test passed", "Honest levels: suggested, applied, re-checked, tested"),
     "cap_ar": ("Full Arabic, right-to-left", "واجهة عربية كاملة بمصطلحات يستخدمها المطورون"),
 }
 
@@ -88,13 +92,16 @@ def render_assets():
 
 
 def shot_frame(name: str, crop_h: int, t: float, x0=0, y0=0) -> Image.Image:
-    """Screenshot region scaled to 1280 wide with a slow zoom (1.00 -> 1.06) over the scene."""
+    """Real screenshot region shown above the caption band, with a slow zoom (1.00 -> 1.05) over the scene."""
+    fh = H - BAND
     im = Image.open(SHOTS / f"{name}.png").convert("RGB")
-    im = im.crop((x0, y0, min(im.width, x0 + int(crop_h * 16 / 9)), min(im.height, y0 + crop_h)))
-    z = 1.0 + 0.06 * t
+    im = im.crop((x0, y0, min(im.width, x0 + int(crop_h * W / fh)), min(im.height, y0 + crop_h)))
+    z = 1.0 + 0.05 * t
     cw, ch = im.width / z, im.height / z
     left, top = (im.width - cw) / 2, (im.height - ch) * 0.2
-    return im.crop((int(left), int(top), int(left + cw), int(top + ch))).resize((W, H), Image.LANCZOS)
+    frame = Image.new("RGB", (W, H), "#070A12")
+    frame.paste(im.crop((int(left), int(top), int(left + cw), int(top + ch))).resize((W, fh), Image.LANCZOS), (0, 0))
+    return frame
 
 
 def main():
@@ -106,15 +113,15 @@ def main():
         (1.6, lambda t: card["problem1"]),
         (2.4, lambda t: card["problem2"]),
         (1.6, lambda t: card["intro"]),
-        (2.4, lambda t: (shot_frame("v2-landing-en", 666, t, 256), "cap_demo")),
-        (1.8, lambda t: (shot_frame("v2-progress-en", 666, t, 256), "cap_scan")),
-        (2.0, lambda t: (shot_frame("v2-dashboard-en", 666, t, 256), "cap_dash")),
-        (3.0, lambda t: (shot_frame("v2-select-policy-en", 666, t, 256), "cap_find")),
-        (3.0, lambda t: (shot_frame("v2-review-en", 666, t, 256), "cap_review")),
-        (2.8, lambda t: (shot_frame("v3-ai-live-en", 600, t, 315, 70), "cap_ai")),
-        (2.8, lambda t: (shot_frame("v2-remediation-verified-en", 666, t, 256, 150), "cap_ver")),
+        (2.4, lambda t: (shot_frame("v4-landing-en", 556, t, 218, 40), "cap_demo")),
+        (1.8, lambda t: (shot_frame("v4-progress-en", 556, t, 218, 0), "cap_scan")),
+        (2.0, lambda t: (shot_frame("v4-dashboard-en", 556, t, 218, 0), "cap_dash")),
+        (3.0, lambda t: (shot_frame("v4-detail-en", 556, t, 218, 70), "cap_find")),
+        (3.0, lambda t: (shot_frame("v2-review-en", 556, t, 246, 40), "cap_review")),
+        (2.8, lambda t: (shot_frame(AI_SHOT, 556, t, 218, AI_Y0), "cap_ai")),
+        (2.8, lambda t: (shot_frame("v4-verified-en", 556, t, 218, 100), "cap_ver")),
         (2.2, lambda t: card["results"]),
-        (1.6, lambda t: (shot_frame("v2-select-policy-ar", 666, t, 0), "cap_ar")),
+        (1.6, lambda t: (shot_frame("v4-landing-ar", 556, t, 0, 40), "cap_ar")),
         (2.8, lambda t: card["outro"]),
     ]
     assert abs(sum(d for d, _ in scenes) - 30.0) < 1e-6

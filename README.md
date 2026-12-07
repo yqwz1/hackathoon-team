@@ -1,5 +1,8 @@
 # MANA'A · مناعة
 
+
+**Team (فريق العمل):** Aseel Sami Melebari (أصيل سامي مليباري), Whaib Walaa Mohammed (وهيب ولاء محمد), Ahmed Ashraf Bakhsh (أحمد أشرف بخش). Live: https://manaa-d9d9e.containers.snapdeploy.app
+
 **Live demo:** https://manaa-d9d9e.containers.snapdeploy.app (free tier — the first visit after 15 idle minutes shows a 60–90 s wake page).
 
 **Public demo scope:** two bundled demonstration projects; external uploads are disabled on the public deployment for security; the assistant is live generative AI (Google Gemini `gemini-3.1-flash-lite`, free tier) on demo data only, with consent and usage limits. Context-dependent findings can be reviewed by a person (decision + reason, labelled as a human decision).

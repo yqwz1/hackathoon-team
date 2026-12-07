@@ -1,6 +1,6 @@
 # NAMKKEN AI Hackathon 2026 — MANA'A submission checklist
 
-Status as of 7 Dec 2026 (live generative AI release, production image built from commit 7ca99f5). ✅ done and verified · ⚠️ done with a stated limitation · ❌ outstanding (owner action)
+Status as of 7 Dec 2026 (final AI × Cybersecurity redesign, production image built from commit c942b5e). ✅ done and verified · ⚠️ done with a stated limitation · ❌ outstanding (owner action)
 
 | Item | Status | Location / evidence |
 |---|---|---|
@@ -13,8 +13,8 @@ Status as of 7 Dec 2026 (live generative AI release, production image built from
 | Live generative AI (Google Gemini, free tier) | ✅ | `gemini-3.1-flash-lite`, billing not enabled; 12/12 live CI tests; verified in English and Arabic on the public site — `docs/19_GEMINI_INTEGRATION_REPORT.md` |
 | Anthropic Claude (optional provider) | ⚠️ | supported, not configured; its 5 live tests are skipped |
 | Public deployment + verified URL | ✅ | https://manaa-d9d9e.containers.snapdeploy.app — SnapDeploy free tier, no card; 26/26 production checks (`Verify production` workflow) + manual browser walkthrough (scan, fix & verify, passport, Arabic RTL). Free tier sleeps after 15 min (60–90 s wake) |
-| Editable 16-slide PowerPoint | ⚠️ | `deliverables/deck/MANAA-NAMKKEN-2026.pptx` (+ PDF) — slide 12 shows real production Gemini answers (EN/AR); live URL + QR on slide 16; team names still a marked placeholder |
-| 30-second MP4 | ✅ | `deliverables/video/manaa-30s.mp4` (30.0 s, 1280×720, real app footage; AI scene is a real production Gemini answer) |
+| Editable 16-slide PowerPoint | ✅ | `deliverables/deck/MANAA-NAMKKEN-2026.pptx` + PDF: new violet/cyan identity, production screenshots of the redesigned site, team on slide 16, URL + QR (decoded). Slide 12 uses genuine Gemini answers captured before the redesign (disclosed) because Gemini returned 503s during the redesign captures |
+| 30-second MP4 | ✅ | `deliverables/video/manaa-30s.mp4` (30.0 s, 1280×720): production footage of the redesigned site, captions in their own band; AI scene is a genuine production Gemini answer captured before the redesign |
 | Application screenshots (desktop/mobile, EN/AR) | ✅ | `deliverables/screenshots/` (22 images) |
 | Security Passport example | ✅ | `deliverables/sample-security-passport.pdf` |
 | PRD (7 NAMKKEN sections) | ✅ | `docs/04_PRD.md` |
@@ -24,10 +24,11 @@ Status as of 7 Dec 2026 (live generative AI release, production image built from
 | Benchmark results (original + held-out) | ✅ | `docs/12_BENCHMARK_RESULTS.md`, `eval/results/` |
 | Deployment documentation | ✅ | `docs/13_DEPLOYMENT_GUIDE.md` (incl. non-destructive update + rollback via `snapdeploy-update.yml`) |
 | Demo script, presentation content, video storyboard | ✅ | `docs/14–16` |
-| Team names | ❌ | supply names; replace placeholders on slide 16 |
+| Team names | ✅ | slide 16 "Meet the Team / فريق العمل": Aseel Sami Melebari, Whaib Walaa Mohammed, Ahmed Ashraf Bakhsh |
 | Default branch | ✅ | `feature/manaa-mvp` is the repository default branch (verified via GitHub API) and the deployment branch |
 | UAT feedback (16 items) implemented and tested | ✅ | `docs/17_UAT_REPORT.md` (generated from `deliverables/uat-results-ci.json` and `deliverables/uat-backend-results.json`) |
 | Human-in-the-loop review | ✅ | finding page → Human review; included in the Security Passport |
 | Evaluation evidence in the app | ✅ | Methodology page; `/api/evaluation` (JSON) and `/api/evaluation/summary.md` |
 | Secrets handling | ✅ | `GEMINI_API_KEY` and `SNAPDEPLOY_TOKEN` only in GitHub Actions Secrets / SnapDeploy env; never in code, image, logs, screenshots or reports |
 | Final audit (AI activation) | ✅ | `docs/20_AI_ACTIVATION_AUDIT.md` |
+| Visual redesign (all 12 screens) | ✅ | live on production; before/after in `deliverables/before-after/`; guidelines in `docs/07_BRAND_GUIDELINES.md` |

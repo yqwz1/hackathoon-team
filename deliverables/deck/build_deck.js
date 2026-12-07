@@ -19,8 +19,9 @@ const SIZES = {
 
 const THEME = {
   name: "MANAA", headFontFace: "Inter", bodyFontFace: "Inter",
-  colors: { dk1: "080F1C", lt1: "F1F5F9", dk2: "111E30", lt2: "94A3B8", accent1: "31D9AD", accent2: "0EA5A5",
-            accent3: "EF6666", accent4: "F6AA61", accent5: "E4C265", accent6: "72A9EB", hlink: "0EA5A5", folHlink: "72A9EB" },
+  // AI × Cybersecurity palette: Cyber Black, Dark Navy, Lavender / AI Violet accents, Cyber Cyan secondary.
+  colors: { dk1: "070A12", lt1: "F8FAFC", dk2: "111827", lt2: "9AA6BD", accent1: "A78BFA", accent2: "22D3EE",
+            accent3: "EF6666", accent4: "F6AA61", accent5: "E4C265", accent6: "72A9EB", hlink: "22D3EE", folHlink: "A78BFA" },
 };
 const HEX = THEME.colors;
 
@@ -35,11 +36,11 @@ const HEX = THEME.colors;
   const EM = C.accent1, TEAL = C.accent2, CRIT = C.accent3, HIGH = C.accent4, MED = C.accent5, LOW = C.accent6;
 
   pres.defineSlideMaster({
-    title: "MANAA_COVER", background: { color: NAVY },
+    title: "MANAA_COVER", background: { path: IMG("backdrop.png") },
     objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.6, w: 9.5, h: 1.3, fontSize: 54, bold: true, color: INK, valign: "top", align: "left", margin: 0 }, text: "" } }],
   });
   pres.defineSlideMaster({
-    title: "MANAA_CONTENT", background: { color: NAVY },
+    title: "MANAA_CONTENT", background: { path: IMG("backdrop.png") },
     objects: [
       { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.4, w: 12.1, h: 0.85, fontSize: 36, bold: true, color: INK, valign: "top", align: "left", margin: 0 }, text: "" } },
       { text: { text: "MANA'A · مناعة   |   NAMKKEN AI Hackathon 2026", options: { x: 0.6, y: 7.0, w: 7, h: 0.3, fontSize: 10, color: MUTED, margin: 0, fontFace: "IBM Plex Sans Arabic" } } },
@@ -65,9 +66,9 @@ const HEX = THEME.colors;
   img(s, "logo.png", 0.8, 1.2, 1.25, 1.25, { alt: "MANA'A shield logo" });
   s.addText([{ text: "MANA'A  " }, { text: "مناعة", options: { fontFace: "IBM Plex Sans Arabic" } }], { placeholder: "title" });
   txt(s, "Build with AI. Launch with Confidence.", { x: 0.8, y: 4.05, w: 8.5, h: 0.5, fontSize: 24, color: EM });
-  txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.6, w: 8.5, h: 0.5, fontSize: 22, color: INK, rtlMode: false, fontFace: "IBM Plex Sans Arabic" });
+  txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.6, w: 8.5, h: 0.5, fontSize: 22, color: INK, rtlMode: true, align: "left", fontFace: "IBM Plex Sans Arabic" });
   txt(s, "AI-powered code security platform · NAMKKEN AI Hackathon 2026", { x: 0.8, y: 5.6, w: 8.5, h: 0.4, fontSize: 14, color: MUTED });
-  img(s, "c2-landing-en.png", 8.2, 1.3, 4.6, 4.9, { alt: "MANA'A landing page: controlled interactive demo" });
+  img(s, "c4-landing-en.png", 7.3, 1.35, 5.5, 4.9, { alt: "MANA'A landing page in production: shield and neural network centerpiece" });
   s.addNotes("Introduce MANA'A: an evidence-based security assistant for people who build apps with AI.");
 
   // 2 — Context
@@ -186,7 +187,7 @@ const HEX = THEME.colors;
     { text: "Fix, verify and review", options: { bold: true, color: LOW, breakLine: true } },
     { text: "Diff → approve → isolated copy → static re-check → functional test (demo) → human review decision → Security Passport" },
   ], { x: 0.6, y: 1.7, w: 5.0, h: 4.9, fontSize: 16 });
-  img(s, "c2-dashboard-en.png", 6.0, 1.6, 6.7, 5.2, { alt: "Security overview dashboard screenshot" });
+  img(s, "c4-dashboard-en.png", 6.0, 1.6, 6.7, 5.2, { alt: "Security overview dashboard screenshot" });
 
   // 10 — User journey
   s = content("A first-time user can finish without instructions", "Product");
@@ -210,8 +211,8 @@ const HEX = THEME.colors;
 
   // 11 — Screenshots
   s = content("The application", "Product");
-  const shots = [["k2-review-en.png", "Human review: decision + reason, labelled human"], ["k2-remediation-verified-en.png", "Functional test passed, follow-up still listed"],
-                 ["k2-select-policy-ar.png", "Full Arabic RTL, same technical meaning"], ["k2-passport-en.png", "Security Passport: automated assessment report"]];
+  const shots = [["k2-review-en.png", "Human review: decision + reason, labelled human"], ["c4-verified-en.png", "Fix pipeline: functional test passed, follow-up still listed"],
+                 ["k2-select-policy-ar.png", "Full Arabic RTL, same technical meaning"], ["c4-passport-en.png", "Security Passport: automated assessment report"]];
   shots.forEach(([f, cap], i) => {
     const x = 0.6 + (i % 2) * 6.15, y = 1.5 + Math.floor(i / 2) * 2.75;
     const d = img(s, f, x, y, 5.9, 2.2, { alt: cap });
@@ -221,9 +222,9 @@ const HEX = THEME.colors;
   // 12 — AI assistant
   s = content("Live generative AI, kept honest", "Product");
   const dEn = img(s, "c3-ai-live-en.png", 0.6, 1.45, 6.2, 2.45, { alt: "Production screenshot: live Gemini answer in English about F-017, with evidence, risks and unknowns" });
-  txt(s, "English: real production answer", { x: 0.6, y: 1.5 + dEn.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
+  txt(s, process.env.AI_CAP_EN || "English: real production Gemini answer (7 Dec, captured before the visual redesign)", { x: 0.6, y: 1.5 + dEn.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
   const dAr = img(s, "c3-ai-live-ar.png", 0.6, 4.3, 6.2, 2.4, { alt: "Production screenshot: live Gemini answer in Arabic about F-001" });
-  txt(s, "Arabic: real production answer", { x: 0.6, y: 4.3 + dAr.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
+  txt(s, process.env.AI_CAP_AR || "Arabic: real production Gemini answer (7 Dec, captured before the visual redesign)", { x: 0.6, y: 4.3 + dAr.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
   txt(s, [{ text: "Google Gemini, " }, { text: "gemini-3.1-flash-lite", options: { fontFace: "JetBrains Mono", fontSize: 15 } }, { text: ", free tier" }], { x: 7.1, y: 1.5, w: 5.6, h: 0.45, fontSize: 17, bold: true, color: EM });
   txt(s, [
     { text: "Grounded in this scan's findings and the CWE/OWASP knowledge base", options: { bullet: true, breakLine: true } },
@@ -243,15 +244,16 @@ const HEX = THEME.colors;
   // 13 — Visual identity
   s = content("Visual identity", "Product");
   img(s, "logo.png", 0.6, 1.7, 1.6, 1.6, { alt: "MANA'A logo" });
-  txt(s, "Shield + code brackets: protection around code", { x: 2.5, y: 2.1, w: 4.0, h: 0.9, fontSize: 16, color: MUTED });
-  const sw = [["080F1C", "Deep navy"], ["111E30", "Surface"], ["31D9AD", "Emerald"], ["0EA5A5", "Teal"], ["F1F5F9", "Text"], ["EF6666", "Critical"], ["F6AA61", "High"], ["E4C265", "Medium"], ["72A9EB", "Low"]];
+  txt(s, "A security shield with a small neural network inside that narrows to one cyan output node: protection, artificial intelligence and a trusted outcome.", { x: 2.5, y: 1.85, w: 5.2, h: 1.3, fontSize: 15, color: MUTED });
+  img(s, "c4-landing-en.png", 8.2, 1.5, 4.5, 2.2, { alt: "Redesigned MANA'A landing page in production" });
+  const sw = [["070A12", "Cyber Black"], ["111827", "Dark Navy"], ["8B5CF6", "AI Violet"], ["A78BFA", "Lavender"], ["22D3EE", "Cyber Cyan"], ["F8FAFC", "Text"], ["34D399", "Verified"], ["EF6666", "Critical"], ["F6AA61", "High"]];
   sw.forEach(([hx, n], i) => {
     const x = 0.6 + i * 1.35;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 3.8, w: 1.15, h: 1.0, rectRadius: 0.06, fill: { color: hx }, line: { color: "334155", width: 0.75 }, objectName: `swatch-${n}` });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 3.8, w: 1.15, h: 1.0, rectRadius: 0.06, fill: { color: hx }, line: { color: "2C3656", width: 0.75 }, objectName: `swatch-${n}` });
     txt(s, n, { x, y: 4.9, w: 1.2, h: 0.3, fontSize: 12 });
     txt(s, `#${hx}`, { x, y: 5.2, w: 1.2, h: 0.3, fontSize: 10, color: MUTED });
   });
-  txt(s, "Inter for English, IBM Plex Sans Arabic for Arabic and JetBrains Mono for code. The “evidence line” motif shows real code with a severity bar.", { x: 0.6, y: 5.9, w: 12.1, h: 0.5, fontSize: 15 });
+  txt(s, "Inter for English, IBM Plex Sans Arabic for Arabic and JetBrains Mono for code. Violet leads, cyan supports, green appears only for verified results, and severity colours keep their meaning. Motifs: circuit traces, neural nodes and editor-style code panels.", { x: 0.6, y: 5.75, w: 12.1, h: 0.8, fontSize: 14 });
 
   // 14 — Architecture & tools
   pres.addSection({ title: "Evidence" });
@@ -300,21 +302,29 @@ const HEX = THEME.colors;
 
   // 16 — Team & close
   pres.addSection({ title: "Close" });
-  s = pres.addSlide({ masterName: "MANAA_COVER", sectionTitle: "Close" });
-  img(s, "logo.png", 0.8, 1.0, 1.1, 1.1, { alt: "MANA'A logo" });
-  s.addText("Build with AI. Launch with Confidence.", { placeholder: "title" });
-  txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.8, w: 8.5, h: 0.5, fontSize: 24, color: EM, fontFace: "IBM Plex Sans Arabic" });
+  s = pres.addSlide({ masterName: "MANAA_CONTENT", sectionTitle: "Close" });
+  s.addText([{ text: "Meet the Team  " }, { text: "فريق العمل", options: { fontFace: "IBM Plex Sans Arabic", color: EM } }], { placeholder: "title" });
+  const TEAM = [["Aseel Sami Melebari", "أصيل سامي مليباري"], ["Whaib Walaa Mohammed", "وهيب ولاء محمد"], ["Ahmed Ashraf Bakhsh", "أحمد أشرف بخش"]];
+  TEAM.forEach(([en, ar], i) => {
+    const x = 0.6 + i * 3.05;
+    panel(s, x, 1.55, 2.85, 2.05, `member-${i + 1}`);
+    s.addShape(pres.shapes.RECTANGLE, { x, y: 1.55, w: 2.85, h: 0.05, fill: { color: i === 1 ? TEAL : EM }, line: { type: "none" }, objectName: `member-accent-${i + 1}` });
+    txt(s, en, { x: x + 0.25, y: 1.85, w: 2.4, h: 0.75, fontSize: 15, bold: true, valign: "top" });
+    s.addShape(pres.shapes.LINE, { x: x + 0.25, y: 2.72, w: 2.35, h: 0, line: { color: "2C3656", width: 0.75 }, objectName: `member-rule-${i + 1}` });
+    txt(s, ar, { x: x + 0.25, y: 2.85, w: 2.35, h: 0.5, fontSize: 15, color: MUTED, fontFace: "IBM Plex Sans Arabic", align: "right", rtlMode: true });
+  });
+  img(s, "logo.png", 0.6, 4.05, 0.85, 0.85, { alt: "MANA'A logo" });
+  txt(s, "Build with AI. Launch with Confidence.", { x: 1.65, y: 4.05, w: 7.2, h: 0.5, fontSize: 24, bold: true });
+  txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 1.65, y: 4.55, w: 7.2, h: 0.45, fontSize: 20, color: EM, rtlMode: true, align: "left", fontFace: "IBM Plex Sans Arabic" });
   txt(s, [
-    { text: "Team: ", options: { bold: true } }, { text: "[Team member names to be added by the team]", options: { color: MED, breakLine: true } },
-    { text: "Live app: ", options: { bold: true } }, APP_URL ? { text: APP_URL, options: { color: EM, hyperlink: { url: APP_URL }, breakLine: true } } : { text: "[Verified URL not yet deployed]", options: { color: MED, breakLine: true } },
+    { text: "Live app: ", options: { bold: true } }, { text: APP_URL, options: { color: TEAL, hyperlink: { url: APP_URL }, breakLine: true } },
     { text: "Code: ", options: { bold: true } }, { text: "github.com/yqwz1/hackathoon-team" },
-  ], { x: 0.8, y: 5.55, w: 11.5, h: 1.3, fontSize: 17, paraSpaceAfter: 6 });
+  ], { x: 0.6, y: 5.45, w: 8.6, h: 0.9, fontSize: 16, paraSpaceAfter: 6 });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 10.05, y: 1.55, w: 2.65, h: 2.65, rectRadius: 0.06, fill: { color: "FFFFFF" }, line: { color: "A78BFA", width: 1.5 }, objectName: "qr-frame" });
+  s.addImage({ path: IMG("qr.png"), x: 10.2, y: 1.7, w: 2.35, h: 2.35, altText: `QR code linking to ${APP_URL}`, objectName: "qr" });
+  txt(s, "Scan to try the live demo", { x: 10.05, y: 4.3, w: 2.65, h: 0.35, fontSize: 12, color: MUTED, align: "center" });
+  s.addNotes("Team members are listed in the order provided by the team. No roles are stated.");
 
-  if (APP_URL && fs.existsSync(IMG("qr.png"))) {
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 10.05, y: 3.6, w: 2.6, h: 2.6, rectRadius: 0.08, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" }, objectName: "qr-frame" });
-    s.addImage({ path: IMG("qr.png"), x: 10.2, y: 3.75, w: 2.3, h: 2.3, altText: `QR code linking to ${APP_URL}`, objectName: "qr" });
-    txt(s, "Scan to try the live demo", { x: 10.05, y: 6.3, w: 2.6, h: 0.35, fontSize: 12, color: MUTED, align: "center" });
-  }
   const out = path.join(__dirname, "MANAA-NAMKKEN-2026.pptx");
   await pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
