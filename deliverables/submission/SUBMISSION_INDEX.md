@@ -2,37 +2,43 @@
 
 **Project:** MANA'A (مناعة), an AI-powered code security platform. *Build with AI. Launch with Confidence.*
 **Team:** Aseel Sami Melebari (أصيل سامي مليباري) · Wahib Walaa Mohammed (وهيب ولاء محمد) · Ahmed Ashraf Bakhsh (أحمد أشرف بخش)
-**Live app:** https://manaa-d9d9e.containers.snapdeploy.app (free hosting: the first visit after a quiet period shows a "container is sleeping" page for about 60 to 90 seconds, then the app loads)
+**Live app:** https://manaa-d9d9e.containers.snapdeploy.app (free hosting: after a quiet period the first visit shows a "container is sleeping" page for about 60 to 90 seconds, then the app loads)
 **Source code:** https://github.com/yqwz1/hackathoon-team (public, branch `feature/manaa-mvp`)
 
-The folder is organised the way the organiser asked: all five days' tasks in one folder, **one subfolder per day**. Mandatory items are in folders 01 to 06; folder 07 is optional supporting evidence.
+As the organiser asked, all five days' tasks are in one folder, **one subfolder per day**. Folders 01 to 05 are the mandatory daily tasks; 06 is the promotional film; 07 is optional supporting evidence.
 
-## Mandatory deliverables and where they are
+## What is where
 
-| Day | Deliverable | File |
+| Folder | File | Status |
 |---|---|---|
-| 1 | Idea summary: problem, people, solution, value, first version, success, risks (English and Arabic) | `01 Problem and Idea - Day 1/MANAA-Day1-Idea-Summary.pdf` |
-| 1 | Problem statement with sources; target audience and persona; competitor analysis | `01 …/MANAA-Problem-Statement.pdf`, `MANAA-User-Persona.pdf`, `MANAA-Competitor-Analysis.pdf` |
-| 2 | One-page PRD (the organiser's seven sections) | `02 MVP Design - Day 2/MANAA-PRD-One-Page.pdf` |
-| 2 | MVP brief and user flow | `02 …/MANAA-MVP-Brief-and-User-Flow.pdf` |
-| 2 | Initial MVP screen designs (PDF), the first build captured on 5 Dec 2026 | `02 …/MANAA-Initial-MVP-Screens-5-Dec-2026.pdf` |
-| 3 | Brand identity guide following the organiser's stages (story, inspiration board, colours, fonts, logo and icon, interface elements, screens, social posts, writing style) | `03 Brand Identity and Prototype - Day 3/MANAA-Brand-Identity-Guide.pdf` |
-| 3 | Inspiration board, logo files, three social posts | `03 …/MANAA-Inspiration-Board.jpg`, `logo/`, `social-posts/` |
-| 3 to 4 | Interactive prototype: the live app (see below) | link above; `04 …/MANAA-Product-Development.pdf` |
-| 4 | Vibe Coding build, working app link, in-app AI agent, testing | `04 Product Development - Day 4/MANAA-Product-Development.pdf` (+ architecture, methodology, test report) |
-| 5 | Final presentation, 16 slides | `05 Final Presentation - Day 5/MANAA-NAMKKEN-2026.pptx` and `.pdf` |
-| 5 | Promotional video, exactly 30 s, 1920 × 1080 | `06 Promotional Video - Day 5/MANAA-CINEMATIC-LAUNCH-30S.mp4` (+ thumbnail) |
+| 01 Day 1 Problem and Idea | `MANAA-Day1-Idea-Summary.pdf` (problem, people, solution, from → to, first version, success, risks; English and Arabic) | Mandatory |
+| | `MANAA-Problem-Statement.pdf`, `MANAA-User-Persona.pdf`, `MANAA-Competitor-Analysis.pdf` | Supporting the Day 1 task |
+| 02 Day 2 MVP Design | `MANAA-PRD-One-Page.pdf` (the organiser's seven sections) | Mandatory |
+| | `MANAA-Initial-MVP-Screens-5-Dec-2026.pdf` (first build, unchanged) | Mandatory |
+| | `MANAA-MVP-Brief-and-User-Flow.pdf` | Supporting |
+| 03 Day 3 Brand Identity and Prototype | `MANAA-Brand-Identity-Guide.pdf` (organiser's stages 3 to 10 plus 11) | Mandatory |
+| | `MANAA-Inspiration-Board.jpg`, `logo/`, `social-posts/` | Brand assets |
+| 04 Day 4 Product Development | `MANAA-Product-Development.pdf` (Vibe Coding, live app, AI agent, testing) | Mandatory |
+| | `MANAA-App-Demo.mp4` (35 s recording of the live site, 8 Dec 2026) | Recommended (app video) |
+| 05 Day 5 Final Presentation | `MANAA-NAMKKEN-2026.pptx` and `MANAA-NAMKKEN-2026.pdf` (16 slides, organiser's order) | Mandatory |
+| | `MANAA-Presentation-Video.mp4` (82 s, the deck turned into motion, sound effects, no music) | Mandatory (Day 5 video) |
+| 06 Promotional Video | `MANAA-CINEMATIC-LAUNCH-30S.mp4` (exactly 30 s) and thumbnail | Additional promotional asset |
+| 07 Supporting Documents | architecture, methodology, test report, threat model, benchmark, UAT, audits, deployment guide, demo script, sample Security Passport, film notes, film without narration | Optional |
 
-Optional supporting evidence (folder 07): threat model, benchmark results, UAT report, final audit, Gemini integration report, AI activation audit, deployment guide, demo script, sample Security Passport, launch film production notes, and the film without narration.
+## Which video is which
+- **Required for the official submission:** `05 …/MANAA-Presentation-Video.mp4`. In the Day 5 session the organiser said the final project is submitted as a PowerPoint and a video exported from that same presentation; the Day 5 guide specifies it (every slide in order, 4 to 6.5 s each, 1920 × 1080, 30 fps, H.264, sound effects, no music). Narration was described as optional.
+- **Inside the PowerPoint:** `MANAA-App-Demo.mp4` is embedded on slide 9 (the guide's "demo" slide reserves a place for an app video). The presentation video plays it inside the slide frame, sped up to 12 s as the guide describes.
+- **Additional promotional asset:** the 30-second cinematic launch film, unchanged. The course page says participants turn their presentation into a 30-second video; the film matches that length, but it is not a slide-by-slide animation, so it is kept as a separate asset.
+- **Optional:** the film without narration (folder 07).
 
 ## Honest provenance
 - The project repository starts on **5 Dec 2026**, after the live sessions (22 to 30 Nov). No earlier files exist in it, and none were recreated or backdated.
 - Original project documents carry their first commit date and hash in their header.
-- Documents marked **"Prepared 8 Dec 2026 for the final submission"** were assembled from existing evidence for this package: the Day 1 idea summary, the brand identity guide with its inspiration board and social posts, the product development summary and this index.
+- Documents marked **"Prepared 8 Dec 2026 for the final submission"** were assembled from existing evidence: the Day 1 idea summary, the brand identity guide with its inspiration board and social posts, the product development summary, the app demo and presentation videos, and this index.
 - The initial MVP screens are the genuine first build (commit 0a9d0ed, 5 Dec 2026), unchanged. MANA'A did not use separate Figma mockups.
 
 ## Known limitations (disclosed)
-- **Live AI:** Google Gemini (`gemini-3.1-flash-lite`, free tier). Live CI on 7 Dec: 12/12 in the morning run, 7/12 later when Google returned temporary overload errors (HTTP 503). Production was unavailable on the afternoon of 7 Dec and answered live again on 8 Dec 2026. When Gemini is unavailable the app answers from its knowledge base and labels it as rule-based. 23 mocked tests are reported separately.
+- **Live AI:** Google Gemini (`gemini-3.1-flash-lite`, free tier). Live CI on 7 Dec: 12/12 in the morning run, 7/12 later when Google returned temporary overload errors (HTTP 503). Production was unavailable on the afternoon of 7 Dec and answered live again on 8 Dec 2026 (shown on slides 8 and 9 and in the Day 4 PDF). When Gemini is unavailable the app answers from its knowledge base and labels it as rule-based. 23 mocked tests are reported separately.
 - **Accuracy figures** come from synthetic evaluation sets written by the rule author; they are not a real-world accuracy claim. Static analysis cannot prove an app is secure.
 - **Uploads** of private projects are off on the public site; the bundled demo projects show the full flow.
 
@@ -40,82 +46,73 @@ Optional supporting evidence (folder 07): threat model, benchmark results, UAT r
 
 # Requirements compliance matrix
 
-## Official sources reviewed (8 Dec 2026, signed in as a registered participant)
+## Official sources reviewed on 8 Dec 2026 (signed in as a registered participant)
 
-| ID | Source | Type |
-|---|---|---|
-| S1 | Course page nmkkn.com/courses/ai-hackathon (day plan, what participants build) | Official |
-| S2 | Lesson "تسليم مهام الهاكاثون 🚀" (Days 1 to 5) | Official instruction |
-| S3 | Lesson "تسليم مشروع النهائي" | Official instruction |
-| S4 | Submission form nmkkn.com/courses/ai-hackathon/submit | Official form |
-| S5 | PDF "صمّم.. قبل لا تبني" (PRD guide, Day 2) | Official lesson file |
-| S6 | PDF "دليل الهوية خطوة بخطوة" (identity guide, Day 3) | Official lesson file |
-| S7 | PDF "من الـ MVP لتطبيق شغّال بالـ Vibe Coding" - Day 4 | Official lesson file |
-| S8 | PDF "دليل بناء عرضك التقديمي" (presentation guide, Day 5) | Official lesson file |
-| S9 | PDFs "اختر مشروعك صح", "فكّر صح واسأل صح" - Day 1 | Official lesson files |
+| ID | Source |
+|---|---|
+| S1 | Course page nmkkn.com/courses/ai-hackathon (day plan; "تحوّله لفيديو 30 ثانية") |
+| S2 | Lesson "تسليم مهام الهاكاثون 🚀" (Days 1 to 5): Google Drive folder, one folder per day, access for the NAMKKEN team |
+| S3 | Lesson "تسليم مشروع النهائي": official link only, same registered phone number, add all team members, publish or keep private |
+| S4 | Submission form nmkkn.com/courses/ai-hackathon/submit: team of 2 to 6 by registered email; categories الفكرة والمشكلة، الـ MVP، الهوية البصرية، البروتوتايب أو الوكيل الذكي، العرض; deadline Wed 9 Dec, 12:00 AM Riyadh |
+| S5 | Day 2 PDF "صمّم.. قبل لا تبني" (PRD: one page, seven sections) |
+| S6 | Day 3 PDF "دليل الهوية خطوة بخطوة" (eleven stages) |
+| S7 | Day 4 PDF "من الـ MVP لتطبيق شغّال بالـ Vibe Coding" (four tasks: problem, MVP screens, identity guide, Vibe Coding with a live link and an assistant) |
+| S8 | Day 5 PDF "دليل بناء عرضك التقديمي" (16-slide order, title rules, video prompt) |
+| S9 | Day 1 PDFs "اختر مشروعك صح", "فكّر صح واسأل صح" |
+| S10 | Day 5 session recording (YouTube 4psVWTHCxsA), read through YouTube's automatic Arabic transcript: Day 5 deliverables are a PowerPoint and a video exported from it; narration optional; any template source allowed; daily uploads not required; free tools allowed |
 
-Not reviewed: the five session recordings (YouTube live streams) and the Telegram and WhatsApp groups, which this audit could not open. No participant comments were used as requirements.
+Not reviewed: the Day 1 to 4 recordings, the Telegram and WhatsApp groups (not accessible), and any published judging criteria (none were found; the Day 5 session only says a judging committee will choose the winners). No official PowerPoint template exists: S8 and S10 point to Behance, Dribbble, Figma Community, Pinterest and similar sources, so MANA'A's own identity is kept. No participant comments were used as requirements.
 
-## Mandatory (official)
+## By day
 
-| # | Requirement | Source | MANA'A deliverable | Status |
-|---|---|---|---|---|
-| M1 | One Google Drive folder with all five days' tasks, each day in its own folder, viewable by the NAMKKEN team | S2 | This folder, organised by day | <span class="status-part">Ready; upload and sharing are a manual step</span> |
-| M2 | Submit only through the official link, with the phone number used at registration | S3 | Manual step | <span class="status-part">To do by the team</span> |
-| M3 | Team submissions add every member (2 to 6, by registered email); same team name for all | S3, S4 | Team listed above | <span class="status-part">To do in the form</span> |
-| M4 | Day 1: problem and idea (problem sentence, user, promise) | S1, S7 task 1, S9 | Idea summary, problem statement, persona | <span class="status-done">Complete</span> |
-| M5 | Day 2: MVP (one-page PRD with seven sections; MVP screens) | S5, S7 task 2 | PRD, MVP brief, initial screens PDF | <span class="status-done">Complete</span> |
-| M6 | Day 3: identity guide (colours, fonts, logo, screens, posters) | S6, S7 task 3 | Brand identity guide, logo, inspiration board, social posts | <span class="status-done">Complete</span> |
-| M7 | Day 4: working published app built with Vibe Coding, with an AI assistant | S7 task 4, S1 | Live app, MANA'A Intelligence, product development PDF | <span class="status-done">Complete</span> |
-| M8 | Day 5: presentation | S1, S8 | 16-slide deck, PPTX and PDF | <span class="status-done">Complete</span> (see outline note) |
-| M9 | Day 5: video of the project | S1, S8 | 30-second launch film | <span class="status-done">Complete</span> (see video note) |
+| Day | Requirement | Source | Class | Deliverable and location | Status | Limitation |
+|---|---|---|---|---|---|---|
+| All | One Drive folder, one subfolder per day, viewable by NAMKKEN | S2 | Mandatory | This package | Ready | Upload and sharing are manual |
+| All | Submit only via the official link with the registered phone; add all members | S3, S4 | Mandatory | Manual | To do | Needs the team |
+| 1 | Problem and idea: problem sentence, user, promise | S7 task 1, S9 | Mandatory | 01: idea summary | Complete | Prepared 8 Dec from 5 Dec documents |
+| 1 | Supporting research | S9 | Recommended | 01: problem statement, persona, competitor analysis | Complete | Persona is a proposal, not interviews |
+| 2 | One-page PRD with seven sections | S5 | Mandatory | 02: PRD (problem, user, goal and metric, 3 features, journey, out of scope, tools and constraints) | Complete | Placed in Day 2, where the organiser teaches it |
+| 2 | MVP screens | S7 task 2 | Mandatory | 02: initial MVP screens PDF | Complete | Screens from 5 Dec code, not Figma |
+| 3 | Identity guide, stages 3 to 10 | S6, S7 task 3 | Mandatory | 03: brand guide | Complete | Eight steps confirmed from the guide's own stage table |
+| 3 | Prototype or AI agent | S4 | Mandatory (one of the two) | Live app with MANA'A Intelligence | Complete | A separate Figma prototype is not required by S4 |
+| 4 | Working app with a link, built with Vibe Coding, with an assistant | S7 task 4, S1 | Mandatory | 04: product development PDF; live link | Complete | Free hosting sleeps when idle |
+| 4 | App video for the demo slide | S8 | Recommended | 04: app demo video; embedded on slide 9 | Complete | Made from real screenshots; waits shortened |
+| 5 | Editable PowerPoint | S8, S10 | Mandatory | 05: PPTX and PDF | Complete | |
+| 5 | Video exported from the presentation | S8, S10 | Mandatory | 05: presentation video, 82 s | Complete | Length follows S8 (4 to 6.5 s per slide), not the 30 s on S1 |
+| 5 | 30-second video | S1 | Recommended | 06: cinematic film, 30.000 s | Complete | Unchanged |
+| Bonus | Security Passport, UAT 33/33, benchmark, threat model, bilingual RTL, cinematic film | | Bonus | 07 | Complete | |
 
-## Optional
+## Presentation: slide by slide against the Day 5 guide (S8)
 
-| # | Item | Source | Status |
+| # | Guide (content source) | MANA'A slide | Status |
 |---|---|---|---|
-| O1 | Daily task uploads through the Typeform links during the week | S2 ("missed a day? add it to the final project") | Not known whether done; not required for the final submission |
-| O2 | Publish the project on nmkkn.com or keep it private (review only) | S3 | Team's choice in the form |
-| O3 | Profile, skills, accounts, "open to work" and LinkedIn share card | S4 | Team's choice |
+| 1 | Cover: app name, one line on what it does, the names | MANA'A مناعة, one line, tagline, three names with equal weight | Matches |
+| 2 | Problem | "AI sped up building, not security review" with sourced evidence | Matches |
+| 3 | Solution | "Scan, understand and fix with evidence" | Matches |
+| 4 | Target audience | "Who it is for" (Sara and Omar, stated as proposed) | Matches |
+| 5 | Value proposition (from → to) | "From ignored reports to verified fixes" | Matches |
+| 6 | First version and features | "The first version", three features, live screenshot | Matches |
+| 7 | App screens | "App screens", four live captures from 8 Dec | Matches |
+| 8 | AI assistant: name, task, example | "MANA'A Intelligence", task, real example, live answer from 8 Dec, 503 disclosure | Matches |
+| 9 | Demo: place for the app video | "Live demo", embedded recording of the live site | Matches |
+| 10 | Inspiration board | "Inspiration board" | Matches (added) |
+| 11 | Logo, colours, fonts | "Logo, colours and fonts" | Matches |
+| 12 | Identity in the real world (mockups) | "The identity in use": social posts and the live landing page | Matches |
+| 13 | Competitive advantage, general comparison **without competitor names** | "Honest, bilingual evidence sets MANA'A apart": typical tools vs MANA'A, no names | Matches (names removed) |
+| 14 | Success and risks | "It works, within honest limits": benchmark, test results, risks, Gemini disclosure | Matches |
+| 15 | Tools used, which day and what for | "Tools we used", by daily task | Matches (added) |
+| 16 | Try the app: name and link | "Try MANA'A", link, QR, repository, team | Matches |
 
-## Bonus contributions (beyond the requirements)
-Security Passport PDF, user-acceptance suite (33/33), held-out benchmark, threat model, bilingual right-to-left interface, cinematic launch film with original score and narration.
-
-## The organiser's identity stages (S6) and the "eight steps"
-The organiser's guide has eleven stages. Stages 1 and 2 are the idea and the MVP; **stages 3 to 10 are the eight identity steps**; stage 11 is writing style. The brand guide follows all of them: 3 brand story, 4 inspiration board, 5 colours, 6 fonts, 7 logo and icon, 8 interface elements, 9 screens, 10 social posts, plus 11 writing style. (The audit could not confirm from a recording whether the session counted the eight steps exactly this way.)
-
-## Presentation outline note (S8)
-The organiser's guide suggests a 16-slide order. MANA'A's deck has 16 slides and covers most of it, with these differences:
-
-| Suggested slide | MANA'A deck | Note |
-|---|---|---|
-| 1 Cover with names | 1 Cover (names on 16) | names are on the last slide |
-| 2 to 5 Problem, solution, audience, value | 2 to 7 | covered |
-| 6 to 8 First version, screens, AI assistant | 9, 11, 12 | covered |
-| 9 Demo video of the app | 10 (journey) | no embedded app video |
-| 10 Inspiration board | none | not in deck; in the brand guide |
-| 11 Logo, colours, fonts | 13 | covered |
-| 12 Identity in the real world | 13 (landing) | partly |
-| 13 Competitive advantage **without competitor names** | 8 names GitHub Copilot Autofix and Snyk | differs from the guide |
-| 14 Success and risks | 15 | covered |
-| 15 Tools used on each day | 14 (engines) | not a per-day tools list |
-| 16 Try the app: name and link | 16 (team + QR to the app) | covered |
-
-These are suggestions in a prompt guide, not stated as scoring rules. The deck was left unchanged, as instructed.
-
-## Video note (S1, S8)
-The course page says the presentation becomes a **30-second video**. The Day 5 guide's video prompt instead describes turning every slide into motion at 4 to 6.5 seconds per slide, 1920 × 1080, 30 fps, H.264, with sound effects and no music. MANA'A's film is exactly 30.000 s, 1920 × 1080, 30 fps, H.264 + AAC, with narration, an original score and sound effects. It matches the stated 30-second length; it is a launch film rather than a slide-by-slide animation.
+Title rules from S8 were applied: idea, competitive and success slides state the conclusion in 5 to 10 words; product, identity and closing slides use short titles; no dashes or colons in titles. The visual identity is MANA'A's own (S8 and S10 leave the template choice to participants).
 
 ## Final verification (8 Dec 2026)
 
 | Check | Result |
 |---|---|
-| All PDFs open | 24 of 24 open (page counts checked) |
-| Presentation | 16 slides (PPTX and PDF) |
-| Video | 30.000 s, 900 frames, 1920 × 1080, H.264, AAC stereo |
-| Team names | correct in deck, PDF and documents; no "Whaib" anywhere |
-| Links | live app answers (health check OK, engines and AI available); GitHub repository is public; deck QR decodes to the live app |
-| Visual identity | all prepared documents use the MANA'A logo, colours and fonts |
-| Credentials and personal data | scan of all document text for API keys, tokens, private keys, emails and phone numbers: none found |
-| Disclosures | test results and Gemini availability stated above |
-| Drafts and duplicates | no duplicate files; the earlier 30-second video and earlier deck versions are not included |
+| PDFs | all open; page counts checked |
+| PowerPoint | opens; 16 slides; passes the package validator; rendered and inspected slide by slide |
+| Videos | presentation video 82.0 s, app demo 34.8 s, cinematic film 30.000 s (unchanged, same checksum as the 7 Dec commit) |
+| Team names | correct in deck, PDF, videos and documents; the earlier misspelling appears nowhere |
+| Links and QR | live app health check OK with AI available; repository public; QR on slide 16 decodes to the live app |
+| Credentials and personal data | text of every document and the deck scanned for API keys, tokens, private keys, emails and phone numbers: none |
+| Drafts and duplicates | none; the earlier 30-second video and earlier deck versions are excluded |

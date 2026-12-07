@@ -7,6 +7,7 @@
 | **Live app** | https://manaa-d9d9e.containers.snapdeploy.app |
 | **Source code** | https://github.com/yqwz1/hackathoon-team (public, branch `feature/manaa-mvp`) |
 | **How to try** | Open the link → *Start security scan* → *Scan this project* (Nakhla Market demo) → open a finding → *MANA'A Intelligence* → *Fix & verify* |
+| **Demo video** | `MANAA-App-Demo.mp4` in this folder: a 35-second recording of the live site on 8 Dec 2026 (scan, findings, live Gemini answer, fix and verify, Security Passport) |
 | **Note** | Free hosting: after a period without visits the first request shows a "container is sleeping" page for about 60 to 90 seconds, then the app loads. Uploading your own project is switched off on the public site; the bundled demo projects are always available. |
 
 ## How it was built: Vibe Coding
@@ -43,5 +44,5 @@ The rule from the organiser's guide held: *the AI only builds what you can descr
 
 Evaluation sets are synthetic and written by the rule author; they are not a real-world accuracy claim. Static analysis cannot prove an app is secure, and MANA'A says so in the product.
 
-## Documents in this folder
-Technical architecture, AI and engine methodology, and the full test report (original project documents, 5 to 7 Dec 2026).
+## More detail
+Technical architecture, AI and engine methodology and the full test report are in the optional supporting folder (07).

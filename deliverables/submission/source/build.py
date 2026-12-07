@@ -152,6 +152,7 @@ def docs():
         add(pathlib.Path(out).stem, out, t, md(D(src)), gitprov(src))
     add("index", "00/MANAA-Submission-Index-and-Compliance-Matrix.pdf", "Submission index and requirements compliance matrix",
         md((ROOT / "content/index.md").read_text()), NEW)
+    add("checklist", "00/MANAA-Final-Submission-Checklist.pdf", "Final submission checklist", md((ROOT / "content/checklist.md").read_text()), NEW)
     film = REPO / "deliverables/cinematic"
     add("film_docs", "07/MANAA-Launch-Film-Production-Notes.pdf", "Launch film: plan, script, audio licensing, QA",
         md("\n\n".join((film / f"docs/{n}").read_text() for n in ["01_PRODUCTION_PLAN.md", "02_VO_SCRIPT.md", "03_AUDIO_LICENSING.md", "04_QA_REPORT.md"])),
