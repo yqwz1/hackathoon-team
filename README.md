@@ -1,7 +1,7 @@
 # MANA'A · مناعة
 
 
-**Team (فريق العمل):** Aseel Sami Melebari (أصيل سامي مليباري), Whaib Walaa Mohammed (وهيب ولاء محمد), Ahmed Ashraf Bakhsh (أحمد أشرف بخش). Live: https://manaa-d9d9e.containers.snapdeploy.app
+**Team (فريق العمل):** Aseel Sami Melebari (أصيل سامي مليباري), Wahib Walaa Mohammed (وهيب ولاء محمد), Ahmed Ashraf Bakhsh (أحمد أشرف بخش). Live: https://manaa-d9d9e.containers.snapdeploy.app
 
 **Live demo:** https://manaa-d9d9e.containers.snapdeploy.app (free tier — the first visit after 15 idle minutes shows a 60–90 s wake page).
 

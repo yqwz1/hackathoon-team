@@ -15,6 +15,7 @@ Status as of 7 Dec 2026 (final AI × Cybersecurity redesign, production image bu
 | Public deployment + verified URL | ✅ | https://manaa-d9d9e.containers.snapdeploy.app — SnapDeploy free tier, no card; 26/26 production checks (`Verify production` workflow) + manual browser walkthrough (scan, fix & verify, passport, Arabic RTL). Free tier sleeps after 15 min (60–90 s wake) |
 | Editable 16-slide PowerPoint | ✅ | `deliverables/deck/MANAA-NAMKKEN-2026.pptx` + PDF: new violet/cyan identity, production screenshots of the redesigned site, team on slide 16, URL + QR (decoded). Slide 12 uses genuine Gemini answers captured before the redesign (disclosed) because Gemini returned 503s during the redesign captures |
 | 30-second MP4 | ✅ | `deliverables/video/manaa-30s.mp4` (30.0 s, 1280×720): production footage of the redesigned site, captions in their own band; AI scene is a genuine production Gemini answer captured before the redesign |
+| Cinematic launch film (recommended submission) | ✅ | `deliverables/cinematic/MANAA-CINEMATIC-LAUNCH-30S.mp4` (exactly 30.000 s, 1920×1080, 30 fps, H.264 + AAC stereo, British male VO, original score). Also a no-VO version, thumbnail, VO script, storyboard, source and audio licensing in `deliverables/cinematic/`. The earlier 30 s video is kept as a backup. |
 | Application screenshots (desktop/mobile, EN/AR) | ✅ | `deliverables/screenshots/` (22 images) |
 | Security Passport example | ✅ | `deliverables/sample-security-passport.pdf` |
 | PRD (7 NAMKKEN sections) | ✅ | `docs/04_PRD.md` |
@@ -24,7 +25,7 @@ Status as of 7 Dec 2026 (final AI × Cybersecurity redesign, production image bu
 | Benchmark results (original + held-out) | ✅ | `docs/12_BENCHMARK_RESULTS.md`, `eval/results/` |
 | Deployment documentation | ✅ | `docs/13_DEPLOYMENT_GUIDE.md` (incl. non-destructive update + rollback via `snapdeploy-update.yml`) |
 | Demo script, presentation content, video storyboard | ✅ | `docs/14–16` |
-| Team names | ✅ | slide 16 "Meet the Team / فريق العمل": Aseel Sami Melebari, Whaib Walaa Mohammed, Ahmed Ashraf Bakhsh |
+| Team names | ✅ | slide 16 "Meet the Team / فريق العمل": Aseel Sami Melebari, Wahib Walaa Mohammed, Ahmed Ashraf Bakhsh |
 | Default branch | ✅ | `feature/manaa-mvp` is the repository default branch (verified via GitHub API) and the deployment branch |
 | UAT feedback (16 items) implemented and tested | ✅ | `docs/17_UAT_REPORT.md` (generated from `deliverables/uat-results-ci.json` and `deliverables/uat-backend-results.json`) |
 | Human-in-the-loop review | ✅ | finding page → Human review; included in the Security Passport |

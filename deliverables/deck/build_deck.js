@@ -304,7 +304,7 @@ const HEX = THEME.colors;
   pres.addSection({ title: "Close" });
   s = pres.addSlide({ masterName: "MANAA_CONTENT", sectionTitle: "Close" });
   s.addText([{ text: "Meet the Team  " }, { text: "فريق العمل", options: { fontFace: "IBM Plex Sans Arabic", color: EM } }], { placeholder: "title" });
-  const TEAM = [["Aseel Sami Melebari", "أصيل سامي مليباري"], ["Whaib Walaa Mohammed", "وهيب ولاء محمد"], ["Ahmed Ashraf Bakhsh", "أحمد أشرف بخش"]];
+  const TEAM = [["Aseel Sami Melebari", "أصيل سامي مليباري"], ["Wahib Walaa Mohammed", "وهيب ولاء محمد"], ["Ahmed Ashraf Bakhsh", "أحمد أشرف بخش"]];
   TEAM.forEach(([en, ar], i) => {
     const x = 0.6 + i * 3.05;
     panel(s, x, 1.55, 2.85, 2.05, `member-${i + 1}`);
