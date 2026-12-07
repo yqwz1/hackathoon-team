@@ -1,12 +1,12 @@
 {
  "base": "http://127.0.0.1:8000",
- "run_at": "2026-12-06T22:58:14Z",
+ "run_at": "2026-12-07T13:24:27Z",
  "results": [
   {
    "id": "UAT-01a",
    "name": "auto-navigates to results after completion",
    "expected": "URL /scan/<id> with dashboard",
-   "actual": "/scan/scan_ebf2f015fddb4be3 in 3.3s",
+   "actual": "/scan/scan_eddd596ebfd8421a in 5.0s",
    "pass": true
   },
   {
@@ -20,14 +20,14 @@
    "id": "UAT-01c",
    "name": "progress survives a page refresh",
    "expected": "same scan continues and opens",
-   "actual": "resumed scan scan_3abb0d7edb9d491f; last-update line shown=True",
+   "actual": "resumed scan scan_0bdbc069a02a49c1; last-update line shown=True",
    "pass": true
   },
   {
    "id": "UAT-01d",
    "name": "scanner failure is shown, no navigation",
    "expected": "failure message, stays on progress",
-   "actual": "message=True, url=/scan/scan_39ec82ded87042c7/progress",
+   "actual": "message=True, url=/scan/scan_9642d2f013c34215/progress",
    "pass": true
   },
   {
@@ -125,7 +125,7 @@
    "id": "UAT-09c",
    "name": "empty result shows 0 of total and reset works",
    "expected": "Showing 0 of 27 findings → reset",
-   "actual": "Showing 0 of 27 findings; url after reset=/scan/scan_62a8d5bbd4ef4d74/findings",
+   "actual": "Showing 0 of 27 findings; url after reset=/scan/scan_de49f97d8d95440d/findings",
    "pass": true
   },
   {
@@ -146,7 +146,7 @@
    "id": "UAT-16",
    "name": "table view: rows, search, link to findings",
    "expected": "rows > 0; search narrows; navigates to filtered findings",
-   "actual": "18 rows → 1; /scan/scan_62a8d5bbd4ef4d74/findings?q=src%2Fserver%2Froutes%2Fproducts.js",
+   "actual": "18 rows → 1; /scan/scan_de49f97d8d95440d/findings?q=src%2Fserver%2Froutes%2Fproducts.js",
    "pass": true
   },
   {
