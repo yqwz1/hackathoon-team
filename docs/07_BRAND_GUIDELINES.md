@@ -25,10 +25,17 @@ An original shield whose interior is a pair of code brackets with a slash: prote
 Emerald is reserved for actions and verified outcomes, so it keeps its meaning.
 
 ## 6. Typography
-IBM Plex Sans Arabic for all interface text in both scripts (one family, so Arabic and English feel like the same product); IBM Plex Mono only for real source code, paths and identifiers. Modular scale ≈ 1.25. Self-hosted (no third-party font requests).
+- **Inter** for the English interface (weights 400, 500, 600, 700; slight negative tracking).
+- **IBM Plex Sans Arabic** for the Arabic interface (weights 400 to 700; no letter spacing, line height 1.75 for body text, 1.45 for headings; the Arabic hero is set smaller than the English one so it never dominates the page).
+- **JetBrains Mono** for source code, file paths, finding IDs, commands and model names (ligatures off).
+- Modular scale of about 1.25. All fonts are self-hosted from the `@fontsource` packages, with no third-party font requests; their SIL Open Font License texts ship in `frontend/public/fonts/`. The deck uses the same three families, and the video renders captions with Inter and IBM Plex Sans Arabic.
 
 ## 7. Visual system
 The signature element is the **evidence line**: real source code with the flagged line marked by a severity bar. It appears in the landing hero, finding details and diffs. Structure carries meaning: severity is always colour + label (never colour alone); numbering appears only for real sequences; radii are small (6 px controls, 10 px panels). One orchestrated motion (the hero's finding → fix) and reduced-motion support.
 
 ## 8. Tone of voice
 Plain, calm, precise. Say what was found, where, and how sure we are. Never over-promise ("secure", "guaranteed"). Errors explain what happened and what to do next. Arabic copy is written for readers, not machine-translated word for word.
+
+Arabic terminology follows the words developers actually use: **الكود** (not الشيفرة), **الكود المصدري**, **الكود المُولّد بالذكاء الاصطناعي**, **محركات الفحص** for scanners, **نتائج الفحص الأمني** for findings, and **التحليل الثابت** for static analysis. Arabic hero: «اكتشف الثغرات الأمنية في الكود المُولّد بالذكاء الاصطناعي قبل أن يستغلها المهاجمون.»
+
+Punctuation: user-facing prose in either language never uses hyphens, en dashes or em dashes as separators between phrases; commas, colons, semicolons or separate sentences are used instead. Hyphens stay where they are part of a name or value: code, URLs, model names (`gemini-3.1-flash-lite`), finding IDs (`F-001`), commands and configuration values. The live Gemini prompt carries the same terminology and punctuation rule.

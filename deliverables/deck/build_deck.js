@@ -18,7 +18,7 @@ const SIZES = {
 };
 
 const THEME = {
-  name: "MANAA", headFontFace: "Arial", bodyFontFace: "Arial",
+  name: "MANAA", headFontFace: "Inter", bodyFontFace: "Inter",
   colors: { dk1: "080F1C", lt1: "F1F5F9", dk2: "111E30", lt2: "94A3B8", accent1: "31D9AD", accent2: "0EA5A5",
             accent3: "EF6666", accent4: "F6AA61", accent5: "E4C265", accent6: "72A9EB", hlink: "0EA5A5", folHlink: "72A9EB" },
 };
@@ -27,7 +27,7 @@ const HEX = THEME.colors;
 (async () => {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
-  pres.title = "MANA'A — NAMKKEN AI Hackathon 2026";
+  pres.title = "MANA'A: NAMKKEN AI Hackathon 2026";
   pres.author = "MANA'A team";
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   const C = pres.SchemeColor;
@@ -42,7 +42,7 @@ const HEX = THEME.colors;
     title: "MANAA_CONTENT", background: { color: NAVY },
     objects: [
       { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.4, w: 12.1, h: 0.85, fontSize: 36, bold: true, color: INK, valign: "top", align: "left", margin: 0 }, text: "" } },
-      { text: { text: "MANA'A · مناعة   |   NAMKKEN AI Hackathon 2026", options: { x: 0.6, y: 7.0, w: 7, h: 0.3, fontSize: 10, color: MUTED, margin: 0 } } },
+      { text: { text: "MANA'A · مناعة   |   NAMKKEN AI Hackathon 2026", options: { x: 0.6, y: 7.0, w: 7, h: 0.3, fontSize: 10, color: MUTED, margin: 0, fontFace: "IBM Plex Sans Arabic" } } },
     ],
     slideNumber: { x: 12.2, y: 7.0, w: 0.5, h: 0.3, fontSize: 10, color: MUTED, align: "right" },
   });
@@ -63,9 +63,9 @@ const HEX = THEME.colors;
   pres.addSection({ title: "Opening" });
   let s = pres.addSlide({ masterName: "MANAA_COVER", sectionTitle: "Opening" });
   img(s, "logo.png", 0.8, 1.2, 1.25, 1.25, { alt: "MANA'A shield logo" });
-  s.addText("MANA'A  مناعة", { placeholder: "title" });
+  s.addText([{ text: "MANA'A  " }, { text: "مناعة", options: { fontFace: "IBM Plex Sans Arabic" } }], { placeholder: "title" });
   txt(s, "Build with AI. Launch with Confidence.", { x: 0.8, y: 4.05, w: 8.5, h: 0.5, fontSize: 24, color: EM });
-  txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.6, w: 8.5, h: 0.5, fontSize: 22, color: INK, rtlMode: false });
+  txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.6, w: 8.5, h: 0.5, fontSize: 22, color: INK, rtlMode: false, fontFace: "IBM Plex Sans Arabic" });
   txt(s, "AI-powered code security platform · NAMKKEN AI Hackathon 2026", { x: 0.8, y: 5.6, w: 8.5, h: 0.4, fontSize: 14, color: MUTED });
   img(s, "c2-landing-en.png", 8.2, 1.3, 4.6, 4.9, { alt: "MANA'A landing page: controlled interactive demo" });
   s.addNotes("Introduce MANA'A: an evidence-based security assistant for people who build apps with AI.");
@@ -74,7 +74,7 @@ const HEX = THEME.colors;
   pres.addSection({ title: "Problem" });
   s = content("AI made building fast; security review lagged", "Problem");
   const ctx = [
-    ["Anyone can ship", "AI coding tools and app builders turn an idea into a deployed web app in hours — often by people with no security training."],
+    ["Anyone can ship", "AI coding tools and app builders turn an idea into a deployed web app in hours, often in the hands of people with no security training."],
     ["Confidence outruns care", "Stanford's CCS 2023 user study: people using an AI assistant often wrote less secure code and were more likely to believe it was secure."],
     ["Reports assume experts", "Classic scanner output is long, English-only and jargon-heavy. Builders don't know what matters first or how to fix it safely."],
   ];
@@ -91,7 +91,7 @@ const HEX = THEME.colors;
   s = content("Builders can't see, grasp or safely fix gaps", "Problem");
   const prob = [["See", "SQL built from strings, committed secrets, open Supabase policies and vulnerable packages look like working code."],
                 ["Understand", "Findings arrive without plain-language impact, priority or Arabic explanations."],
-                ["Fix safely", "Automated changes can break the app — and nobody says how well a fix was actually verified."]];
+                ["Fix safely", "Automated changes can break the app, and nobody says how well a fix was actually verified."]];
   prob.forEach(([h, b], i) => {
     const y = 1.75 + i * 1.65;
     txt(s, h, { x: 0.6, y, w: 2.6, h: 1.2, fontSize: 30, bold: true, color: [CRIT, HIGH, MED][i] });
@@ -102,7 +102,7 @@ const HEX = THEME.colors;
   // 4 — Evidence
   s = content("The evidence: the risk is measurable and real", "Problem");
   const ev = [["45%", "of AI coding tasks produced vulnerable code across 100+ LLMs", "Veracode GenAI Code Security Report, Jul 2025", CRIT],
-              ["38%", "still vulnerable in the Oct 2026 update — improving, but the weakest models remain at 44–50%", "Veracode, 29 Oct 2026", HIGH],
+              ["38%", "still vulnerable in the Oct 2026 update. Improving, but the weakest models remain at 44% to 50%", "Veracode, 29 Oct 2026", HIGH],
               ["CVE-2025-48757", "Insufficient Supabase Row Level Security in AI-generated Lovable apps allowed unauthenticated reads and writes", "NIST NVD", MED]];
   ev.forEach(([big, lbl, src, col], i) => {
     const x = 0.6 + i * 4.1;
@@ -116,7 +116,7 @@ const HEX = THEME.colors;
   // 5 — Target users
   s = content("Who we built it for", "Problem");
   panel(s, 0.6, 1.7, 7.4, 4.8, "persona-sara");
-  txt(s, "Sara, 22 — student founder", { x: 1.0, y: 2.0, w: 6.6, h: 0.5, fontSize: 24, bold: true });
+  txt(s, "Sara, 22, student founder", { x: 1.0, y: 2.0, w: 6.6, h: 0.5, fontSize: 24, bold: true });
   txt(s, [
     { text: "Ships a React + Supabase + Express marketplace built mostly with AI tools", options: { bullet: true, breakLine: true } },
     { text: "Comfortable deploying; no security training", options: { bullet: true, breakLine: true } },
@@ -124,13 +124,13 @@ const HEX = THEME.colors;
     { text: "Needs: what matters first, why, and a fix she can trust", options: { bullet: true } },
   ], { x: 1.0, y: 2.7, w: 6.6, h: 3.4, fontSize: 17, paraSpaceAfter: 10 });
   panel(s, 8.3, 1.7, 4.4, 4.8, "persona-omar");
-  txt(s, "Omar, 29 — startup developer", { x: 8.65, y: 2.0, w: 3.8, h: 0.9, fontSize: 20, bold: true });
+  txt(s, "Omar, 29, startup developer", { x: 8.65, y: 2.0, w: 3.8, h: 0.9, fontSize: 20, bold: true });
   txt(s, "Wants a fast pre-release check, technical detail with CWE references, a patch to review, and a printable summary for customers.", { x: 8.65, y: 3.0, w: 3.75, h: 3.0, fontSize: 16, color: MUTED });
   txt(s, "Personas are proposed design targets, not interview results.", { x: 0.6, y: 6.6, w: 8, h: 0.3, fontSize: 11, color: MUTED });
 
   // 6 — Solution
   pres.addSection({ title: "Solution" });
-  s = content("Find it, understand it, fix it — with evidence", "Solution");
+  s = content("Find it, understand it, fix it, with evidence", "Solution");
   const sol = [["Real security scanning", "Semgrep CE with 14 tested MANA'A rules, an SQL access-control check, Gitleaks secrets and OSV dependency advisories.", EM],
                ["Explainable intelligence", "CWE/OWASP knowledge base in English and Arabic, plus a live Gemini assistant that can only cite findings that exist.", TEAL],
                ["Safe fix and verify", "Review a diff, approve, apply to an isolated copy, rescan, run a defensive test, export a patch.", LOW]];
@@ -155,9 +155,9 @@ const HEX = THEME.colors;
   txt(s, [
     { text: "For AI-assisted builders who need to launch safely, MANA'A turns scanner evidence into plain-language priorities and fixes they can verify.", options: { breakLine: true } },
     { text: " ", options: { breakLine: true } },
-    { text: "Two engines agreeing is “corroborated”, never “verified”. Only a reviewed functional test can mark a weakness independently verified — and only on the internal demo, because uploaded code is never run.", options: { color: MUTED, breakLine: true } },
+    { text: "Two engines agreeing is “corroborated”, never “verified”. Only a reviewed functional test can mark a weakness independently verified, and only on the internal demo, because uploaded code is never run.", options: { color: MUTED, breakLine: true } },
     { text: " ", options: { breakLine: true } },
-    { text: "Where context decides — a catalogue that is public on purpose — a person records the decision and the reason. It is labelled a human decision and never hides the evidence.", options: { color: EM } },
+    { text: "Where context decides, such as a catalogue that is public on purpose, a person records the decision and the reason. It is labelled a human decision and never hides the evidence.", options: { color: EM } },
   ], { x: 7.9, y: 1.6, w: 4.8, h: 5.0, fontSize: 16 });
 
   // 8 — Differentiation
@@ -169,7 +169,7 @@ const HEX = THEME.colors;
     ["Snyk Code", "Developer SAST with DeepCode AI fixes; free plan and paid tiers", "Plain-language, bilingual explanations for non-specialists"],
     ["Semgrep Assistant", "AI triage and remediation for Semgrep findings, on the Semgrep AppSec Platform", "Uses Semgrep CE as one engine; adds honest fix-verification levels"],
   ].map((r, ri) => ri === 0 ? r : r.map((c, ci) => ({ text: c, options: { color: ci === 2 ? EM : (ci === 0 ? INK : MUTED), bold: ci === 0 } })));
-  s.addTable(rows, { x: 0.6, y: 1.6, w: 12.1, colW: [2.6, 5.2, 4.3], fontSize: 14, fontFace: "Arial", color: INK,
+  s.addTable(rows, { x: 0.6, y: 1.6, w: 12.1, colW: [2.6, 5.2, 4.3], fontSize: 14, fontFace: "Inter", color: INK,
                      border: { type: "solid", pt: 0.75, color: "1E2E45" }, fill: { color: NAVY }, valign: "middle", rowH: 0.95, margin: 0.1 });
   txt(s, "Sources: GitHub Docs, snyk.io, semgrep.dev (see docs/02_COMPETITOR_ANALYSIS.md). We make no claims about competitors' language support. They are far broader and deeper than this MVP.", { x: 0.6, y: 5.9, w: 12, h: 0.6, fontSize: 12, color: MUTED });
 
@@ -200,7 +200,7 @@ const HEX = THEME.colors;
   });
   txt(s, [
     { text: "Verified by automation: ", options: { bold: true } },
-    { text: process.env.TEST_LINE || "[test results — filled from CI]" },
+    { text: process.env.TEST_LINE || "[test results filled from CI]" },
   ], { x: 0.6, y: 4.0, w: 12.1, h: 1.1, fontSize: 16 });
   txt(s, [
     { text: "Public demo, stated plainly: ", options: { bold: true, color: INK } },
@@ -211,7 +211,7 @@ const HEX = THEME.colors;
   // 11 — Screenshots
   s = content("The application", "Product");
   const shots = [["k2-review-en.png", "Human review: decision + reason, labelled human"], ["k2-remediation-verified-en.png", "Functional test passed, follow-up still listed"],
-                 ["k2-select-policy-ar.png", "Full Arabic RTL, same technical meaning"], ["k2-passport-en.png", "Security Passport — automated assessment report"]];
+                 ["k2-select-policy-ar.png", "Full Arabic RTL, same technical meaning"], ["k2-passport-en.png", "Security Passport: automated assessment report"]];
   shots.forEach(([f, cap], i) => {
     const x = 0.6 + (i % 2) * 6.15, y = 1.5 + Math.floor(i / 2) * 2.75;
     const d = img(s, f, x, y, 5.9, 2.2, { alt: cap });
@@ -221,10 +221,10 @@ const HEX = THEME.colors;
   // 12 — AI assistant
   s = content("Live generative AI, kept honest", "Product");
   const dEn = img(s, "c3-ai-live-en.png", 0.6, 1.45, 6.2, 2.45, { alt: "Production screenshot: live Gemini answer in English about F-017, with evidence, risks and unknowns" });
-  txt(s, "English — real production answer", { x: 0.6, y: 1.5 + dEn.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
+  txt(s, "English: real production answer", { x: 0.6, y: 1.5 + dEn.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
   const dAr = img(s, "c3-ai-live-ar.png", 0.6, 4.3, 6.2, 2.4, { alt: "Production screenshot: live Gemini answer in Arabic about F-001" });
-  txt(s, "Arabic — real production answer", { x: 0.6, y: 4.3 + dAr.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
-  txt(s, "Google Gemini · gemini-3.1-flash-lite · free tier", { x: 7.1, y: 1.5, w: 5.6, h: 0.45, fontSize: 17, bold: true, color: EM });
+  txt(s, "Arabic: real production answer", { x: 0.6, y: 4.3 + dAr.h + 0.03, w: 6.1, h: 0.28, fontSize: 11, color: MUTED });
+  txt(s, [{ text: "Google Gemini, " }, { text: "gemini-3.1-flash-lite", options: { fontFace: "JetBrains Mono", fontSize: 15 } }, { text: ", free tier" }], { x: 7.1, y: 1.5, w: 5.6, h: 0.45, fontSize: 17, bold: true, color: EM });
   txt(s, [
     { text: "Grounded in this scan's findings and the CWE/OWASP knowledge base", options: { bullet: true, breakLine: true } },
     { text: "Separates evidence, risks and what cannot be known", options: { bullet: true, breakLine: true } },
@@ -251,25 +251,25 @@ const HEX = THEME.colors;
     txt(s, n, { x, y: 4.9, w: 1.2, h: 0.3, fontSize: 12 });
     txt(s, `#${hx}`, { x, y: 5.2, w: 1.2, h: 0.3, fontSize: 10, color: MUTED });
   });
-  txt(s, "IBM Plex Sans Arabic for both scripts · IBM Plex Mono only for real code · the “evidence line” motif: real code with a severity bar", { x: 0.6, y: 5.9, w: 12.1, h: 0.5, fontSize: 15 });
+  txt(s, "Inter for English, IBM Plex Sans Arabic for Arabic and JetBrains Mono for code. The “evidence line” motif shows real code with a severity bar.", { x: 0.6, y: 5.9, w: 12.1, h: 0.5, fontSize: 15 });
 
   // 14 — Architecture & tools
   pres.addSection({ title: "Evidence" });
-  s = content("The hybrid engine — no custom neural network", "Evidence");
+  s = content("A hybrid engine without a custom model", "Evidence");
   const layers = [
     ["Static analysis", "Semgrep CE + 14 tested rules; SQL access-control check", EM],
     ["Secret detection", "Gitleaks (verified live in CI); values always redacted", EM],
     ["Dependency intelligence", "OSV.dev advisories for exact lockfile versions (verified live in CI)", EM],
     ["Security knowledge base", "Curated CWE / OWASP explanations in Arabic and English", TEAL],
-    ["Pretrained LLM (Gemini)", "gemini-3.1-flash-lite, free tier: explains and prioritises — never adds findings", LOW],
+    ["Pretrained LLM (Gemini)", "gemini-3.1-flash-lite on the free tier. It explains and prioritises, and never adds findings", LOW],
     ["Evidence-based remediation", "Isolated copy, rescan, functional tests, honest status", MED],
   ];
   layers.forEach(([h, b, col], i) => {
     const x = 0.6 + (i % 3) * 4.1, y = 1.6 + Math.floor(i / 3) * 1.95;
     panel(s, x, y, 3.8, 1.7, `layer-${i}`);
     s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: y + 0.3, w: 0.35, h: 0.35, fill: { color: col }, objectName: `layer-dot-${i}` });
-    txt(s, h, { x: x + 0.8, y: y + 0.25, w: 2.85, h: 0.5, fontSize: 17, bold: true });
-    txt(s, b, { x: x + 0.3, y: y + 0.85, w: 3.3, h: 0.8, fontSize: 13, color: MUTED });
+    txt(s, h, { x: x + 0.8, y: y + 0.27, w: 2.85, h: 0.5, fontSize: 15, bold: true });
+    txt(s, b, { x: x + 0.3, y: y + 0.95, w: 3.3, h: 0.7, fontSize: 12.5, color: MUTED });
   });
   txt(s, "Detection is deterministic and auditable; the pretrained model only works on top of that evidence. No model is trained: there is no labelled data to justify it, and it would reduce auditability.", { x: 0.6, y: 5.65, w: 12.1, h: 0.7, fontSize: 15 });
   txt(s, "React · FastAPI · Docker (built and run in CI) · GitHub Actions", { x: 0.6, y: 6.4, w: 12.1, h: 0.35, fontSize: 12, color: MUTED });
@@ -294,7 +294,7 @@ const HEX = THEME.colors;
     { text: `Template fixes: ${HR.remediation.not_detected_after_fix}/${HR.remediation.attempted} cleared on rescan; demo scan ≈ ${(HR.latency_ms.demo_full_pipeline_median / 1000).toFixed(1)} s`, options: { bullet: true, breakLine: true } },
     { text: "Still missed: aliasing, wrapper functions, document.write", options: { bullet: true, breakLine: true } },
     { text: "Live in CI: Gitleaks 8.21.2, OSV API, and the container passing the full journey and the UAT suite", options: { bullet: true, breakLine: true } },
-    { text: "Small synthetic sets by the rule author — not real-world accuracy", options: { bullet: true, color: MED } },
+    { text: "Small synthetic sets written by the rule author, not real-world accuracy", options: { bullet: true, color: MED } },
   ], { x: 7.2, y: 1.5, w: 5.5, h: 5.2, fontSize: 14, paraSpaceAfter: 6 });
   s.addNotes(`Sources: eval/results/SUMMARY.md; heldout-revised-rules generated ${HR.generated_at}.`);
 
@@ -303,10 +303,10 @@ const HEX = THEME.colors;
   s = pres.addSlide({ masterName: "MANAA_COVER", sectionTitle: "Close" });
   img(s, "logo.png", 0.8, 1.0, 1.1, 1.1, { alt: "MANA'A logo" });
   s.addText("Build with AI. Launch with Confidence.", { placeholder: "title" });
-  txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.8, w: 8.5, h: 0.5, fontSize: 24, color: EM });
+  txt(s, "ابنِ بالذكاء، وأطلق بثقة.", { x: 0.8, y: 4.8, w: 8.5, h: 0.5, fontSize: 24, color: EM, fontFace: "IBM Plex Sans Arabic" });
   txt(s, [
-    { text: "Team: ", options: { bold: true } }, { text: "[Team member names — to be added by the team]", options: { color: MED, breakLine: true } },
-    { text: "Live app: ", options: { bold: true } }, APP_URL ? { text: APP_URL, options: { color: EM, hyperlink: { url: APP_URL }, breakLine: true } } : { text: "[Verified URL — not yet deployed]", options: { color: MED, breakLine: true } },
+    { text: "Team: ", options: { bold: true } }, { text: "[Team member names to be added by the team]", options: { color: MED, breakLine: true } },
+    { text: "Live app: ", options: { bold: true } }, APP_URL ? { text: APP_URL, options: { color: EM, hyperlink: { url: APP_URL }, breakLine: true } } : { text: "[Verified URL not yet deployed]", options: { color: MED, breakLine: true } },
     { text: "Code: ", options: { bold: true } }, { text: "github.com/yqwz1/hackathoon-team" },
   ], { x: 0.8, y: 5.55, w: 11.5, h: 1.3, fontSize: 17, paraSpaceAfter: 6 });
 

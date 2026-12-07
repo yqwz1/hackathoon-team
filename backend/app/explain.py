@@ -94,7 +94,7 @@ def _policy(f: Finding) -> dict:
     ops = {"INSERT": T("insert new rows", "إدراج صفوف جديدة"), "UPDATE": T("modify every existing row", "تعديل جميع الصفوف الموجودة"),
            "DELETE": T("delete every row", "حذف جميع الصفوف"), "ALL": T("read, insert, modify and delete rows", "قراءة الصفوف وإدراجها وتعديلها وحذفها")}[cmd]
     return {
-        "detected": T(f"A {cmd} policy lets {who_en} {ops['en']} in the {t} table.",
+        "detected": T(f"{'An' if cmd[:1] in 'AEIOU' else 'A'} {cmd} policy lets {who_en} {ops['en']} in the {t} table.",
                       f"سياسة {cmd} تسمح لـ{who_ar} بـ{ops['ar']} في الجدول {t}."),
         "why": T("The policy condition is always true, so it does not limit which rows these roles may change.",
                  "شرط السياسة صحيح دائمًا، لذا لا يقيّد الصفوف التي يمكن لهذه الأدوار تغييرها."),

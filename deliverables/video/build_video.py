@@ -2,7 +2,7 @@
 
 Footage = real screenshots of the running app (deliverables/screenshots, produced by e2e/test_e2e.py).
 Title cards and caption overlays are rendered as HTML in headless Chromium (correct Arabic shaping,
-self-hosted IBM Plex fonts), then composited with PIL and encoded with ffmpeg (H.264, -preset veryfast).
+self-hosted Inter and IBM Plex Sans Arabic fonts), then composited with PIL and encoded with ffmpeg (H.264, -preset veryfast).
 No third-party media. Usage: python3 deliverables/video/build_video.py
 """
 import json
@@ -23,11 +23,11 @@ LOGO = (ROOT / "frontend" / "public" / "favicon.svg").read_text()
 R = json.loads((ROOT / "eval" / "results" / "heldout-revised-rules" / "results.json").read_text())
 
 CSS = f"""
-@font-face {{ font-family: Plex; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2').as_uri()}'); font-weight: 600; unicode-range: U+0600-06FF, U+FB50-FEFF; }}
-@font-face {{ font-family: Plex; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-600-normal.woff2').as_uri()}'); font-weight: 600; }}
-@font-face {{ font-family: Plex; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2').as_uri()}'); font-weight: 400; }}
-@font-face {{ font-family: Plex; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2').as_uri()}'); font-weight: 400; unicode-range: U+0600-06FF, U+FB50-FEFF; }}
-html, body {{ margin: 0; width: {W}px; height: {H}px; font-family: Plex, sans-serif; color: #F1F5F9; }}
+@font-face {{ font-family: UI; src: url('{(FONTS / 'inter/files/inter-latin-400-normal.woff2').as_uri()}'); font-weight: 400; }}
+@font-face {{ font-family: UI; src: url('{(FONTS / 'inter/files/inter-latin-600-normal.woff2').as_uri()}'); font-weight: 600; }}
+@font-face {{ font-family: UI; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2').as_uri()}'); font-weight: 400; unicode-range: U+0600-06FF, U+FB50-FEFF; }}
+@font-face {{ font-family: UI; src: url('{(FONTS / 'ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2').as_uri()}'); font-weight: 600; unicode-range: U+0600-06FF, U+FB50-FEFF; }}
+html, body {{ margin: 0; width: {W}px; height: {H}px; font-family: UI, sans-serif; color: #F1F5F9; }}
 .card {{ background: #080F1C; width: 100%; height: 100%; box-sizing: border-box; padding: 0 110px; display: flex; flex-direction: column; justify-content: center; }}
 h1 {{ font-size: 62px; line-height: 1.12; margin: 0; font-weight: 600; letter-spacing: -0.5px; }}
 p {{ font-size: 30px; line-height: 1.4; color: #94A3B8; margin: 22px 0 0; max-width: 1000px; }}
@@ -50,7 +50,7 @@ CARDS = {
     "problem2": page("<div class='card'><h1>AI writes code fast.</h1><p>About <span class='em'>4 in 10</span> AI coding tasks still produce vulnerable code.</p>"
                      "<div class='src'>Veracode GenAI Code Security Report, October 2026 update (38%)</div></div>"),
     "intro": page(f"<div class='card'><div class='logo'>{LOGO}</div><h1 style='margin-top:26px'>MANA'A <span class='em'>مناعة</span></h1>"
-                  "<p>Evidence-based security for AI-built apps — in English and Arabic.</p></div>"),
+                  "<p>Evidence-based security for AI-built apps, in English and Arabic.</p></div>"),
     "results": page("<div class='card'><h1>Measured, not promised.</h1><div class='stat'>"
                     f"<div>{R['code_rules']['precision']*100:.1f}%<small>precision</small></div>"
                     f"<div>{R['code_rules']['recall']*100:.1f}%<small>recall</small></div>"
@@ -61,14 +61,14 @@ CARDS = {
                   "<p style='color:#31D9AD;font-size:40px' dir='rtl'>ابنِ بالذكاء، وأطلق بثقة.</p></div>"),
 }
 CAPS = {
-    "cap_demo": ("Public version: a controlled interactive demo", "Two bundled projects · external uploads disabled for security"),
-    "cap_scan": ("Real engines: Semgrep · Gitleaks · OSV", "Nothing pre-recorded — then it opens the results on its own"),
+    "cap_demo": ("Public version: a controlled interactive demo", "Two bundled projects, with external uploads disabled for security"),
+    "cap_scan": ("Real engines: Semgrep, Gitleaks and OSV", "Nothing pre-recorded, and the results open on their own"),
     "cap_dash": ("Counts, coverage and engine status", "No fake security score"),
-    "cap_find": ("Explanations follow the exact evidence", "A public SELECT policy is read-only — not called a write risk"),
-    "cap_review": ("Human review where context decides", "Decision + reason, labelled human — scanner evidence unchanged"),
+    "cap_find": ("Explanations follow the exact evidence", "A public SELECT policy is read-only, not called a write risk"),
+    "cap_review": ("Human review where context decides", "Decision and reason, labelled human; scanner evidence unchanged"),
     "cap_ai": ("Live generative AI: Google Gemini, grounded in this scan", "Evidence, risks and unknowns kept apart; invented IDs rejected"),
-    "cap_ver": ("Functional test passed — and what is still to do", "Honest levels: suggested · no longer detected · test passed"),
-    "cap_ar": ("Full Arabic, right-to-left", "واجهة عربية كاملة"),
+    "cap_ver": ("Functional test passed, and what is still to do", "Honest levels: suggested, no longer detected, test passed"),
+    "cap_ar": ("Full Arabic, right-to-left", "واجهة عربية كاملة بمصطلحات يستخدمها المطورون"),
 }
 
 
@@ -111,7 +111,7 @@ def main():
         (2.0, lambda t: (shot_frame("v2-dashboard-en", 666, t, 256), "cap_dash")),
         (3.0, lambda t: (shot_frame("v2-select-policy-en", 666, t, 256), "cap_find")),
         (3.0, lambda t: (shot_frame("v2-review-en", 666, t, 256), "cap_review")),
-        (2.8, lambda t: (shot_frame("v3-ai-live-en", 620, t, 300), "cap_ai")),
+        (2.8, lambda t: (shot_frame("v3-ai-live-en", 600, t, 315, 70), "cap_ai")),
         (2.8, lambda t: (shot_frame("v2-remediation-verified-en", 666, t, 256, 150), "cap_ver")),
         (2.2, lambda t: card["results"]),
         (1.6, lambda t: (shot_frame("v2-select-policy-ar", 666, t, 0), "cap_ar")),

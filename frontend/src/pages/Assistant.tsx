@@ -10,21 +10,26 @@ import type { AssistantAnswer, Finding } from "../lib/types";
 
 type Msg = { role: "user"; text: string } | { role: "bot"; a: AssistantAnswer } | { role: "err"; text: string };
 
-/** Renders the small markdown subset the assistant uses (bold, inline code, numbered lines) as safe React text — never as HTML. */
+/** Renders the small markdown subset the assistant uses (bold, inline code, numbered and bulleted lines) as safe React text, never as HTML. */
 function Rich({ text, scanId, known }: { text: string; scanId: string; known: Set<string> }) {
   const ref = (id: string, key: number) => known.has(id)
     ? <Link key={key} className="link font-mono" to={`/scan/${scanId}/findings/${id}`}>{id}</Link>
     : <span key={key} className="font-mono">{id}</span>;   // never link an ID that does not exist in this scan
   return (
     <div className="space-y-2 leading-7">
-      {text.split(/\n+/).map((line, i) => (
-        <p key={i}>{line.split(/(\*\*[^*]+\*\*|`[^`]+`|\bF-\d{3}\b)/g).map((part, j) => {
+      {text.split(/\n+/).map((line, i) => {
+        // "- item" / "• item" lines are list items: render a real bullet, never a literal hyphen.
+        const item = /^\s*[-•]\s+/.test(line);
+        if (item) line = line.replace(/^\s*[-•]\s+/, "");
+        return (
+        <p key={i} className={item ? "relative ps-5 before:absolute before:start-1 before:content-['•'] before:text-muted" : undefined}>{line.split(/(\*\*[^*]+\*\*|`[^`]+`|\bF-\d{3}\b)/g).map((part, j) => {
           if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={j}>{part.slice(2, -2).split(/(\bF-\d{3}\b)/).map((p, k) => /^F-\d{3}$/.test(p) ? ref(p, k) : p)}</strong>;
           if (/^`[^`]+`$/.test(part)) return <code key={j} className="rounded bg-navy px-1 font-mono text-[0.85em]" dir="ltr">{part.slice(1, -1)}</code>;
           if (/^F-\d{3}$/.test(part)) return ref(part, j);
           return part;
         })}</p>
-      ))}
+        );
+      })}
     </div>
   );
 }

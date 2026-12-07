@@ -1,4 +1,3 @@
-# Source commit: 865b60d — GitHub Actions run 47693826578, production Docker image with live Gitleaks and OSV
 PASS landing CTAs match server config (uploads off: demo first, no upload CTA)
 PASS landing states the public version is a controlled demo
 PASS landing states the assistant mode
@@ -24,34 +23,34 @@ PASS no horizontal overflow desktop ar /
 PASS no untranslated keys ar / 
 PASS no horizontal overflow desktop ar /start
 PASS no untranslated keys ar /start 
-PASS no horizontal overflow desktop ar /scan/scan_0af968f1f5564ae6
-PASS no untranslated keys ar /scan/scan_0af968f1f5564ae6 
-PASS no horizontal overflow desktop ar /scan/scan_0af968f1f5564ae6/findings
-PASS no untranslated keys ar /scan/scan_0af968f1f5564ae6/findings 
-PASS no horizontal overflow desktop ar /scan/scan_0af968f1f5564ae6/report
-PASS no untranslated keys ar /scan/scan_0af968f1f5564ae6/report 
+PASS no horizontal overflow desktop ar /scan/scan_2071816edaf34475
+PASS no untranslated keys ar /scan/scan_2071816edaf34475 
+PASS no horizontal overflow desktop ar /scan/scan_2071816edaf34475/findings
+PASS no untranslated keys ar /scan/scan_2071816edaf34475/findings 
+PASS no horizontal overflow desktop ar /scan/scan_2071816edaf34475/report
+PASS no untranslated keys ar /scan/scan_2071816edaf34475/report 
 PASS no horizontal overflow desktop ar /methodology
 PASS no untranslated keys ar /methodology 
 PASS no horizontal overflow desktop en /
 PASS no untranslated keys en / 
 PASS no horizontal overflow desktop en /start
 PASS no untranslated keys en /start 
-PASS no horizontal overflow desktop en /scan/scan_0af968f1f5564ae6
-PASS no untranslated keys en /scan/scan_0af968f1f5564ae6 
-PASS no horizontal overflow desktop en /scan/scan_0af968f1f5564ae6/findings
-PASS no untranslated keys en /scan/scan_0af968f1f5564ae6/findings 
-PASS no horizontal overflow desktop en /scan/scan_0af968f1f5564ae6/report
-PASS no untranslated keys en /scan/scan_0af968f1f5564ae6/report 
+PASS no horizontal overflow desktop en /scan/scan_2071816edaf34475
+PASS no untranslated keys en /scan/scan_2071816edaf34475 
+PASS no horizontal overflow desktop en /scan/scan_2071816edaf34475/findings
+PASS no untranslated keys en /scan/scan_2071816edaf34475/findings 
+PASS no horizontal overflow desktop en /scan/scan_2071816edaf34475/report
+PASS no untranslated keys en /scan/scan_2071816edaf34475/report 
 PASS no horizontal overflow desktop en /methodology
 PASS no untranslated keys en /methodology 
 PASS mobile menu opens
 PASS no horizontal overflow mobile /
 PASS no horizontal overflow mobile /start
-PASS no horizontal overflow mobile /scan/scan_41c566247b684fda
-PASS no horizontal overflow mobile /scan/scan_41c566247b684fda/findings
-PASS no horizontal overflow mobile /scan/scan_41c566247b684fda/remediation
-PASS no horizontal overflow mobile /scan/scan_41c566247b684fda/assistant
-PASS no horizontal overflow mobile /scan/scan_41c566247b684fda/report
+PASS no horizontal overflow mobile /scan/scan_ab96c657211c491f
+PASS no horizontal overflow mobile /scan/scan_ab96c657211c491f/findings
+PASS no horizontal overflow mobile /scan/scan_ab96c657211c491f/remediation
+PASS no horizontal overflow mobile /scan/scan_ab96c657211c491f/assistant
+PASS no horizontal overflow mobile /scan/scan_ab96c657211c491f/report
 PASS no horizontal overflow mobile /privacy
 PASS skip link focused first
 PASS no console errors (0)
