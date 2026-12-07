@@ -259,3 +259,26 @@ def test_scan_wide_references_are_citable(client, demo_scan, gemini):
     state["handler"] = lambda req: gemini_reply({**GOOD, "sources": []})
     ask(client, h, d["id"])
     assert "citable_references" in calls[-1].content.decode()
+
+
+def test_transient_503_is_retried_once_then_answers(client, demo_scan, gemini, monkeypatch):
+    from app import ai
+    monkeypatch.setattr(ai, "GEMINI_RETRY_DELAY_S", 0)
+    calls, state = gemini
+    h, d = demo_scan
+    seq = iter([httpx.Response(503, json={"error": {"status": "UNAVAILABLE"}}), gemini_reply(GOOD)])
+    state["handler"] = lambda req: next(seq)
+    n = len(calls)
+    r = ask(client, h, d["id"])
+    assert r["mode"] == "ai" and len(calls) - n == 2
+
+
+def test_quota_429_is_never_retried(client, demo_scan, gemini, monkeypatch):
+    from app import ai
+    monkeypatch.setattr(ai, "GEMINI_RETRY_DELAY_S", 0)
+    calls, state = gemini
+    h, d = demo_scan
+    state["handler"] = lambda req: httpx.Response(429, json={"error": {"status": "RESOURCE_EXHAUSTED"}})
+    n = len(calls)
+    r = ask(client, h, d["id"])
+    assert r["fallback_kind"] == "quota_exhausted" and len(calls) - n == 1

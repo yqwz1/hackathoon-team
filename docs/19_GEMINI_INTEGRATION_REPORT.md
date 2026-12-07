@@ -16,6 +16,7 @@ real request reached `generativelanguage.googleapis.com`.
 | Free-tier limits for this model (AI Studio, 7 Dec 2026) | 15 RPM · 250K TPM · 500 RPD | AI Studio → Rate Limit, project `manaa-hackathon` (peak usage seen: 5/15 RPM, 29.5K/250K TPM, 9/500 RPD) |
 | MANA'A limits (below the free limits) | 8 requests/min · 200/day · 25 per browser session · 2 concurrent · ≤1,200 output tokens · 25 s timeout | `backend/app/config.py`; `GET /api/ai/status` on production |
 | Data use | Free-tier content may be used by Google to improve its products → **synthetic demo data only** (`AI_DEMO_ONLY=true`), explicit consent per browser session, disclosed on the Privacy page | |
+| Transient errors | one retry after 1.5 s for HTTP 500/502/503/504 only (never for 429 quota errors); same model and provider; otherwise the labelled knowledge-based fallback |
 | Paid fallback | none: the provider is chosen only by `AI_PROVIDER`; the app never switches provider or model on its own | mocked test `test_provider_never_switches` |
 
 The API key exists only in GitHub Actions Secrets and in SnapDeploy's runtime environment variables. It is sent only in

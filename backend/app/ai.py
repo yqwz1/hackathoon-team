@@ -121,6 +121,7 @@ class AnthropicProvider:
 
 import os as _os
 # Official endpoint. Overridable only by server environment, for local tests against a mock (never set in production).
+GEMINI_RETRY_DELAY_S = float(_os.environ.get("GEMINI_RETRY_DELAY_S", "1.5"))
 GEMINI_BASE = _os.environ.get("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
 
 
@@ -171,8 +172,16 @@ class GeminiProvider:
         }
         try:
             with self._client() as c:
-                r = c.post(f"{GEMINI_BASE}/models/{self.model}:generateContent",
-                           headers={"x-goog-api-key": self._key, "Content-Type": "application/json"}, json=body)
+                for attempt in range(2):
+                    r = c.post(f"{GEMINI_BASE}/models/{self.model}:generateContent",
+                               headers={"x-goog-api-key": self._key, "Content-Type": "application/json"}, json=body)
+                    # One retry, only for transient server errors (500/502/503/504) and never for 429 quota errors,
+                    # so a short Gemini overload does not cost the user a live answer. Same model, same provider.
+                    if r.status_code in (500, 502, 503, 504) and attempt == 0:
+                        import time
+                        time.sleep(GEMINI_RETRY_DELAY_S)
+                        continue
+                    break
         except httpx.TimeoutException as exc:
             raise ProviderError("timeout") from exc
         except httpx.HTTPError as exc:
