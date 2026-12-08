@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}body{width:1800px;height:1100px;overflow:hidden;background:#070A12;font-family:Inter}
+.bg{position:absolute;inset:0;background:url(/home/claude/hackathoon-team/deliverables/deck/img/backdrop.png) center/cover;opacity:.6}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 45% 40%,rgba(139,92,246,.32),transparent 70%),radial-gradient(ellipse 40% 35% at 85% 80%,rgba(34,211,238,.16),transparent 70%)}
+.lap{position:absolute;left:120px;top:150px;width:1240px}
+.lap .scr{background:#0B0F1A;border:14px solid #161B28;border-bottom-width:22px;border-radius:22px 22px 6px 6px;box-shadow:0 0 0 2px #2A3245,0 60px 120px rgba(0,0,0,.7),0 0 120px rgba(139,92,246,.25);overflow:hidden;aspect-ratio:16/9}
+.lap .scr img{width:100%;display:block}
+.lap .base{height:26px;margin:0 -70px;background:linear-gradient(#2A3142,#151A26);border-radius:0 0 26px 26px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.lap .notch{width:180px;height:9px;margin:-26px auto 0;background:#0E121C;border-radius:0 0 10px 10px;position:relative}
+.ph{position:absolute;width:330px;border-radius:52px;background:#10141F;padding:14px;box-shadow:0 0 0 2px #2E3650,0 50px 100px rgba(0,0,0,.75),0 0 80px rgba(34,211,238,.18)}
+.ph img{width:100%;display:block;border-radius:40px}
+.ph:before{content:"";position:absolute;top:26px;left:50%;width:96px;height:26px;margin-left:-48px;background:#000;border-radius:14px}
+</style></head><body><div class="bg"></div><div class="glow"></div>
+<div id="a" style="display:none"><div class="lap"><div class="scr"><img src="desk-dashboard.png"></div><div class="base"></div><div class="notch"></div></div>
+<div class="ph" style="left:1330px;top:250px"><img src="18-landing-mobile-en.png"></div></div>
+<div id="b" style="display:none"><div class="lap" style="left:520px;top:120px"><div class="scr"><img src="desk-landing-ar.png"></div><div class="base"></div><div class="notch"></div></div>
+<div class="ph" style="left:110px;top:190px;transform:rotate(-4deg)"><img src="19-dashboard-mobile-en.png"></div>
+<div class="ph" style="left:430px;top:300px;transform:rotate(3deg)"><img src="21-dashboard-mobile-ar.png"></div></div>
+<script>window.show=id=>{a.style.display=id=='a'?'block':'none';b.style.display=id=='b'?'block':'none'}</script></body></html>

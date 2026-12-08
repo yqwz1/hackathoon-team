@@ -196,7 +196,7 @@ const HEX = THEME.colors;
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 2.17, y: 1.35, w: 9.0, h: 5.16, rectRadius: 0.06, fill: { color: "0B1020" }, line: { color: "A78BFA", width: 1.5 }, objectName: "demo-frame" });
   s.addMedia({ type: "video", path: IMG("d8-app-demo-720.mp4"), cover: poster, x: 2.25, y: 1.41, w: 8.84, h: 4.97, objectName: "app-demo-video" });
   txt(s, "Recording of the live site, 8 Dec 2026: scan, findings, live Gemini answer, fix and verify, Security Passport. Waits are shortened.", { x: 0.6, y: 6.6, w: 12.1, h: 0.3, fontSize: 12, color: MUTED, align: "center" });
-  s.addNotes("The video is a recording of the real production site on 8 Dec 2026 (35 s, waits shortened). File: MANAA-App-Demo.mp4 in the Day 4 folder.");
+  s.addNotes("The video is a recording of the real production site on 8 Dec 2026 (14 s, waits shortened, as the Day 5 guide asks for 10 to 15 s). File: MANAA-App-Demo.mp4 in the Day 4 folder.");
 
   // ───────────── IDENTITY
   // 10 · Inspiration board

@@ -17,17 +17,20 @@ As the organiser asked, all five days' tasks are in one folder, **one subfolder 
 | | `MANAA-Initial-MVP-Screens-5-Dec-2026.pdf` (first build, unchanged) | Mandatory |
 | | `MANAA-MVP-Brief-and-User-Flow.pdf` | Supporting |
 | 03 Day 3 Brand Identity and Prototype | `MANAA-Brand-Identity-Guide.pdf` (organiser's stages 3 to 10 plus 11) | Mandatory |
-| | `MANAA-Inspiration-Board.jpg`, `logo/`, `social-posts/` | Brand assets |
+| | `MANAA-Inspiration-Board.jpg`, `mockups/`, `logo/`, `social-posts/` | Brand assets |
 | 04 Day 4 Product Development | `MANAA-Product-Development.pdf` (Vibe Coding, live app, AI agent, testing) | Mandatory |
-| | `MANAA-App-Demo.mp4` (35 s recording of the live site, 8 Dec 2026) | Recommended (app video) |
+| | `MANAA-App-Demo.mp4` (14 s recording of the live site, 8 Dec 2026; the Day 5 guide asks for 10 to 15 s) | Recommended (app video) |
 | 05 Day 5 Final Presentation | `MANAA-NAMKKEN-2026.pptx` and `MANAA-NAMKKEN-2026.pdf` (16 slides, organiser's order) | Mandatory |
-| | `MANAA-Presentation-Video.mp4` (82 s, the deck turned into motion, sound effects, no music) | Mandatory (Day 5 video) |
+| | `MANAA-Presentation-Video.mp4` (84 s, the deck turned into motion, sound effects, no music) | Mandatory (Day 5 video) |
 | 06 Promotional Video | `MANAA-CINEMATIC-LAUNCH-30S.mp4` (exactly 30 s) and thumbnail | Additional promotional asset |
 | 07 Supporting Documents | architecture, methodology, test report, threat model, benchmark, UAT, audits, deployment guide, demo script, sample Security Passport, film notes, film without narration | Optional |
 
+## How to fill in the submission form
+See `MANAA-Submission-Form-Mapping.pdf` in this folder: every form field with the exact text, file or link to enter. Screenshots and the cover for the form are in `form-uploads/`.
+
 ## Which video is which
 - **Required for the official submission:** `05 …/MANAA-Presentation-Video.mp4`. In the Day 5 session the organiser said the final project is submitted as a PowerPoint and a video exported from that same presentation; the Day 5 guide specifies it (every slide in order, 4 to 6.5 s each, 1920 × 1080, 30 fps, H.264, sound effects, no music). Narration was described as optional.
-- **Inside the PowerPoint:** `MANAA-App-Demo.mp4` is embedded on slide 9 (the guide's "demo" slide reserves a place for an app video). The presentation video plays it inside the slide frame, sped up to 12 s as the guide describes.
+- **Inside the PowerPoint:** `MANAA-App-Demo.mp4` is embedded on slide 9 (the guide's "demo" slide reserves a place for an app video). The presentation video plays it inside the slide frame at its full 14 s, within the guide's 10 to 15 s.
 - **Additional promotional asset:** the 30-second cinematic launch film, unchanged. The course page says participants turn their presentation into a 30-second video; the film matches that length, but it is not a slide-by-slide animation, so it is kept as a separate asset.
 - **Optional:** the film without narration (folder 07).
 
@@ -73,12 +76,12 @@ Not reviewed: the Day 1 to 4 recordings, the Telegram and WhatsApp groups (not a
 | 1 | Supporting research | S9 | Recommended | 01: problem statement, persona, competitor analysis | Complete | Persona is a proposal, not interviews |
 | 2 | One-page PRD with seven sections | S5 | Mandatory | 02: PRD (problem, user, goal and metric, 3 features, journey, out of scope, tools and constraints) | Complete | Placed in Day 2, where the organiser teaches it |
 | 2 | MVP screens | S7 task 2 | Mandatory | 02: initial MVP screens PDF | Complete | Screens from 5 Dec code, not Figma |
-| 3 | Identity guide, stages 3 to 10 | S6, S7 task 3 | Mandatory | 03: brand guide | Complete | Eight steps confirmed from the guide's own stage table |
+| 3 | Identity guide: PDF stages 3 to 10 and the Day 3 session's eight components, including app mockups | S6, S7 task 3, Day 3 session | Mandatory | 03: brand guide, mockups | Complete | Session and PDF lists differ slightly (mockup vs screens); both are covered |
 | 3 | Prototype or AI agent | S4 | Mandatory (one of the two) | Live app with MANA'A Intelligence | Complete | A separate Figma prototype is not required by S4 |
 | 4 | Working app with a link, built with Vibe Coding, with an assistant | S7 task 4, S1 | Mandatory | 04: product development PDF; live link | Complete | Free hosting sleeps when idle |
-| 4 | App video for the demo slide | S8 | Recommended | 04: app demo video; embedded on slide 9 | Complete | Made from real screenshots; waits shortened |
+| 4 | App video for the demo slide (10 to 15 s) | S8 | Recommended | 04: app demo video, 14 s; embedded on slide 9 | Complete | Made from real screenshots; waits shortened |
 | 5 | Editable PowerPoint | S8, S10 | Mandatory | 05: PPTX and PDF | Complete | |
-| 5 | Video exported from the presentation | S8, S10 | Mandatory | 05: presentation video, 82 s | Complete | Length follows S8 (4 to 6.5 s per slide), not the 30 s on S1 |
+| 5 | Video exported from the presentation | S8, S10 | Mandatory | 05: presentation video, 84 s | Complete | Length follows S8 (4 to 6.5 s per slide; demo slide 15 s), not the 30 s on S1 |
 | 5 | 30-second video | S1 | Recommended | 06: cinematic film, 30.000 s | Complete | Unchanged |
 | Bonus | Security Passport, UAT 33/33, benchmark, threat model, bilingual RTL, cinematic film | | Bonus | 07 | Complete | |
 
@@ -111,7 +114,7 @@ Title rules from S8 were applied: idea, competitive and success slides state the
 |---|---|
 | PDFs | all open; page counts checked |
 | PowerPoint | opens; 16 slides; passes the package validator; rendered and inspected slide by slide |
-| Videos | presentation video 82.0 s, app demo 34.8 s, cinematic film 30.000 s (unchanged, same checksum as the 7 Dec commit) |
+| Videos | presentation video 84.0 s, app demo 14.0 s (plays inside slide 9), cinematic film 30.000 s (unchanged, same checksum as the 7 Dec commit) |
 | Team names | correct in deck, PDF, videos and documents; the earlier misspelling appears nowhere |
 | Links and QR | live app health check OK with AI available; repository public; QR on slide 16 decodes to the live app |
 | Credentials and personal data | text of every document and the deck scanned for API keys, tokens, private keys, emails and phone numbers: none |

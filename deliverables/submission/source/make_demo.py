@@ -13,20 +13,15 @@ font_s = ImageFont.truetype("/root/.fonts/Inter-Regular.ttf", 22)
 full = (0, 0, 1440, 810)
 # (frame index, seconds, start rect, end rect, caption)
 SEQ = [
-    (0, 3.0, full, (40, 30, 1240, 705), "Open the live app"),
-    (1, 2.4, full, (300, 60, 1180, 555), "Choose the controlled demo project"),
-    (2, 1.4, full, (300, 60, 1300, 623), "Real engines scan the project"),
-    (3, 1.4, (300, 60, 1300, 623), (330, 80, 1250, 597), "Real engines scan the project"),
-    (4, 3.6, full, (320, 30, 1360, 615), "27 possible issues in 15 files, prioritised"),
-    (5, 3.6, full, (320, 90, 1180, 574), "Evidence: file, line and CWE"),
-    (6, 1.6, full, (320, 110, 1360, 695), "Ask MANA'A Intelligence, with consent"),
-    (7, 1.0, (320, 110, 1360, 695), (320, 110, 1360, 695), "Ask MANA'A Intelligence, with consent"),
-    (8, 4.4, (330, 20, 1340, 588), (330, 230, 1340, 798), "Live Google Gemini answer, grounded in this scan"),
-    (9, 1.4, full, full, "Fix and verify"),
-    (10, 3.0, full, (640, 60, 1360, 465), "Review the reviewed fix as a diff, then approve"),
-    (11, 1.2, (640, 60, 1360, 465), (640, 60, 1360, 465), "Applied to an isolated copy, then rescanned"),
-    (12, 3.6, full, (640, 60, 1360, 465), "Rescan and defensive test passed"),
-    (13, 3.2, full, (440, 60, 1240, 510), "Security Passport, with honest limits"),
+    (0, 1.3, full, (40, 30, 1240, 705), "Open the live app"),
+    (1, 1.0, full, (300, 60, 1180, 555), "Choose the demo project"),
+    (2, 1.0, full, (300, 60, 1300, 623), "Real engines scan it"),
+    (4, 1.7, full, (320, 30, 1360, 615), "27 possible issues, prioritised"),
+    (5, 1.7, full, (320, 90, 1180, 574), "Evidence: file, line and CWE"),
+    (8, 2.5, (330, 20, 1340, 588), (330, 200, 1340, 768), "Live Gemini answer, grounded in this scan"),
+    (10, 1.6, full, (640, 60, 1360, 465), "Review the fix as a diff"),
+    (12, 1.7, full, (640, 60, 1360, 465), "Rescan and defensive test passed"),
+    (13, 1.5, full, (440, 60, 1240, 510), "Security Passport, with honest limits"),
 ]
 ease = lambda x: x * x * (3 - 2 * x)
 
@@ -53,10 +48,11 @@ def caption(fr, text, n, a):
 
 
 out = "/home/claude/subm/demo/MANAA-App-Demo.mp4"
+
 ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                       "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+                       "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
 step = 0; last_cap = None; prev = None
-XF = int(0.35 * FPS)
+XF = int(0.25 * FPS)
 for k, (i, sec, a, b, cap) in enumerate(SEQ):
     if cap != last_cap:
         step += 1; last_cap = cap

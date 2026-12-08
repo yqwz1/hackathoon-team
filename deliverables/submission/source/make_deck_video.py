@@ -2,7 +2,7 @@
 
 Follows the Day 5 guide's video prompt: every slide in order, 4 to 6.5 s per slide, nothing static
 (slow camera push and drift, content entering line by line), varied 0.5 s transitions, sound effects
-and no music. The slide with the app demo plays the real recording inside its frame, sped up to 12 s.
+and no music. The slide with the app demo plays the real 14 s recording inside its frame.
 Output: 1920x1080, 30 fps, H.264 + AAC.
 """
 import glob, subprocess, numpy as np, soundfile as sf
@@ -16,7 +16,7 @@ bg = np.asarray(Image.open("/home/claude/hackathoon-team/deliverables/deck/img/b
 N = len(slides)
 DUR = [4.5] * N
 DEMO_IDX = 8                       # slide 9
-DUR[DEMO_IDX] = 13.0               # 12 s of app demo + entrance
+DUR[DEMO_IDX] = 15.0               # 14 s app demo (Day 5 guide: 10 to 15 s) + entrance
 DUR[0] = 5.0; DUR[-1] = 5.5
 TR = 0.5                           # transition length (s)
 VID = (324, 203, 1273, 716)        # video box on slide 9 at 1920x1080
@@ -24,9 +24,9 @@ VID = (324, 203, 1273, 716)        # video box on slide 9 at 1920x1080
 # demo frames (sped up to 12 s)
 demo = []
 p = subprocess.run(["ffmpeg", "-v", "error", "-i", "/home/claude/subm/demo/MANAA-App-Demo.mp4", "-vf",
-                    f"setpts=PTS*{12.0/34.8:.5f},fps={FPS},scale={VID[2]}:{VID[3]}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+                    f"fps={FPS},scale={VID[2]}:{VID[3]}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
 raw = np.frombuffer(p.stdout, np.uint8).reshape(-1, VID[3], VID[2], 3)
-demo = raw[: int(12 * FPS)]
+demo = raw[: int(14 * FPS)]
 
 # content bands: rows where the slide differs from the shared backdrop
 def bands(sl):
