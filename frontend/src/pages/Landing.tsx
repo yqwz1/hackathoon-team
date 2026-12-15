@@ -390,9 +390,9 @@ function Preview() {
                 <span className="h-2.5 w-2.5 rounded-full bg-line" /><span className="h-2.5 w-2.5 rounded-full bg-line" /><span className="h-2.5 w-2.5 rounded-full bg-line" />
                 <span className="ms-3 truncate rounded-[4px] bg-navy/80 px-3 py-0.5 font-mono text-[0.7rem] text-muted">manaa · {tab.k}</span>
               </div>
-              <div className="relative aspect-[16/10] bg-navy">
+              <div className="relative aspect-[1424/840] bg-navy">
                 {S.tabs.map((x, i) => (
-                  <img key={x.k} src={`/showcase/${x.k}-${lang}.webp`} alt={i === k ? `${x.t}: ${x.d}` : ""} aria-hidden={i !== k} loading="lazy" decoding="async" width={1600} height={1000}
+                  <img key={x.k} src={`/showcase/${x.k}-${lang}.webp`} alt={i === k ? `${x.t}: ${x.d}` : ""} aria-hidden={i !== k} loading="lazy" decoding="async" width={1424} height={840}
                     className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-700 ease-out ${i === k ? "scale-100 opacity-100" : "scale-[1.02] opacity-0"}`} />
                 ))}
               </div>

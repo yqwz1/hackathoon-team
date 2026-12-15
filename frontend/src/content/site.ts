@@ -59,7 +59,7 @@ const en = {
 
   preview: {
     h: "Inside the product",
-    lead: "Real screens from the demo, captured from a scan of the bundled demonstration project.",
+    lead: "Real screens captured from the live demo, including a live Gemini answer, after a scan of the bundled demonstration project.",
     tabs: [
       { k: "overview", t: "Overview", d: "Scan summary, engine status and coverage, in plain language first." },
       { k: "findings", t: "Findings", d: "Filter by severity, evidence and fix status; search by file, rule or ID." },
@@ -184,7 +184,7 @@ const ar: Site = {
 
   preview: {
     h: "من داخل المنتج",
-    lead: "شاشات حقيقية من العرض التجريبي، التُقطت من فحص المشروع التجريبي المضمّن.",
+    lead: "شاشات حقيقية التُقطت من العرض التجريبي المباشر، ومنها إجابة حقيقية من Gemini، بعد فحص المشروع التجريبي المضمّن.",
     tabs: [
       { k: "overview", t: "نظرة عامة", d: "ملخص الفحص وحالة المحركات ونطاق التغطية، بلغة واضحة أولًا." },
       { k: "findings", t: "نتائج الفحص", d: "صفِّ النتائج حسب الخطورة والدليل وحالة الإصلاح، وابحث بالملف أو القاعدة أو المعرّف." },
