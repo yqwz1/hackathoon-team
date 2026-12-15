@@ -17,7 +17,12 @@ export function ScanVisual({ total, done, running, failed, completed }: { total:
           <stop offset="0" stopColor="#22D3EE" stopOpacity="0.22" /><stop offset="1" stopColor="#22D3EE" stopOpacity="0" />
         </radialGradient>
       </defs>
+      <circle cx={cx} cy={cy} r={r + 22} fill="#8B5CF6" fillOpacity="0.05" className={running ? "glow-pulse" : ""} />
       <circle cx={cx} cy={cy} r={r} fill="none" stroke="#232C47" />
+      {/* progress arc: grows smoothly as each real stage completes */}
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="url(#sv-edge)" strokeWidth="2.5" strokeLinecap="round"
+        strokeDasharray={2 * Math.PI * r} strokeDashoffset={2 * Math.PI * r * (1 - Math.min(done, total) / Math.max(total, 1))}
+        transform={`rotate(-90 ${cx} ${cy})`} style={{ transition: "stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)" }} opacity={done > 0 ? 1 : 0} />
       <circle cx={cx} cy={cy} r={r - 34} fill="none" stroke="#232C47" strokeDasharray="2 6" />
       {running && (
         <path d={`M${cx} ${cy} L${cx} ${cy - 140} A140 140 0 0 1 ${cx + 99} ${cy - 99} Z`} fill="url(#sv-sweep)" className="ring-spin motion-reduce:hidden" style={{ transformOrigin: "160px 160px", transformBox: "view-box", animationDuration: "4s" }} />

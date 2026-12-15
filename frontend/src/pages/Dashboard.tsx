@@ -7,14 +7,16 @@ import { CoverageBreakdown } from "../components/CoverageBreakdown";
 import { PageHead, ReviewTag, SEV_HEX, SeverityTag, StatusLegend } from "../components/ui";
 import { del } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { CountUp, useSpotlight } from "../lib/motion";
 import { SEV_ORDER } from "../lib/types";
 
 function Stat({ value, label, accent, icon }: { value: string | number; label: string; accent?: string; icon: ReactNode }) {
+  const ref = useSpotlight<HTMLDivElement>();
   return (
-    <div className="panel overflow-hidden p-5">
+    <div ref={ref} className="spot lift panel overflow-hidden p-5">
       <span aria-hidden className="absolute inset-x-0 top-0 h-[2px]" style={{ background: `linear-gradient(90deg, ${accent ?? "#8B5CF6"}, transparent)` }} />
       <div className="flex items-center justify-between gap-3">
-        <div className="text-[1.9rem] font-semibold leading-none tabular-nums" dir="ltr">{value}</div>
+        <div className="text-[1.9rem] font-semibold leading-none tabular-nums" dir="ltr">{typeof value === "number" ? <CountUp value={value} duration={1100} /> : value}</div>
         <span aria-hidden className="grid h-9 w-9 place-items-center rounded-[6px] border border-line bg-navy" style={{ color: accent ?? "#A78BFA" }}>{icon}</span>
       </div>
       <div className="meta mt-3">{label}</div>

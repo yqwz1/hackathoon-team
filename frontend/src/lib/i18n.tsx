@@ -158,7 +158,7 @@ const en = {
   "ai.facts": "What the evidence shows", "ai.risks": "Potential risks", "ai.uncertain": "What cannot be known from the evidence", "ai.sources": "Sources",
   "ai.grounded": "Grounded in findings {ids} and MANA'A's CWE/OWASP knowledge base.", "ai.noVerify": "The model explains scanner evidence; it does not test or verify vulnerabilities.",
   "ai.redacted": "Parts of your question that looked like personal data or credentials were removed before sending.",
-  "footer": "MANA'A is a hackathon MVP for NAMKKEN AI Hackathon 2026. It is not a certification authority.",
+  "footer": "MANA'A is an interactive technical demonstration of AI-assisted code security analysis, running on synthetic demo projects. It is not a certification authority.",
 };
 
 type Key = keyof typeof en;
@@ -318,7 +318,7 @@ const ar: Record<Key, string> = {
   "ai.facts": "ما يُظهره الدليل", "ai.risks": "المخاطر المحتملة", "ai.uncertain": "ما لا يمكن معرفته من الدليل", "ai.sources": "المصادر",
   "ai.grounded": "مستند إلى النتائج {ids} وإلى قاعدة معرفة مناعة (CWE/OWASP).", "ai.noVerify": "يشرح النموذج أدلة محركات الفحص، ولا يختبر الثغرات ولا يتحقق منها.",
   "ai.redacted": "أُزيلت أجزاء من سؤالك بدت كبيانات شخصية أو بيانات اعتماد قبل الإرسال.",
-  "footer": "مناعة نموذج أولي لهاكاثون نمكّن للذكاء الاصطناعي 2026. وليست جهة إصدار شهادات.",
+  "footer": "مناعة عرض تقني تفاعلي لتحليل أمان الكود بمساعدة الذكاء الاصطناعي، يعمل على مشاريع تجريبية اصطناعية، وليست جهة إصدار شهادات.",
 };
 
 const dicts: Record<Lang, Record<Key, string>> = { en, ar };

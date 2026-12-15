@@ -30,6 +30,9 @@ export function HeroVisual() {
           <stop offset="0" stopColor="#8B5CF6" stopOpacity="0.28" /><stop offset="0.6" stopColor="#8B5CF6" stopOpacity="0.06" /><stop offset="1" stopColor="#8B5CF6" stopOpacity="0" />
         </radialGradient>
         <clipPath id="hv-clip"><path d={SHIELD} /></clipPath>
+        <linearGradient id="hv-scan" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#22D3EE" stopOpacity="0" /><stop offset="0.85" stopColor="#22D3EE" stopOpacity="0.16" /><stop offset="1" stopColor="#22D3EE" stopOpacity="0.55" />
+        </linearGradient>
       </defs>
       {/* orbit: one slow dashed ring, the only continuous motion besides the node pulse */}
       <circle cx="280" cy="260" r="246" fill="none" stroke="#8B5CF6" strokeOpacity="0.22" strokeDasharray="2 10" className="ring-spin motion-reduce:animate-none" />
@@ -45,6 +48,8 @@ export function HeroVisual() {
         <g fill="none" stroke="#A78BFA" strokeOpacity="0.32" strokeWidth="1.4" strokeLinejoin="round">
           {TRACES.map((d) => <path key={d} d={d} />)}
         </g>
+        {/* scanning pass: a soft cyan band that travels down the shield */}
+        <g className="shield-scan motion-reduce:hidden"><rect x="80" y="-90" width="400" height="90" fill="url(#hv-scan)" /><line x1="80" x2="480" y1="0" y2="0" stroke="#22D3EE" strokeOpacity="0.6" /></g>
         {VIAS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.2" fill="#070A12" stroke="#A78BFA" strokeOpacity="0.6" strokeWidth="1.4" />)}
       </g>
       <path d={SHIELD} fill="none" stroke="url(#hv-edge)" strokeWidth="3" strokeLinejoin="round" />

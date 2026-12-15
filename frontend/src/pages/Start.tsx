@@ -46,7 +46,7 @@ export default function Start() {
           <div className="mt-6 flex flex-col gap-4">
             {!demos.data && demos.loading && [0, 1].map((i) => <div key={i} className="h-28 animate-pulse rounded-[6px] border border-line bg-navy/60" />)}
           {(demos.data ?? []).map((d) => (
-              <div key={d.id} className="rounded-[6px] border border-line bg-navy/60 p-4 transition-colors hover:border-lavender/40">
+              <div key={d.id} className="lift rounded-[8px] border border-line bg-navy/60 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-[6px] border ${d.id === "nakhla-market" ? "border-sev-high/40 text-sev-high" : "border-success/40 text-success"}`}>
                     {d.id === "nakhla-market" ? <ShieldAlert size={20} /> : <ShieldCheck size={20} />}

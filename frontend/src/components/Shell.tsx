@@ -1,6 +1,7 @@
 import { BookOpen, Bot, FileCheck2, Home, LayoutDashboard, ListChecks, Lock, Menu, Network, PlusCircle, Wrench, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useMatch } from "react-router-dom";
+import { SITE } from "../content/site";
 import { useI18n } from "../lib/i18n";
 import { LogoMark, Wordmark } from "./Logo";
 
@@ -14,6 +15,82 @@ function Item({ to, icon, children, end }: { to: string; icon: ReactNode; childr
         <span className={isActive ? "text-lavender" : "text-muted group-hover:text-lavender/80"} aria-hidden>{icon}</span>{children}
       </>)}
     </NavLink>
+  );
+}
+
+/** Public site frame for the landing page: a top bar that settles into a blurred surface on scroll, and a full footer. */
+function SiteFrame({ children, langBtn }: { children: ReactNode; langBtn: ReactNode }) {
+  const { t, lang } = useI18n();
+  const S = SITE[lang];
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on(); window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  const links = [["#product", S.nav.product], ["#how", S.nav.how], ["#engines", S.nav.engines], ["#about", S.nav.about]] as const;
+  return (
+    <div className="min-h-screen">
+      <span aria-hidden className="scroll-progress no-print" />
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-violet focus:px-3 focus:py-2 focus:text-white">{t("nav.skip")}</a>
+      <header className={`no-print sticky top-0 z-40 transition-[background,border-color,backdrop-filter] duration-500 ${scrolled || open ? "border-b border-line/80 bg-navy/75 backdrop-blur-xl" : "border-b border-transparent"}`}>
+        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+          <Link to="/" aria-label="MANA'A home" className="shrink-0"><Wordmark lang={lang} /></Link>
+          <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
+            {links.map(([href, label]) => <a key={href} href={href} className="navlink rounded-[6px] px-3 py-2 text-sm text-muted transition-colors hover:text-ink">{label}</a>)}
+          </nav>
+          <div className="flex items-center gap-2">
+            {langBtn}
+            <Link to="/start" className="btn-quiet hidden min-h-[2.5rem] px-4 text-sm sm:inline-flex">{S.nav.open}</Link>
+            <button className="btn-ghost md:hidden" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)} aria-label={open ? t("common.close") : t("nav.menu")}>
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+        {open && (
+          <nav id="site-nav" aria-label="Site" className="tab-in border-t border-line px-5 py-3 md:hidden">
+            {links.map(([href, label]) => <a key={href} href={href} onClick={() => setOpen(false)} className="block rounded-[6px] px-3 py-3 text-muted hover:bg-raised hover:text-ink">{label}</a>)}
+            <Link to="/start" className="mt-2 block rounded-[6px] px-3 py-3 text-lavender hover:bg-raised">{S.nav.open}</Link>
+          </nav>
+        )}
+      </header>
+      <main id="main" className="-mt-[4.5rem]">{children}</main>
+      <footer className="no-print relative mt-24 border-t border-line/80 bg-deep/60">
+        <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet/60 to-transparent" />
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr]">
+          <div>
+            <div className="flex items-center gap-3">
+              <LogoMark size={34} />
+              <div>
+                <p className="font-semibold text-ink">MANA'A <span className="text-muted">|</span> <span lang="ar">مناعة</span></p>
+                <p className="mt-0.5 text-sm text-lavender/90" lang="en" dir="ltr">Build with AI. Launch with Confidence.</p>
+              </div>
+            </div>
+            <p className="mt-5 max-w-md text-sm leading-6 text-muted">{t("footer")}</p>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-ink">{S.footer.product}</p>
+            <ul className="mt-3 space-y-2 text-sm text-muted">
+              <li><a className="hover:text-ink" href="#product">{S.nav.product}</a></li>
+              <li><a className="hover:text-ink" href="#how">{S.nav.how}</a></li>
+              <li><Link className="hover:text-ink" to="/start">{S.footer.demo}</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-ink">{S.footer.resources}</p>
+            <ul className="mt-3 space-y-2 text-sm text-muted">
+              <li><Link className="hover:text-ink" to="/methodology">{S.footer.methodology}</Link></li>
+              <li><Link className="hover:text-ink" to="/privacy">{S.footer.privacy}</Link></li>
+              <li><a className="hover:text-ink" href="#about">{S.nav.about}</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-line/70">
+          <p className="mx-auto max-w-7xl px-5 py-5 text-xs text-muted sm:px-8">{S.footer.rights}</p>
+        </div>
+      </footer>
+    </div>
   );
 }
 
@@ -58,8 +135,11 @@ export function Shell({ children }: { children: ReactNode }) {
     </button>
   );
 
+  if (loc.pathname === "/") return <SiteFrame langBtn={langBtn}>{children}</SiteFrame>;
+
   return (
     <div className="min-h-screen">
+      <span aria-hidden className="scroll-progress no-print" />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-violet focus:px-3 focus:py-2 focus:text-white">{t("nav.skip")}</a>
       {/* mobile bar */}
       <div className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-line bg-navy/90 px-4 py-3 backdrop-blur lg:hidden">
@@ -77,20 +157,25 @@ export function Shell({ children }: { children: ReactNode }) {
           {/* edge trace instead of a flat border */}
           <span aria-hidden className="pointer-events-none absolute inset-y-0 end-0 w-px bg-gradient-to-b from-violet/50 via-line to-cyan/30" />
           <div className="flex flex-col gap-9">
-            <Link to="/" className="px-2" aria-label="MANA'A home"><Wordmark lang={lang} /></Link>
+            <div className="px-2">
+              <Link to="/" aria-label="MANA'A home"><Wordmark lang={lang} /></Link>
+              <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-violet/30 bg-violet/10 px-2.5 py-1 text-[0.7rem] text-lavender">
+                <span aria-hidden className="live-dot h-1.5 w-1.5 rounded-full bg-cyan text-cyan" />{lang === "ar" ? "عرض تقني تفاعلي" : "Interactive technical demo"}
+              </p>
+            </div>
             {nav}
           </div>
           <div className="flex items-center justify-between px-1">{langBtn}</div>
         </aside>
         <main id="main" className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-          <div className="mx-auto max-w-6xl">{children}</div>
+          <div key={loc.pathname} className="page-enter mx-auto max-w-6xl">{children}</div>
           <footer className="no-print mx-auto mt-24 max-w-6xl">
             <div className="trace" aria-hidden />
             <div className="flex flex-wrap items-start justify-between gap-6 pt-6 text-xs text-muted">
               <div className="flex items-center gap-3">
                 <LogoMark size={26} />
                 <div>
-                  <p className="text-sm font-medium text-ink">MANA'A · <span lang="ar">مناعة</span></p>
+                  <p className="text-sm font-medium text-ink">MANA'A <span className="text-muted">|</span> <span lang="ar">مناعة</span></p>
                   <p className="mt-0.5 text-lavender/80" lang="en" dir="ltr">Build with AI. Launch with Confidence.</p>
                 </div>
               </div>

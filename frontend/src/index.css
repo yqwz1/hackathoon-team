@@ -40,10 +40,16 @@
   .btn { @apply inline-flex min-h-[2.5rem] items-center justify-center gap-2 rounded-[6px] px-4 py-2.5 text-sm font-medium transition-[background,border-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
   /* Primary: AI Violet with a faint cyan rim on hover. */
   .btn-primary { @apply btn text-white; background: linear-gradient(180deg, #9468F8 0%, #7C4DEB 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px rgba(139,92,246,.55), 0 8px 24px -12px rgba(139,92,246,.7); }
+  .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+  .btn-primary::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.26) 50%, transparent 70%); transform: translateX(-130%); transition: transform .75s cubic-bezier(.2,.7,.2,1); }
+  .btn-primary:hover:not(:disabled)::after { transform: translateX(130%); }
+  .btn-primary:active:not(:disabled), .btn-quiet:active:not(:disabled) { transform: scale(.98); }
+  .btn-quiet:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 24px -16px rgba(139,92,246,.9); }
   .btn-primary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 0 1px rgba(34,211,238,.55), 0 10px 28px -12px rgba(139,92,246,.85); }
   .btn-quiet { @apply btn border border-line bg-surface/80 text-ink hover:border-lavender/60 hover:bg-raised; }
   .btn-ghost { @apply btn px-2.5 text-muted hover:text-ink; }
-  .panel { @apply relative min-w-0 rounded-[6px] border border-line bg-surface/85; box-shadow: inset 0 1px 0 rgba(255,255,255,.035); }
+  .btn-primary, .btn-quiet { transition-property: background, border-color, color, box-shadow, transform; transition-duration: .25s; }
+  .panel { @apply relative min-w-0 rounded-[8px] border border-line bg-surface/85; box-shadow: inset 0 1px 0 rgba(255,255,255,.035); transition: border-color .3s, box-shadow .4s; }
   /* Accent frame: a hairline violet to cyan border, used for the few elements that carry the identity. */
   .panel-accent { @apply relative min-w-0 rounded-[6px]; background: linear-gradient(#111827, #111827) padding-box, linear-gradient(135deg, rgba(167,139,250,.75), rgba(139,92,246,.35) 45%, rgba(34,211,238,.6)) border-box; border: 1px solid transparent; }
   .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-xs font-medium; }
@@ -55,9 +61,84 @@
   .trace { height: 1px; background: linear-gradient(90deg, rgba(139,92,246,.7), rgba(34,211,238,.45) 60%, transparent); }
   [dir="rtl"] .trace { background: linear-gradient(270deg, rgba(139,92,246,.7), rgba(34,211,238,.45) 60%, transparent); }
   .meta { @apply text-sm text-muted; }
+  /* Data tables across the app: rows respond to the pointer. */
+  main tbody tr { transition: background-color .2s; }
+  main tbody tr:hover { background-color: rgba(139, 92, 246, .06); }
+  /* Disclosure panels open with a soft fade. */
+  details[open] > :not(summary) { animation: fade-in .35s ease-out both; }
 }
 
+/* ── Motion system ─────────────────────────────────────────────────────────────────────────────── */
+/* Scroll reveal (see lib/motion.tsx). */
+.reveal { opacity: 0; transform: translate3d(0, 22px, 0); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); will-change: opacity, transform; }
+.reveal.is-in { opacity: 1; transform: none; }
+/* Route change: content settles in. */
+@keyframes page-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-in .55s cubic-bezier(.2,.7,.2,1) both; }
+/* Hero entrance: children rise out of a soft blur, staggered with --i. */
+@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 26px, 0); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+.hero-rise > * { animation: hero-rise 1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms + 120ms); }
+@keyframes hero-visual-in { from { opacity: 0; transform: scale(.94) translate3d(0, 20px, 0); } to { opacity: 1; transform: none; } }
+.hero-visual-in { animation: hero-visual-in 1.4s cubic-bezier(.2,.7,.2,1) .35s both; }
+/* Spotlight card: a border and inner light that follow the pointer (--mx / --my from useSpotlight). */
+.spot { position: relative; isolation: isolate; }
+.spot::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgba(139,92,246,.13), transparent 65%); }
+.spot::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(300px circle at var(--mx, -999px) var(--my, -999px), rgba(167,139,250,.85), rgba(34,211,238,.35) 45%, transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.spot-host:hover .spot::before, .spot-host:hover .spot::after, .spot:hover::before, .spot:hover::after { opacity: 1; }
+/* Interactive card lift. */
+.lift { transition: transform .45s cubic-bezier(.2,.7,.2,1), border-color .3s, box-shadow .45s; }
+.lift:hover { transform: translateY(-3px); border-color: rgba(167,139,250,.4); box-shadow: 0 24px 48px -28px rgba(139,92,246,.55); }
+/* Pointer tilt (useTilt). */
+.tilt { transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .7s cubic-bezier(.2,.7,.2,1); transform-style: preserve-3d; }
+.parallax { transform: translate3d(calc(var(--px, 0) * var(--depth, 20px)), calc(var(--py, 0) * var(--depth, 20px)), 0); transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+/* Lines that draw themselves when their Reveal parent enters. */
+.draw-x { transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(.2,.7,.2,1) .2s; }
+[dir="rtl"] .draw-x { transform-origin: right; }
+.is-in .draw-x, .draw-x.is-in { transform: scaleX(1); }
+/* Navigation underline. */
+.navlink { position: relative; }
+.navlink::after { content: ""; position: absolute; inset-inline: 0.75rem; bottom: 0.35rem; height: 1px; background: linear-gradient(90deg, #A78BFA, #22D3EE); transform: scaleX(0); transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.navlink:hover::after, .navlink[aria-current="page"]::after { transform: scaleX(1); }
+/* Live status dot. */
+@keyframes ping-soft { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+.live-dot { position: relative; }
+.live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: ping-soft 2.2s cubic-bezier(0,0,.2,1) infinite; }
+/* Reading progress for long pages (CSS scroll timeline where supported, hidden elsewhere). */
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.scroll-progress { position: fixed; inset-inline: 0; top: 0; height: 2px; z-index: 60; transform-origin: left; background: linear-gradient(90deg, #6D28D9, #A78BFA 50%, #22D3EE); animation: grow-x linear both; animation-timeline: scroll(root); }
+[dir="rtl"] .scroll-progress { transform-origin: right; }
+@supports not (animation-timeline: scroll()) { .scroll-progress { display: none; } }
+/* Gradient headline. */
+.text-sheen { background: linear-gradient(100deg, #FFFFFF 0%, #F8FAFC 35%, #C4B5FD 62%, #67E8F9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Soft grain-free noise substitute: a fine dotted grid used behind sections. */
+.dot-grid { background-image: radial-gradient(rgba(167,139,250,.14) 1px, transparent 1px); background-size: 22px 22px; }
+/* Tab panel crossfade. */
+@keyframes tab-in { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.99); } to { opacity: 1; transform: none; } }
+.tab-in { animation: tab-in .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes shield-scan { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 82%, 100% { transform: translateY(560px); opacity: 0; } }
+.shield-scan { animation: shield-scan 5.5s cubic-bezier(.45,.05,.35,1) infinite; }
+@keyframes float-y { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -8px, 0); } }
+.float-y { animation: float-y 6s ease-in-out infinite; }
+@keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.progress-fill { transform-origin: left; animation: progress-fill linear both; }
+[dir="rtl"] .progress-fill { transform-origin: right; }
+@keyframes glow-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.glow-pulse { animation: glow-pulse 3.2s ease-in-out infinite; }
+/* Shield sweep used in the scan progress visual and hero. */
+@keyframes sweep-rot { to { transform: rotate(360deg); } }
+.sweep-rot { animation: sweep-rot 5s linear infinite; transform-origin: center; transform-box: fill-box; }
+
 @media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .hero-rise > *, .hero-visual-in { animation: none !important; }
+  .draw-x { transform: none !important; }
+  .shield-scan, .float-y, .glow-pulse, .page-enter, .tab-in, .live-dot::after { animation: none !important; }
+  .tilt, .parallax { transform: none !important; }
+  .progress-fill { animation: none !important; transform: scaleX(1); }
+
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 

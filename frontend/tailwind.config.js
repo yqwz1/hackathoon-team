@@ -10,7 +10,8 @@ export default {
         surface: "#111827",       // Dark Navy (panels)
         raised: "#172036",
         line: "#232C47",
-        violet: { DEFAULT: "#8B5CF6", deep: "#6D3FE0", soft: "#8B5CF61f" },
+        violet: { DEFAULT: "#8B5CF6", deep: "#6D28D9", soft: "#8B5CF61f" },
+        purple: "#6D28D9",       // Deep Purple
         lavender: "#A78BFA",
         cyan: { DEFAULT: "#22D3EE", soft: "#22D3EE1a" },
         success: "#34D399",       // only for verified / passed states

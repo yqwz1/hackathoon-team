@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, Loader2, ShieldAlert, UserCheck, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDashed, ShieldAlert, UserCheck, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
@@ -44,7 +44,12 @@ export function Loading({ label }: { label?: string }) {
   const { t } = useI18n();
   return (
     <div role="status" className="flex items-center gap-3 py-16 text-muted">
-      <Loader2 className="animate-spin" size={20} aria-hidden /> {label ?? t("common.loading")}
+      <span aria-hidden className="relative grid h-8 w-8 place-items-center">
+        <span className="absolute inset-0 rounded-full border border-violet/30" />
+        <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-lavender border-r-cyan/70" />
+        <span className="h-1.5 w-1.5 rounded-full bg-cyan glow-pulse" />
+      </span>
+      {label ?? t("common.loading")}
     </div>
   );
 }
@@ -76,7 +81,7 @@ export function Empty({ icon, children }: { icon?: ReactNode; children: ReactNod
 
 export function PageHead({ title, lead, actions }: { title: string; lead?: string; actions?: ReactNode }) {
   return (
-    <header className="mb-9 flex flex-wrap items-end justify-between gap-4">
+    <header className="hero-rise mb-9 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl">
         <div className="flex items-center gap-3">
           <span aria-hidden className="h-7 w-[3px] shrink-0 rounded-full bg-gradient-to-b from-lavender to-cyan" />
