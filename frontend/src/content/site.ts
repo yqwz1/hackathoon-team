@@ -10,7 +10,7 @@ const en = {
 
   does: {
     h: "Security review that keeps pace with AI-assisted development",
-    lead: "AI assistants write working code in seconds. MANA'A reads that code the way a careful reviewer would: it runs proven scanners, points to the exact line, explains the risk in plain English or Arabic, and helps you apply a fix you can verify.",
+    lead: "AI assistants write working code in seconds. MANA'A reads that code the way a careful reviewer would: it runs proven scanners, points to the evidence (the exact line in your code, or the affected package in your lockfile), explains the risk in plain English or Arabic, and helps you apply a fix you can verify.",
     stats: {
       rules: "code rules, each tested against labelled examples",
       engines: "detection engines in the scanning pipeline",
@@ -24,7 +24,7 @@ const en = {
     lead: "Each part of the workflow is a working screen in the demo, not a slide.",
     items: [
       { k: "detect", t: "Detection by real engines", d: "Semgrep rules, Gitleaks secret scanning and the OSV.dev advisory database run on every scan. MANA'A never invents a finding." },
-      { k: "evidence", t: "Evidence down to the line", d: "Every finding carries its file, line, matching code and CWE reference, with a status that says how strongly it is supported." },
+      { k: "evidence", t: "Evidence you can trace", d: "Every finding carries its file and CWE reference, with the exact line and matching code for code findings, or the package, version and advisory for dependency findings, plus a status that says how strongly it is supported." },
       { k: "ai", t: "MANA'A Intelligence", d: "An assistant grounded in the scan's own findings and a curated CWE and OWASP knowledge base. It explains and prioritises; it does not detect." },
       { k: "fix", t: "Fix and verify", d: "Review a reviewed fix as a diff, apply it to an isolated copy, rescan, and see an honest result: no longer detected, still detected, or verified by a test." },
       { k: "map", t: "Architecture map", d: "See where risk sits across routes, components and data stores, and follow a finding from the entry point to the code." },
@@ -37,7 +37,7 @@ const en = {
     lead: "Three stages, one loop. Detection stays with the scanners, explanation is grounded in evidence, and every fix is checked again.",
     autoplay: "Pause the walkthrough", resume: "Play the walkthrough",
     steps: [
-      { t: "Scan with real engines", d: "Semgrep for dangerous code patterns, Gitleaks for exposed credentials, a SQL access check for Supabase migrations and OSV.dev for vulnerable npm packages. Each result points to a file and line.",
+      { t: "Scan with real engines", d: "Semgrep for dangerous code patterns, Gitleaks for exposed credentials, a SQL access check for Supabase migrations and OSV.dev for vulnerable npm packages. Code results point to a file and line; dependency results point to the package and version in the lockfile.",
         points: ["Project files classified and counted", "Engine versions recorded with the result", "Anything not assessed is reported as such"] },
       { t: "Understand the risk", d: "Plain-language and technical explanations grounded in MITRE CWE and OWASP. The assistant only discusses findings that exist in this scan, and says when the evidence is not enough.",
         points: ["Explanations for developers and non-specialists", "Severity, impact and context side by side", "Every answer labelled with how it was produced"] },
@@ -135,7 +135,7 @@ const ar: Site = {
 
   does: {
     h: "مراجعة أمنية تواكب سرعة التطوير بالذكاء الاصطناعي",
-    lead: "تكتب أدوات الذكاء الاصطناعي كودًا يعمل في ثوانٍ، وتقرأ مناعة هذا الكود كما يقرؤه مراجع متأنٍّ: تشغّل محركات فحص موثوقة، وتحدد السطر بدقة، وتشرح الخطر بلغة واضحة بالعربية أو الإنجليزية، وتساعدك على تطبيق إصلاح يمكنك التحقق منه.",
+    lead: "تكتب أدوات الذكاء الاصطناعي كودًا يعمل في ثوانٍ، وتقرأ مناعة هذا الكود كما يقرؤه مراجع متأنٍّ: تشغّل محركات فحص موثوقة، وتحدد موضع الدليل بدقة، سواء أكان سطرًا في الكود أم مكتبة متأثرة في ملف القفل، وتشرح الخطر بلغة واضحة بالعربية أو الإنجليزية، وتساعدك على تطبيق إصلاح يمكنك التحقق منه.",
     stats: {
       rules: "قاعدة لفحص الكود، اختُبرت كلٌّ منها على أمثلة مُعلَّمة",
       engines: "محركات كشف في مسار الفحص",
@@ -149,7 +149,7 @@ const ar: Site = {
     lead: "كل مرحلة من مراحل العمل شاشة حقيقية في العرض التجريبي، لا مجرد شريحة.",
     items: [
       { k: "detect", t: "كشف بمحركات حقيقية", d: "تعمل قواعد Semgrep وفحص الأسرار عبر Gitleaks وقاعدة بيانات OSV.dev في كل فحص، ولا تختلق مناعة أي نتيجة." },
-      { k: "evidence", t: "دليل يصل إلى السطر", d: "لكل نتيجة ملفها وسطرها والكود المطابق ومرجعها في CWE، مع حالة توضح مدى قوة الدليل الذي يدعمها." },
+      { k: "evidence", t: "دليل يمكن تتبّعه", d: "لكل نتيجة ملفها ومرجعها في CWE، مع السطر والكود المطابق في نتائج الكود، أو اسم المكتبة وإصدارها والتنبيه الأمني الخاص بها في نتائج المكتبات، وحالة توضح مدى قوة الدليل الذي يدعمها." },
       { k: "ai", t: "ذكاء مناعة", d: "مساعد يستند إلى نتائج الفحص نفسه وإلى قاعدة معرفة منتقاة من CWE وOWASP. يشرح ويرتّب الأولويات، ولا يتولى الكشف." },
       { k: "fix", t: "الإصلاح والتحقق", d: "راجع الإصلاح المقترح على هيئة فروق، وطبّقه على نسخة معزولة، ثم أعد الفحص لترى النتيجة بدقة: لم تعد مكتشفة، أو ما زالت قائمة، أو تحقق منها اختبار." },
       { k: "map", t: "خريطة البنية", d: "اعرف أين يتركز الخطر بين المسارات والمكونات ومخازن البيانات، وتتبّع النتيجة من نقطة الدخول حتى الكود." },
@@ -162,7 +162,7 @@ const ar: Site = {
     lead: "ثلاث مراحل في حلقة واحدة: الكشف للمحركات، والشرح مستند إلى الدليل، وكل إصلاح يُفحص من جديد.",
     autoplay: "أوقف الجولة", resume: "شغّل الجولة",
     steps: [
-      { t: "فحص بمحركات حقيقية", d: "يكشف Semgrep الأنماط الخطرة في الكود، ويكشف Gitleaks بيانات الاعتماد المكشوفة، ويراجع فحص SQL صلاحيات ملفات ترحيل Supabase، وتحدد قاعدة OSV.dev مكتبات npm ذات الثغرات المعروفة. وتشير كل نتيجة إلى ملف وسطر.",
+      { t: "فحص بمحركات حقيقية", d: "يكشف Semgrep الأنماط الخطرة في الكود، ويكشف Gitleaks بيانات الاعتماد المكشوفة، ويراجع فحص SQL صلاحيات ملفات ترحيل Supabase، وتحدد قاعدة OSV.dev مكتبات npm ذات الثغرات المعروفة. وتشير نتائج الكود إلى ملف وسطر، بينما تشير نتائج المكتبات إلى اسم المكتبة وإصدارها في ملف القفل.",
         points: ["تصنيف ملفات المشروع وإحصاؤها", "تسجيل إصدارات المحركات مع النتيجة", "كل ما لم يُقيَّم يُذكر بوضوح"] },
       { t: "افهم الخطر", d: "شروح مبسطة وأخرى تقنية تستند إلى MITRE CWE وOWASP. لا يتحدث المساعد إلا عن نتائج موجودة في هذا الفحص، ويصرّح حين لا يكفي الدليل.",
         points: ["شروح للمطورين ولغير المتخصصين", "الخطورة والأثر والسياق في مكان واحد", "كل إجابة موسومة بطريقة إنتاجها"] },

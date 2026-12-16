@@ -11,7 +11,7 @@ import { useConfig } from "../components/ConfigContext";
 import { useAsync } from "../components/useAsync";
 import { SITE } from "../content/site";
 import { get, post } from "../lib/api";
-import { prefetchResults } from "../lib/chunks";
+import { prefetchResults, prefetchWhenIdle } from "../lib/chunks";
 import { useI18n } from "../lib/i18n";
 import { CountUp, Reveal, instant, useSpotlight, useTilt } from "../lib/motion";
 import type { ScanSummary } from "../lib/types";
@@ -116,7 +116,7 @@ function Hero({ start, busy, err }: ReturnType<typeof useStartDemo>) {
         <figure className="hero-visual-in relative mx-auto w-full max-w-[600px] min-w-0">
           <div ref={tilt} className="tilt relative">
             <div aria-hidden className="parallax absolute -inset-x-6 -top-10 [--depth:-26px]">
-              <div className="absolute inset-[18%] rounded-full bg-violet/25 blur-[80px] glow-pulse" />
+              <div className="absolute inset-[18%] rounded-full bg-violet/25 blur-[56px] sm:blur-[80px] glow-pulse" />
               <HeroVisual />
             </div>
             <div className="parallax relative pt-[58%] [--depth:14px]">
@@ -610,6 +610,7 @@ function FinalCta({ start, busy }: ReturnType<typeof useStartDemo>) {
 
 export default function Landing() {
   const demo = useStartDemo();
+  useEffect(() => { prefetchWhenIdle(); }, []);
   return (
     <>
       <Hero {...demo} />

@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, CircleDashed, ShieldAlert, UserCheck, XCircle } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
 import type { EvidenceStatus, FunctionalState, RemediationStatus, Review, Severity } from "../lib/types";
@@ -95,16 +95,36 @@ export function PageHead({ title, lead, actions }: { title: string; lead?: strin
 }
 
 /** Source lines with the flagged line marked by a severity bar: the product's signature "evidence line". */
+/** Code panels that scroll sideways become a keyboard tab stop (arrow keys then scroll them); panels that fit stay
+ *  out of the tab order so keyboard users are not sent through empty stops. */
+function useScrollableTabStop<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setScrolls(el.scrollWidth > el.clientWidth + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return { ref, tabIndex: scrolls ? 0 : undefined };
+}
+const CODE_FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lavender";
+
 export function EvidenceLines({ lines, sev, animate }: { lines: { line: number; text: string; highlight?: boolean }[]; sev: Severity; animate?: boolean }) {
+  const { lang } = useI18n();
+  const stop = useScrollableTabStop<HTMLPreElement>();
   return (
-    <pre dir="ltr" className="overflow-x-auto rounded-[6px] border border-line bg-[#0A0E1A] py-3 font-mono text-[0.82rem] leading-6">
+    <pre ref={stop.ref} tabIndex={stop.tabIndex} role={stop.tabIndex === 0 ? "region" : undefined} aria-label={lang === "ar" ? "مقتطف الكود" : "Code evidence"} dir="ltr" className={`${CODE_FOCUS} overflow-x-auto rounded-[6px] border border-line bg-[#0A0E1A] py-3 font-mono text-[0.82rem] leading-6`}>
       {lines.map((l) => (
         <div key={l.line} className="relative flex pe-4">
           {l.highlight && (
             <span aria-hidden className={`absolute inset-y-0 left-0 right-0 ${animate ? "anim-sweep" : ""}`} style={{ background: `${SEV_HEX[sev]}1f` }} />
           )}
           <span aria-hidden className="relative w-1 shrink-0" style={{ background: l.highlight ? SEV_HEX[sev] : "transparent" }} />
-          <span className="relative w-12 shrink-0 select-none pe-3 text-right text-muted/60">{l.line}</span>
+          <span className="relative w-12 shrink-0 select-none pe-3 text-right text-muted/85">{l.line}</span>
           <code className="relative whitespace-pre text-ink/90">{l.text || " "}</code>
         </div>
       ))}
@@ -113,9 +133,11 @@ export function EvidenceLines({ lines, sev, animate }: { lines: { line: number; 
 }
 
 export function DiffView({ diff }: { diff: string }) {
+  const { lang } = useI18n();
+  const stop = useScrollableTabStop<HTMLPreElement>();
   const rows = diff.replace(/\n$/, "").split("\n");
   return (
-    <pre dir="ltr" aria-label="Code diff" className="overflow-x-auto rounded-[6px] border border-line bg-[#0A0E1A] py-3 font-mono text-[0.82rem] leading-6">
+    <pre ref={stop.ref} tabIndex={stop.tabIndex} role={stop.tabIndex === 0 ? "region" : undefined} aria-label={lang === "ar" ? "فروق الكود" : "Code diff"} dir="ltr" className={`${CODE_FOCUS} overflow-x-auto rounded-[6px] border border-line bg-[#0A0E1A] py-3 font-mono text-[0.82rem] leading-6`}>
       {rows.map((r, i) => {
         const cls = r.startsWith("+++") || r.startsWith("---") ? "text-muted" : r.startsWith("@@") ? "text-cyan"
           : r.startsWith("+") ? "bg-success/10 text-success" : r.startsWith("-") ? "bg-sev-critical/10 text-sev-critical" : "text-ink/80";
