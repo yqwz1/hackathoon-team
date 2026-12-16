@@ -105,10 +105,11 @@ const en = {
     h: "About MANA'A",
     lead: "MANA'A is a technical portfolio project that explores one question: how can teams keep the speed of AI-assisted development without shipping its security gaps? It was built as a controlled technical demonstration, with every claim on screen traceable to a scanner result, a rule or a published method.",
     teamH: "The team",
+    linkedin: "{name} on LinkedIn (opens in a new tab)",
     team: [
-      { n: "Aseel Sami Melebari", i: "AM" },
-      { n: "Wahib Walaa Mohammed", i: "WM" },
-      { n: "Ahmed Ashraf Bakhsh", i: "AB" },
+      { n: "Aseel Sami Melebari", i: "AM", li: "https://www.linkedin.com/in/aseel-melebari-292b36264/" },
+      { n: "Wahib Walaa Mohammed", i: "WM", li: "https://www.linkedin.com/in/wahib-mohammed/" },
+      { n: "Ahmed Ashraf Bakhsh", i: "AB", li: "https://www.linkedin.com/in/ahmed-bakhsh42/" },
     ],
   },
 
@@ -230,10 +231,11 @@ const ar: Site = {
     h: "عن مناعة",
     lead: "مناعة مشروع تقني يبحث في سؤال واحد: كيف تحافظ الفرق على سرعة التطوير بالذكاء الاصطناعي دون أن تُطلق ثغراته الأمنية؟ بُنيت عرضًا تقنيًا بنطاق محدد، بحيث يمكن تتبّع كل ما يظهر على الشاشة إلى نتيجة فحص أو قاعدة أو منهجية منشورة.",
     teamH: "الفريق",
+    linkedin: "حساب {name} على LinkedIn (يفتح في علامة تبويب جديدة)",
     team: [
-      { n: "أصيل سامي مليباري", i: "أ" },
-      { n: "وهيب ولاء محمد", i: "و" },
-      { n: "أحمد أشرف بخش", i: "أ" },
+      { n: "أصيل سامي مليباري", i: "أ", li: "https://www.linkedin.com/in/aseel-melebari-292b36264/" },
+      { n: "وهيب ولاء محمد", i: "و", li: "https://www.linkedin.com/in/wahib-mohammed/" },
+      { n: "أحمد أشرف بخش", i: "أ", li: "https://www.linkedin.com/in/ahmed-bakhsh42/" },
     ],
   },
 
